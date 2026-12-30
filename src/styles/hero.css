@@ -1,0 +1,228 @@
+/*
+ * The hero is one lit scene in two layers: the cloth, and the phone with the
+ * strip of cloth that crosses in front of it. Both were rendered under the
+ * same lamps. See scripts/art/render.py.
+ */
+@property --unroll {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 170%;
+}
+
+@layer components {
+  .hero {
+    --hero: clamp(42.5rem, 100svh, 73.75rem);
+    position: relative;
+    overflow: clip;
+  }
+
+  .hero__copy {
+    position: relative;
+    z-index: 2;
+    padding-top: calc(var(--header) + clamp(2.25rem, 8vw, 4.5rem));
+    text-align: center;
+  }
+
+  .hero__copy h1 {
+    max-width: 9em;
+    margin-inline: auto;
+  }
+
+  .hero__copy .lead {
+    max-width: 33rem;
+    margin: 1.5rem auto 0;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem 1.75rem;
+    margin: 2rem 0 1rem;
+  }
+
+  .hero__cloth,
+  .hero__phone {
+    display: none;
+  }
+
+  .hero__small {
+    width: min(100%, 46rem);
+    margin: 0.75rem auto 0;
+    -webkit-mask-image: linear-gradient(#000 82%, transparent);
+    mask-image: linear-gradient(#000 82%, transparent);
+  }
+
+  /* Links and small text can cross the cloth, so they use the darkest color. */
+  .hero .link,
+  .hero .small {
+    color: var(--ink);
+  }
+
+  @media (min-width: 46rem) {
+    .hero__small {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(#000 82%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(#000 82%, transparent);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+  }
+
+  /* Small laptops: the text beside the upright picture. */
+  @media (min-width: 56rem) and (max-width: 68.74rem) {
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      align-items: center;
+      padding-top: var(--header);
+    }
+
+    .hero__copy {
+      padding-block: 2rem;
+      padding-right: 0;
+      text-align: left;
+    }
+
+    .hero__copy h1,
+    .hero__copy .lead {
+      margin-inline: 0;
+    }
+
+    .hero__copy h1 {
+      font-size: clamp(3.25rem, 6.3vw, 4.25rem);
+    }
+
+    .hero__actions {
+      justify-content: flex-start;
+    }
+
+    .hero__small {
+      width: 100%;
+      margin: 0;
+    }
+  }
+
+  @media (min-width: 68.75rem) {
+    .hero {
+      display: flex;
+      align-items: center;
+      height: var(--hero);
+    }
+
+    .hero__copy {
+      padding-top: calc(var(--header) * 0.72);
+      padding-bottom: 1rem;
+      text-align: left;
+    }
+
+    .hero__copy h1 {
+      max-width: 7.6em;
+      margin-inline: 0;
+    }
+
+    .hero__copy .lead {
+      max-width: 29rem;
+      margin-inline: 0;
+      margin-top: 1.875rem;
+    }
+
+    .hero__actions {
+      justify-content: flex-start;
+      margin-top: 2.25rem;
+    }
+
+    .hero__small {
+      display: none;
+    }
+
+    .hero__cloth,
+    .hero__phone {
+      position: absolute;
+      inset: 0;
+      display: block;
+      /* The scene has no edge where the next section starts. */
+      -webkit-mask-image: linear-gradient(#000 84%, transparent);
+      mask-image: linear-gradient(#000 84%, transparent);
+    }
+
+    /* The cloth is fainter behind the text. */
+    .hero__cloth {
+      -webkit-mask-image: linear-gradient(#000 78%, transparent), linear-gradient(90deg, rgb(0 0 0 / 0.5) 8%, #000 52%);
+      mask-image: linear-gradient(#000 78%, transparent), linear-gradient(90deg, rgb(0 0 0 / 0.5) 8%, #000 52%);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+
+    .hero__cloth .art,
+    .hero__cloth .art picture,
+    .hero__cloth .art img {
+      height: 100%;
+    }
+
+    .hero__cloth .art img {
+      object-fit: cover;
+      object-position: 100% 60%;
+    }
+
+    .hero__phone {
+      z-index: 1;
+      left: auto;
+      width: calc(var(--hero) * 1.6);
+      pointer-events: none;
+    }
+  }
+
+  /* Taller windows than the picture leave the phone near the text. */
+  @media (min-width: 68.75rem) and (max-aspect-ratio: 13/9) {
+    .hero {
+      --hero: clamp(42.5rem, 69vw, 73.75rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__cloth .art {
+      -webkit-mask-image: linear-gradient(76deg, #000 calc(var(--unroll) - 45%), transparent var(--unroll));
+      mask-image: linear-gradient(76deg, #000 calc(var(--unroll) - 45%), transparent var(--unroll));
+      animation: unroll 2.1s 0.1s var(--glide) both;
+    }
+
+    .hero__phone .art,
+    .hero__small .art {
+      animation: rise 1.5s var(--settle) both;
+    }
+
+    /* The phone moves a little faster than the cloth as the page scrolls. */
+    @supports (animation-timeline: scroll()) {
+      .hero__phone {
+        animation: drift-up linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
+    }
+  }
+
+  @keyframes unroll {
+    from {
+      --unroll: 30%;
+    }
+    to {
+      --unroll: 170%;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(2.5rem);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes drift-up {
+    to {
+      transform: translateY(-4.5rem);
+    }
+  }
+}

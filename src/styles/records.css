@@ -1,0 +1,71 @@
+/* Pieces of the app at a readable size, in two columns of different widths. */
+@layer components {
+  .records {
+    padding: var(--section) 0;
+  }
+
+  .records__grid {
+    display: grid;
+    gap: clamp(3.5rem, 7vw, 6rem) clamp(3rem, 7vw, 7.5rem);
+    align-items: start;
+  }
+
+  .record .art {
+    overflow: hidden;
+    margin-bottom: 1.75rem;
+    border-radius: var(--radius);
+    box-shadow: var(--lift);
+  }
+
+  .record p {
+    max-width: 32rem;
+    margin-top: 0.625rem;
+    color: var(--muted);
+  }
+
+  .record .link {
+    margin-top: 0.5rem;
+  }
+
+  .record--summary .lead {
+    margin-top: 1.25rem;
+  }
+
+  .record--summary .art {
+    max-height: 34rem;
+    margin: 2.25rem 0 0;
+    border: 1px solid var(--line);
+    box-shadow: none;
+  }
+
+  @media (min-width: 48rem) {
+    .records__grid {
+      grid-template:
+        "title symptoms" auto
+        "medications symptoms" auto
+        "practice summary" auto
+        / minmax(0, 6fr) minmax(0, 7fr);
+    }
+
+    .records__title {
+      grid-area: title;
+    }
+
+    .record--medications {
+      grid-area: medications;
+    }
+
+    .record--symptoms {
+      grid-area: symptoms;
+      padding-top: 5.5rem;
+    }
+
+    .record--practice {
+      grid-area: practice;
+    }
+
+    .record--summary {
+      grid-area: summary;
+    }
+  }
+}

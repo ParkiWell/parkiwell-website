@@ -1,111 +1,91 @@
 import Link from "next/link";
-import { ArrowRight } from "@/components/icons";
+import { Art } from "@/components/art";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { Container } from "@/components/ui/container";
 import { features } from "@/content/features";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata(
-  "Parkinson's Care App Features",
-  "Explore ParkiWell's symptom tracking, medication reminders, guided speech and movement practice, and offline records. Coming to iPhone and Android.",
+  "Features for Everyday Parkinson's Care",
+  "See how ParkiWell keeps track of Parkinson's medications, symptoms, and practice, and how Motion Coach gives feedback through your phone's camera.",
   "/features",
 );
 
+const more = [
+  {
+    title: "Community",
+    text: "Post, comment, and read what other members share, under an alias unless you choose to show your name. The community is optional and needs an account.",
+  },
+  {
+    title: "Resources",
+    text: "Find helplines, specialists, daily living guides, and urgent help. Resources are open to everyone, with or without an account.",
+  },
+  {
+    title: "Backup and export",
+    text: "Back up your records with an account, or export them to a file and restore them later. A restore adds missing records and replaces none.",
+  },
+  {
+    title: "Appearance",
+    text: "Choose light, dark, or the same as your phone. The app also follows your phone’s text size and contrast settings.",
+  },
+];
+
 export default function FeaturesPage() {
   return (
-    <article className="pb-24 pt-32 sm:pt-36">
-      <Container width="narrow">
-        <Breadcrumbs
-          items={[
-            { name: "Home", path: "/" },
-            { name: "App features", path: "/features" },
-          ]}
-        />
-        <p className="label text-brand-strong">The ParkiWell feature guide</p>
-        <h1 className="mt-5 text-[clamp(2.5rem,5vw,4rem)] font-bold leading-tight">
-          A Parkinson&rsquo;s care app for your daily routine.
-        </h1>
-        <p className="mt-6 text-lg leading-relaxed text-muted">
-          ParkiWell brings symptom records, medication schedules, and guided
-          speech and movement practice into one place. This guide explains how
-          those tools work, what stays on your device, and which features are
-          still in development.
-        </p>
-        <p className="mt-4 text-base text-muted">
-          Coming to iPhone and Android. ParkiWell is free to use, with no ads or
-          data sales.
-        </p>
-        <div className="mt-12 divide-y divide-line border-y border-line">
-          {features.map((feature) => (
-            <section key={feature.slug} className="py-8">
-              <h2 className="text-2xl font-bold">
-                <Link href={`/features/${feature.slug}`} className="text-link">
-                  {feature.label}
+    <>
+      <section className="page-top">
+        <div className="wrap">
+          <Breadcrumbs
+            items={[
+              { name: "Home", path: "/" },
+              { name: "Features", path: "/features" },
+            ]}
+          />
+          <h1 className="title-large max-w-[14ch]">
+            What you can do with ParkiWell
+          </h1>
+        </div>
+      </section>
+      <section className="feature-index" aria-label="Main features">
+        <div className="wrap">
+          <ul>
+            {features.map((feature) => (
+              <li key={feature.slug}>
+                <Link href={`/features/${feature.slug}`} prefetch={false}>
+                  <div>
+                    <h2 className="title">{feature.label}</h2>
+                    <p className="lead">{feature.summary}</p>
+                    <span className="link">
+                      <span>Read more</span>
+                    </span>
+                  </div>
+                  {/* Motion Coach gets the phone, and the others a close-up. */}
+                  <Art
+                    picture={feature.detail ?? feature.picture}
+                    alt=""
+                    sizes="(min-width: 48rem) 34rem, 92vw"
+                    className={
+                      feature.detail ? "feature-index__detail cut" : ""
+                    }
+                  />
                 </Link>
-              </h2>
-              <p className="mt-4 leading-relaxed text-muted">{feature.intro}</p>
-              <Link
-                href={`/features/${feature.slug}`}
-                className="text-link mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold"
-              >
-                Explore {feature.label.toLowerCase()}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </section>
-          ))}
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="prose-legal mt-10">
-          <h2 id="support-resources">
-            Parkinson&rsquo;s education and support resources
-          </h2>
-          <p>
-            The Community area collects research, educational videos, specialist
-            directories, events, helplines, and daily living guides. It gives
-            you a place to find resources alongside the tools you use to
-            organize your day. Online resources and linked videos need an
-            internet connection.
-          </p>
-          <h2>Offline records, optional synchronization</h2>
-          <p>
-            Your records are saved on your device and stay available offline.
-            You can use ParkiWell without creating an account. If you choose an
-            account, offline changes wait to sync until a connection returns.
-            Charts and pattern summaries are computed on your device.
-          </p>
-          <p>
-            Without an account, records cannot be recovered if you lose the
-            device. An account lets you restore previously synced records by
-            signing in on a new phone. Read the{" "}
-            <Link href="/privacy">privacy policy</Link> for storage and deletion
-            details.
-          </p>
-          <h2>Designed for everyday use</h2>
-          <p>
-            ParkiWell includes large touch targets, screen reader labels,
-            reduced motion support, and light and dark themes. The app has no
-            advertising or third party trackers, and health records are never
-            sold to data brokers.
-          </p>
-          <h2>What is still in development?</h2>
-          <p>
-            The camera-based movement coach is planned for a future release. It
-            is separate from guided video practice and is not part of the
-            current experience. Its intended feedback consists of observations
-            about a practice session, never a diagnosis or a measure of your
-            condition.
-          </p>
-          <p>
-            For help with notifications, account deletion, or app questions,
-            visit <Link href="/support">ParkiWell support</Link>.
-          </p>
+      </section>
+      <section className="more">
+        <div className="wrap">
+          <h2 className="title">Also in the app</h2>
+          <dl>
+            {more.map((item) => (
+              <div key={item.title}>
+                <dt className="heading">{item.title}</dt>
+                <dd>{item.text}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages
-            -- native navigation preserves the cross-page launch-list fragment */}
-        <a href="/#get" className="premium-button mt-8">
-          Get notified when ParkiWell launches{" "}
-          <ArrowRight className="h-4 w-4" />
-        </a>
-      </Container>
-    </article>
+      </section>
+    </>
   );
 }

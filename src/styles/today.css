@@ -1,0 +1,85 @@
+/* Three pieces of Home on a lit sheet. */
+@layer components {
+  .today {
+    overflow: clip;
+    padding: clamp(5rem, 9vw, 8.5rem) 0 var(--section);
+    background: radial-gradient(70rem 46rem at 74% 46%, var(--today-light), transparent 72%);
+    --today-light: color-mix(in srgb, #8bd9f1 34%, var(--bg));
+  }
+
+  [data-theme="dark"] .today {
+    --today-light: #173472;
+  }
+
+  .today__intro {
+    max-width: 50rem;
+  }
+
+  .today__stage {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .today__stage .art {
+    overflow: hidden;
+    border-radius: 1.625rem;
+    box-shadow: var(--lift);
+  }
+
+  .today__notes {
+    display: grid;
+    gap: 2.25rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .today__notes p {
+    max-width: 26rem;
+    margin-top: 0.625rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 48rem) {
+    .today__notes {
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(2rem, 5vw, 5rem);
+    }
+
+    .today__stage {
+      grid-template-columns: minmax(0, 12fr) minmax(0, 11fr);
+      gap: clamp(1rem, 2vw, 1.75rem);
+      max-width: 68rem;
+      margin-inline: auto;
+    }
+
+    /* The timeline starts lower than the dose and ends with the last card. */
+    .today__schedule {
+      grid-area: 1 / 1 / 3 / 2;
+      align-self: end;
+    }
+  }
+
+  /* The columns settle into place as the sheet comes into view. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+    @supports (animation-timeline: view()) {
+      .today__stage .art {
+        animation: gather linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+
+      .today__stage .today__schedule {
+        --from: 4.5rem;
+      }
+    }
+  }
+
+  @keyframes gather {
+    from {
+      transform: translateY(var(--from, 1.5rem));
+    }
+    to {
+      transform: none;
+    }
+  }
+}

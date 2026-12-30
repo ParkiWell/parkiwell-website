@@ -28,7 +28,8 @@ const contentSecurityPolicy = [
   "object-src 'none'",
   "worker-src 'none'",
   "manifest-src 'self'",
-  "media-src 'none'",
+  // The Motion Coach clips.
+  "media-src 'self'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
   "style-src 'self' 'unsafe-inline'",
@@ -39,14 +40,14 @@ const contentSecurityPolicy = [
 // Strict-Transport-Security header below, and the directive breaks plain HTTP
 // local runs of the production build under WebKit.
 
-// Every powerful feature the browser can gate is switched off. The site asks
-// for none of them, so anything that starts asking is a bug worth failing on.
+// Every powerful feature the browser can gate is switched off, except autoplay
+// for the silent Motion Coach clips. Anything else that starts asking is a bug
+// worth failing on.
 // Only features the engines actually recognise are listed: an unknown one is
 // logged as a header error in the console and gates nothing, which trades a
 // real signal for noise.
 const permissionsPolicy = [
   "accelerometer",
-  "autoplay",
   "bluetooth",
   "browsing-topics",
   "camera",
@@ -70,6 +71,7 @@ const permissionsPolicy = [
   "xr-spatial-tracking",
 ]
   .map((feature) => `${feature}=()`)
+  .concat("autoplay=(self)")
   .join(", ");
 
 const securityHeaders = [
@@ -93,9 +95,6 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
   reactStrictMode: true,
-  images: {
-    formats: ["image/avif", "image/webp"],
-  },
   async redirects() {
     return [
       {
@@ -114,7 +113,7 @@ const nextConfig: NextConfig = {
 
     return [
       { source: "/:path*", headers: securityHeaders },
-      { source: "/screens/:path*", headers: [immutable] },
+      { source: "/art/:path*", headers: [immutable] },
       {
         // Brand artwork is meant to be embedded elsewhere: it is the share card
         // and the favicon. It is the one place the same-origin resource policy

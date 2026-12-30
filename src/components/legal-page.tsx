@@ -1,34 +1,42 @@
-import { Container } from "@/components/ui/container";
 import type { LegalDocument } from "@/lib/legal";
 
 export function LegalPage({ document }: { document: LegalDocument }) {
+  const contents = (
+    <ol>
+      {document.sections.map((section) => (
+        <li key={section.id}>
+          <a href={`#${section.id}`}>{section.title}</a>
+        </li>
+      ))}
+    </ol>
+  );
+
   return (
-    <article className="min-h-[100svh] border-t border-line pb-20 pt-32 sm:pt-36">
-      <Container width="narrow">
-        <h1 className="text-[2rem] font-bold leading-tight sm:text-[2.5rem]">
-          {document.title}
-        </h1>
-        {(document.effective || document.updated) && (
-          <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-y border-line py-4 text-[0.9375rem] text-subtle">
-            {document.effective && (
-              <div className="flex gap-2">
-                <dt className="font-semibold text-muted">Effective</dt>
-                <dd>{document.effective}</dd>
-              </div>
-            )}
-            {document.updated && (
-              <div className="flex gap-2">
-                <dt className="font-semibold text-muted">Last updated</dt>
-                <dd>{document.updated}</dd>
-              </div>
-            )}
-          </dl>
-        )}
+    <article>
+      <header className="page-top page-top--quiet">
+        <div className="wrap">
+          <h1 className="title-large max-w-[16ch]">{document.title}</h1>
+          {document.effective && (
+            <p className="body mt-6">
+              Effective and last updated {document.effective}
+            </p>
+          )}
+        </div>
+      </header>
+      <div className="wrap legal">
+        <nav aria-label="On this page" className="legal__contents">
+          <h2>On this page</h2>
+          {contents}
+        </nav>
+        <details className="legal__menu">
+          <summary>On this page</summary>
+          <nav aria-label="On this page">{contents}</nav>
+        </details>
         <div
-          className="prose-legal mt-10"
+          className="prose"
           dangerouslySetInnerHTML={{ __html: document.html }}
         />
-      </Container>
+      </div>
     </article>
   );
 }

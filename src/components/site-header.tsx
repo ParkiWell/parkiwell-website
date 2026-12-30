@@ -1,226 +1,175 @@
 "use client";
 
 import Link from "next/link";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import { Close, Mark, Menu, Moon, Sun } from "@/components/icons";
-import { Container } from "@/components/ui/container";
-import { nav, site } from "@/lib/site";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Close, Menu, Moon, Sun } from "@/components/icons";
+import { Mark } from "@/components/mark";
+import { SectionLink } from "@/components/section-link";
+import { nav } from "@/lib/site";
+import { readTheme, subscribeToTheme, switchTheme } from "@/lib/theme";
 
-type Theme = "light" | "dark";
-
-function subscribeToTheme(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
-  return () => observer.disconnect();
-}
-
-const readTheme = (): Theme =>
-  document.documentElement.getAttribute("data-theme") === "dark"
-    ? "dark"
-    : "light";
-
-function subscribeToScroll(onChange: () => void) {
-  window.addEventListener("scroll", onChange, { passive: true });
-  return () => window.removeEventListener("scroll", onChange);
-}
+/** Distance from the top of the window to the middle of the header, in pixels. */
+const HEADER_LINE = 40;
 
 /**
- * Links into a chapter of the home page are plain anchors, not `Link`.
- *
- * The browser already does the right thing with both cases: from the home page
- * `/#get` is a same document fragment jump with no reload, and from anywhere
- * else it is an ordinary navigation that lands on the anchor. Routing it
- * through `Link` instead means the client router owns the hash, and it drops it
- * on a cross page jump, so the visitor arrives at the top of the home page
- * having asked for the launch list. Anchors also stop the router prefetching
- * the home page three times over from the home page itself.
+ * What is under the header: whether the page has moved, and the color scope of
+ * the section there. A section names its scope with `data-scope`, and the
+ * header takes the same colors.
  */
-export function SiteHeader() {
+function useBackdrop(pathname: string) {
+  const [raised, setRaised] = useState(false);
+  const [scope, setScope] = useState("");
+
+  useEffect(() => {
+    const update = () => {
+      const sections = document.querySelectorAll<HTMLElement>("[data-scope]");
+      const under = Array.from(sections).find((section) => {
+        const { top, bottom } = section.getBoundingClientRect();
+        return top <= HEADER_LINE && bottom > HEADER_LINE;
+      });
+      setRaised(window.scrollY > 16);
+      setScope(under?.dataset.scope ?? "");
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [pathname]);
+
+  return { raised, scope };
+}
+
+const isSection = (href: string): href is `/#${string}` =>
+  href.startsWith("/#");
+
+function ThemeButton() {
   const theme = useSyncExternalStore(
     subscribeToTheme,
     readTheme,
-    () => "light" as Theme,
+    () => "light" as const,
   );
-  const scrolled = useSyncExternalStore(
-    subscribeToScroll,
-    () => window.scrollY > 24,
-    () => false,
+  const next = theme === "dark" ? "light" : "dark";
+  return (
+    <button
+      type="button"
+      className="icon-button"
+      aria-label={`Use ${next} appearance`}
+      onClick={(event) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        void switchTheme(next, {
+          x: box.left + box.width / 2,
+          y: box.top + box.height / 2,
+        });
+      }}
+    >
+      {theme === "dark" ? <Sun /> : <Moon />}
+    </button>
   );
-  const [open, setOpen] = useState(false);
-  const menuButton = useRef<HTMLButtonElement>(null);
+}
 
-  const toggleTheme = useCallback(() => {
-    const next: Theme = readTheme() === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem("pw-theme", next);
-    } catch {
-      // The selected theme still applies when browser storage is unavailable.
-    }
-  }, []);
+export function SiteHeader() {
+  const pathname = usePathname();
+  const { raised, scope } = useBackdrop(pathname);
+  const [open, setOpen] = useState(false);
+  const [page, setPage] = useState(pathname);
+  // Close the menu on every navigation, including Back and Forward.
+  if (page !== pathname) {
+    setPage(pathname);
+    setOpen(false);
+  }
+  const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    const root = document.documentElement;
-    const previousOverflow = root.style.overflow;
-    const previousLock = root.dataset.scrollLocked;
-    root.style.overflow = "hidden";
-    root.dataset.scrollLocked = "true";
+    // Keep the keyboard and screen readers out of the page behind the menu.
+    const behind = document.querySelectorAll("main, footer");
+    behind.forEach((element) => element.setAttribute("inert", ""));
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        menuButton.current?.focus();
-      }
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus();
     };
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const closeOnDesktop = () => {
-      if (desktop.matches) setOpen(false);
-    };
-    desktop.addEventListener("change", closeOnDesktop);
-    document.addEventListener("keydown", onKey);
+    const wide = window.matchMedia("(min-width: 60rem)");
+    const onWide = () => wide.matches && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
     return () => {
-      root.style.overflow = previousOverflow;
-      if (previousLock === undefined) delete root.dataset.scrollLocked;
-      else root.dataset.scrollLocked = previousLock;
-      document.removeEventListener("keydown", onKey);
-      desktop.removeEventListener("change", closeOnDesktop);
+      behind.forEach((element) => element.removeAttribute("inert"));
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
     };
   }, [open]);
 
-  // The bar stays put. A header that hides and returns as you travel reads as
-  // one more thing moving on a page that already moves, so this one is simply
-  // always where you left it.
-  return (
-    <header className="header-enter pointer-events-none fixed inset-x-0 top-3 z-40 sm:top-4">
-      <Container>
-        <div
-          className={`pointer-events-auto overflow-hidden ${open ? "rounded-[1.5rem]" : "rounded-full"} border border-ink/10 bg-bg-veil backdrop-blur-xl transition-shadow duration-500 ${
-            scrolled || open ? "shadow-card" : "shadow-none"
-          }`}
+  const close = () => setOpen(false);
+  const links = nav.map(({ href, label }) => (
+    <li key={href}>
+      {isSection(href) ? (
+        <SectionLink href={href} onClick={close}>
+          {label}
+        </SectionLink>
+      ) : (
+        <Link
+          href={href}
+          aria-current={pathname === href ? "page" : undefined}
+          onClick={close}
         >
-          <div className="flex h-[4.15rem] items-center justify-between gap-4 px-3 sm:px-4">
-            <Link
-              href="/"
-              prefetch={false}
-              className="flex items-center gap-2.5 rounded-xl pr-2"
-              aria-label={`${site.name} home`}
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full text-ink">
-                <Mark className="h-7 w-7" />
-              </span>
-              <span className="font-display text-[1.18rem] font-bold tracking-[-0.045em] text-ink">
-                {site.name}
-              </span>
-            </Link>
+          {label}
+        </Link>
+      )}
+    </li>
+  ));
 
-            <nav
-              className="hidden items-center gap-1 lg:flex"
-              aria-label="Primary"
-            >
-              {[...nav, { href: "/#questions", label: "Questions" }].map(
-                (item) => (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    className="rounded-full px-4 py-2 text-[0.9rem] font-bold text-muted transition-colors duration-200 hover:bg-surface-2 hover:text-ink"
-                  >
-                    {item.label}
-                  </a>
-                ),
-              )}
-            </nav>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={
-                  theme === "dark" ? "Use light theme" : "Use dark theme"
-                }
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors duration-200 hover:bg-surface-2 hover:text-ink"
-              >
-                {theme === "dark" ? (
-                  <Sun className="h-5 w-5" />
-                ) : (
-                  <Moon className="h-5 w-5" />
-                )}
-              </button>
-
-              {/* eslint-disable-next-line @next/next/no-html-link-for-pages
-                  -- a plain anchor is what keeps the fragment, see above */}
-              <a
-                href="/#get"
-                className="hidden min-h-11 items-center rounded-full bg-ink px-5 text-[0.9rem] font-extrabold text-bg transition-transform duration-200 hover:-translate-y-0.5 sm:inline-flex"
-              >
-                Join the launch list
-              </a>
-
-              <button
-                ref={menuButton}
-                type="button"
-                onClick={() => setOpen((value) => !value)}
-                aria-expanded={open}
-                aria-controls="mobile-nav"
-                aria-label={open ? "Close menu" : "Open menu"}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand text-on-brand lg:hidden"
-              >
-                {open ? (
-                  <Close className="h-5 w-5" />
-                ) : (
-                  <Menu className="h-5 w-5" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          <div
-            id="mobile-nav"
-            hidden={!open}
-            className="border-t border-line px-3 pb-3 lg:hidden"
+  return (
+    <header
+      className={`site-header ${scope}`}
+      data-raised={raised || undefined}
+      data-open={open || undefined}
+    >
+      <div className="wrap">
+        <div className="site-header__bar">
+          <Link href="/" className="brand" onClick={close}>
+            <Mark />
+            ParkiWell
+          </Link>
+          <nav aria-label="Main" className="site-nav">
+            <ul className="flex">{links}</ul>
+          </nav>
+          <ThemeButton />
+          <SectionLink href="/#get" className="button button--small">
+            Join the launch list
+          </SectionLink>
+          <button
+            ref={toggle}
+            type="button"
+            className="icon-button menu-button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="site-menu"
+            onClick={() => setOpen(!open)}
           >
-            <nav className="flex flex-col pt-3" aria-label="Primary, mobile">
-              {[
-                ...nav,
-                { href: "/#questions", label: "Questions" },
-                { href: "/support", label: "Support" },
-              ].map((item, index) => {
-                const Tag = item.href.includes("#") ? "a" : Link;
-                return (
-                  <Tag
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className="flex min-h-12 items-center justify-between rounded-xl px-3 font-display text-lg font-bold text-ink hover:bg-surface-2"
-                  >
-                    {item.label}
-                    <span className="text-xs text-subtle">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                  </Tag>
-                );
-              })}
-              {/* eslint-disable-next-line @next/next/no-html-link-for-pages
-                  -- a plain anchor is what keeps the fragment, see above */}
-              <a
-                href="/#get"
-                onClick={() => setOpen(false)}
-                className="mt-3 inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 font-extrabold text-on-brand"
-              >
-                Join the launch list
-              </a>
-            </nav>
-          </div>
+            {open ? <Close /> : <Menu />}
+          </button>
         </div>
-      </Container>
+        <nav
+          id="site-menu"
+          aria-label="Menu"
+          className="site-menu"
+          hidden={!open}
+        >
+          <ul>
+            {links}
+            <li>
+              <SectionLink href="/#get" onClick={close}>
+                Join the launch list
+              </SectionLink>
+            </li>
+          </ul>
+        </nav>
+      </div>
     </header>
   );
 }

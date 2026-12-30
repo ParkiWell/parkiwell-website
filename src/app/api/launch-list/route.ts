@@ -71,8 +71,8 @@ function answer(request: NextRequest, status: number, state: string) {
   if (wantsJson) {
     return NextResponse.json({ state }, { status });
   }
-  // A form post with no JavaScript: come back to the launch list with the
-  // outcome in the URL, so the page can say what happened.
+  // A form post with no JavaScript: come back to the launch list. The page has
+  // a message for each outcome and shows the one that the fragment names.
   //
   // The location is relative on purpose. Rebuilding an absolute URL from the
   // request means trusting a host header behind a proxy, and it sent visitors
@@ -80,7 +80,7 @@ function answer(request: NextRequest, status: number, state: string) {
   // one they typed. A relative location is always the host they came from.
   return new NextResponse(null, {
     status: 303,
-    headers: { location: `/?launch=${encodeURIComponent(state)}#get` },
+    headers: { location: `/#launch-${encodeURIComponent(state)}` },
   });
 }
 

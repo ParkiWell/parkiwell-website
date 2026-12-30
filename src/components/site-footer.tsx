@@ -1,53 +1,36 @@
 import Link from "next/link";
-import { Container } from "@/components/ui/container";
 import { legalNotice, site } from "@/lib/site";
 
 const links = [
-  { href: "/features", label: "App features" },
+  { href: "/features", label: "Features" },
   { href: "/support", label: "Support" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
-  { href: `mailto:${site.email}`, label: "Contact" },
 ];
 
-/** Brand sign-off, navigation, and the site-wide legal notice. */
 export function SiteFooter() {
   return (
-    <footer
-      data-chapter="footer"
-      className="chapter border-t border-line text-ink"
-    >
-      <Container className="pb-9 pt-12 sm:pb-10 sm:pt-16">
-        <div className="footer-wordmark" aria-hidden="true">
-          ParkiWell
-          <span className="text-brand">.</span>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
-          <p className="label text-subtle">{site.tagline}</p>
-
+    <footer className="site-footer">
+      <div className="wrap">
+        <div className="site-footer__top">
+          <Link href="/" className="brand">
+            {site.name}
+          </Link>
           <nav aria-label="Footer">
-            <ul className="flex flex-wrap items-center gap-x-7 gap-y-2 text-sm font-extrabold text-muted">
+            <ul>
               {links.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    className="inline-flex min-h-11 items-center transition-colors duration-200 hover:text-ink"
-                    href={link.href}
-                  >
-                    {link.label}
-                  </Link>
+                  <Link href={link.href}>{link.label}</Link>
                 </li>
               ))}
+              <li>
+                <a href={`mailto:${site.email}`}>Contact</a>
+              </li>
             </ul>
           </nav>
         </div>
-
-        <p className="mt-7 border-t border-line pt-6 text-[0.8125rem] font-semibold leading-relaxed text-subtle">
-          {legalNotice}{" "}
-          <span className="whitespace-nowrap">
-            &copy; {new Date().getFullYear()} {site.name}.
-          </span>
-        </p>
-      </Container>
+        <p className="small site-footer__notice">{legalNotice}</p>
+      </div>
     </footer>
   );
 }

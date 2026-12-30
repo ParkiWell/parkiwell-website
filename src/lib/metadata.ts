@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
-import { socialImage } from "@/lib/social-image";
+import { socialImage } from "@/lib/brand";
 
 /** Keep each page's search snippet, canonical URL, and share preview together. */
 export function pageMetadata(

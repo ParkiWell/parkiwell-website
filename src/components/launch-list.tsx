@@ -1,76 +1,57 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import { ArrowRight, Check } from "@/components/icons";
+import { useEffect, useId, useRef, useState } from "react";
+import { Alert, Check } from "@/components/icons";
 import { site } from "@/lib/site";
 
-type State = "idle" | "sending" | "done" | "invalid" | "busy" | "unavailable";
+const problems = {
+  invalid: "Enter a complete email address, such as name@example.com.",
+  busy: "There were several tries in a row. Wait a minute and try again.",
+  unavailable: `We couldn’t add your address. Email ${site.email} and we’ll add you to the list.`,
+} as const;
 
-const messages: Record<Exclude<State, "idle" | "sending" | "done">, string> = {
-  invalid: "That address does not look quite right. Check it and try again.",
-  busy: "That is a few tries in a row. Give it a minute and try again.",
-  unavailable: `Something went wrong at our end. Email ${site.email} and we will add you by hand.`,
+type Problem = keyof typeof problems;
+type State = "idle" | "sending" | "done" | Problem;
+
+const isProblem = (state: string): state is Problem =>
+  Object.hasOwn(problems, state);
+
+const added = {
+  title: "You’re on the list.",
+  text: "We’ll email you when ParkiWell is ready to download.",
 };
 
 /**
- * The launch list.
+ * The launch list form.
  *
- * A real form, posting to this origin. It works two ways on purpose: with
- * JavaScript it submits in place, and without it the browser posts the form and
- * comes back to this section with the outcome in the query string. If the list
- * cannot take the address at all it says so and names somewhere that can,
- * because a launch list that quietly drops signups is worse than one that
- * admits it.
+ * With JavaScript it submits in place. Without it, the browser posts the form,
+ * and the server redirects to `/#launch-ok` or to the name of a problem. Each
+ * of those messages is in the page already, and CSS shows the one that the
+ * address names.
  */
-
-/**
- * A form posted without JavaScript comes back to `/?launch=...#get`, so the
- * outcome has to be read off the URL. It is read through
- * `useSyncExternalStore` rather than in an effect: the server cannot know the
- * query string, and this is the supported way to render something it cannot,
- * without the markup disagreeing at hydration. See `useStillness` for what
- * that disagreement costs.
- */
-const urlOutcome = (): State => {
-  const outcome = new URLSearchParams(window.location.search).get("launch");
-  if (outcome === "ok") return "done";
-  if (outcome && outcome in messages) return outcome as State;
-  return "idle";
-};
-
-/** The query string cannot change without a navigation, so there is nothing
- * to subscribe to. */
-const subscribeToNothing = () => () => {};
-
-export function LaunchList({ className = "" }: { className?: string }) {
-  const returned = useSyncExternalStore(
-    subscribeToNothing,
-    urlOutcome,
-    () => "idle" as State,
-  );
-  const [submitted, setSubmitted] = useState<State | null>(null);
-  const state = submitted ?? returned;
-  const setState = setSubmitted;
+export function LaunchList() {
+  const [state, setState] = useState<State>("idle");
   const fieldId = useId();
-  // Only the scripted path can report this. A form posted without JavaScript
-  // sends no timestamp and skips the timing check, which is why the hidden
-  // field is the trap rather than the clock: the trap works either way.
+  // When the form appeared. A form sent without a script has no value for
+  // this and skips the timing check.
   const openedAt = useRef(0);
+  const confirmation = useRef<HTMLParagraphElement>(null);
+  const field = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     openedAt.current = Date.now();
   }, []);
 
+  // The form is replaced on success, so move focus to what replaced it. After
+  // a mistake, return to the field that needs a correction.
+  useEffect(() => {
+    if (state === "done") confirmation.current?.focus();
+    if (state === "invalid") field.current?.focus();
+  }, [state]);
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
+    const data = new FormData(event.currentTarget);
     setState("sending");
 
     try {
@@ -86,91 +67,90 @@ export function LaunchList({ className = "" }: { className?: string }) {
           startedAt: openedAt.current,
         }),
       });
-      const body = await response
-        .json()
-        .catch(() => ({ state: "unavailable" }));
-      setState(body.state === "ok" ? "done" : (body.state as State));
-      if (body.state === "ok") form.reset();
+      const answer = String((await response.json()).state);
+      if (answer === "ok") setState("done");
+      else setState(isProblem(answer) ? answer : "unavailable");
     } catch {
+      // The request failed, or the answer was not JSON.
       setState("unavailable");
     }
   }
 
   if (state === "done") {
     return (
-      <div className={className}>
-        <p className="flex items-center gap-3 text-[1.15rem] font-extrabold text-ink">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-bg">
-            <Check className="h-5 w-5" />
-          </span>
-          You are on the list.
+      <div className="launch">
+        <p ref={confirmation} tabIndex={-1} role="status" className="heading">
+          <Check />
+          {added.title}
         </p>
-        <p className="mt-3 max-w-[30rem] text-[0.95rem] font-semibold text-ink/70">
-          We will write once, when ParkiWell reaches the App Store and Google
-          Play. Nothing else.
-        </p>
+        <p>{added.text}</p>
       </div>
     );
   }
 
-  const failed = state !== "idle" && state !== "sending";
+  const problem = isProblem(state) ? state : null;
 
   return (
-    <div className={className}>
+    <div className="launch">
+      {state === "idle" && (
+        <>
+          <div id="launch-ok" className="launch__outcome">
+            <p className="heading">
+              <Check />
+              {added.title}
+            </p>
+            <p>{added.text}</p>
+          </div>
+          {Object.entries(problems).map(([name, message]) => (
+            <p
+              key={name}
+              id={`launch-${name}`}
+              className="launch__outcome launch__note"
+            >
+              <Alert />
+              {message}
+            </p>
+          ))}
+        </>
+      )}
       <form
         action="/api/launch-list"
         method="post"
         onSubmit={submit}
         noValidate
-        className="flex w-full max-w-[34rem] flex-col gap-3 sm:flex-row"
+        className="launch__form"
       >
-        <label htmlFor={fieldId} className="sr-only">
-          Your email address
-        </label>
+        <label htmlFor={fieldId}>Email address</label>
         <input
+          ref={field}
           id={fieldId}
           name="email"
           type="email"
           required
           autoComplete="email"
-          placeholder="you@example.com"
-          aria-describedby={failed ? `${fieldId}-note` : undefined}
+          placeholder="name@example.com"
+          aria-describedby={problem ? `${fieldId}-note` : undefined}
           aria-invalid={state === "invalid" || undefined}
-          className="min-h-14 min-w-0 flex-1 rounded-full border border-ink/25 bg-surface px-6 text-base text-ink placeholder:text-muted"
         />
-        {/* Not shown to anyone, and not announced. Only a script fills it in. */}
+        {problem && (
+          <p id={`${fieldId}-note`} role="alert" className="launch__note">
+            <Alert />
+            {problems[problem]}
+          </p>
+        )}
+        {/* Hidden from people and screen readers. Only a script fills it in. */}
         <input
           type="text"
           name="company"
           tabIndex={-1}
           autoComplete="off"
           aria-hidden="true"
-          className="pointer-events-none absolute left-[-9999px] h-0 w-0 opacity-0"
+          className="launch__trap"
         />
-        <button
-          type="submit"
-          disabled={state === "sending"}
-          className="premium-button group shrink-0 disabled:opacity-70"
-        >
+        <button type="submit" disabled={state === "sending"} className="button">
           {state === "sending" ? "Adding you" : "Join the launch list"}
-          <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
         </button>
       </form>
-
-      {/*
-        Nothing is said here until there is something to say. The address only
-        appears when the list cannot take the signup, which is the one moment
-        it is genuinely useful rather than a second thing to read.
-      */}
-      {failed && (
-        <p
-          id={`${fieldId}-note`}
-          role="alert"
-          className="mt-4 max-w-[34rem] text-[0.9rem] font-semibold text-ink/70"
-        >
-          {messages[state as keyof typeof messages]}
-        </p>
-      )}
     </div>
   );
 }

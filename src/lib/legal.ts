@@ -4,9 +4,11 @@ import { Marked, type Tokens } from "marked";
 
 export type LegalDocument = {
   title: string;
+  /** The date in the document. It took effect the day it was last updated. */
   effective?: string;
-  updated?: string;
   html: string;
+  /** Second level headings, for the table of contents. */
+  sections: { id: string; title: string }[];
 };
 
 const CONTENT_DIR = path.join(process.cwd(), "src", "content");
@@ -21,23 +23,37 @@ const escapeHtml = (value: string) =>
 /** Schemes a link in a legal document is allowed to point at. */
 const SAFE_LINK = /^(?:https?:|mailto:|\/|#)/i;
 
+const headingId = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
 /**
- * The rendered Markdown goes straight into `dangerouslySetInnerHTML`, so the
- * renderer is narrowed to the shapes these documents actually use:
+ * The page inserts the result with `dangerouslySetInnerHTML`, so the renderer
+ * accepts only what these documents need:
  *
- *  - raw HTML in the source is escaped and shown, never executed, so a stray
- *    `<script>` or `onerror` attribute in a future edit is inert;
- *  - link and image targets are limited to http, https, mailto, and paths,
- *    which rules out `javascript:` and `data:` URLs.
+ *  - Raw HTML in the source is escaped and shown as text.
+ *  - Links and images can point to http, https, and mailto addresses, and to
+ *    paths on this site. `javascript:` and `data:` addresses are dropped.
  *
- * The files are repository controlled and no visitor input reaches this path,
- * so none of this is load bearing today. It is here so that it stays true.
+ * The files are part of the repository, and no visitor input reaches them.
  */
 const renderer = {
+  heading(
+    this: { parser: { parseInline: (t: Tokens.Generic[]) => string } },
+    { depth, text, tokens }: Tokens.Heading,
+  ) {
+    const id = depth === 2 ? ` id="${headingId(text)}"` : "";
+    return `<h${depth}${id}>${this.parser.parseInline(tokens)}</h${depth}>\n`;
+  },
   html({ text }: Tokens.HTML | Tokens.Tag) {
     return escapeHtml(text);
   },
-  link(this: { parser: { parseInline: (t: Tokens.Generic[]) => string } }, token: Tokens.Link) {
+  link(
+    this: { parser: { parseInline: (t: Tokens.Generic[]) => string } },
+    token: Tokens.Link,
+  ) {
     const body = this.parser.parseInline(token.tokens);
     if (!SAFE_LINK.test(token.href)) return body;
     const title = token.title ? ` title="${escapeHtml(token.title)}"` : "";
@@ -52,13 +68,23 @@ const renderer = {
 
 const markdown = new Marked({ gfm: true, async: true, renderer });
 
+/** Where each document of the app is on this site. */
+const ROUTES = {
+  PRIVACY_POLICY: "/privacy",
+  WASHINGTON_HEALTH_DATA_POLICY: "/privacy/washington",
+  NEVADA_HEALTH_DATA_POLICY: "/privacy/nevada",
+  TERMS_OF_SERVICE: "/terms",
+};
+
 /**
- * These documents are maintained as Markdown alongside the app so the site and
- * the store listings never drift apart. Everything is rendered at build time
- * from repository-controlled files.
+ * Load a legal document and render it at build time.
+ *
+ * The files are copies of the ones in `legal/` in the app repository. Change
+ * them there first and copy them here unchanged, so that the app and the site
+ * always show the same text.
  */
 export async function loadLegalDocument(
-  slug: "privacy" | "terms",
+  slug: "privacy" | "privacy-washington" | "privacy-nevada" | "terms",
 ): Promise<LegalDocument> {
   const raw = await readFile(path.join(CONTENT_DIR, `${slug}.md`), "utf8");
 
@@ -68,31 +94,29 @@ export async function loadLegalDocument(
   const titleLine = lines.find((line) => line.startsWith("# "));
   const title = titleLine ? titleLine.slice(2).trim() : "";
 
-  const effective = matchMeta(withoutComments, "Effective Date");
-  const updated = matchMeta(withoutComments, "Last Updated");
+  // The dates are on lines such as "Effective and last updated: July 1, 2027"
+  // or "**Last Updated: July 1, 2027**". The page shows them under the title.
+  const dates = lines.filter((line) =>
+    /^\**(Effective|Last updated)[\w ]*:/i.test(line),
+  );
+  const effective = dates[0]?.split(":")[1].replace(/\*/g, "").trim();
 
-  const body = withoutComments
-    .split("\n")
-    .filter(
-      (line) =>
-        !line.startsWith("# ") &&
-        !/^\*\*(Effective Date|Last Updated):/.test(line.trim()),
-    )
+  const body = lines
+    .filter((line) => line !== titleLine && !dates.includes(line))
     .join("\n")
-    // Repository-relative links become site routes.
-    .replace(/\(PRIVACY_POLICY\.md\)/g, "(/privacy)")
-    .replace(/\(TERMS_OF_SERVICE\.md\)/g, "(/terms)")
-    // Bare autolinked addresses read better as plain text links.
-    .replace(/<([\w.+-]+@[\w.-]+)>/g, "[$1](mailto:$1)");
+    // Links between the files become site routes.
+    .replace(/\((\w+)\.md\)/g, (link, file) => {
+      const route = ROUTES[file as keyof typeof ROUTES];
+      if (!route) throw new Error(`${slug}.md links to ${link}`);
+      return `(${route})`;
+    });
 
   const html = await markdown.parse(body);
 
-  return { title, effective, updated, html };
-}
+  const sections = [...body.matchAll(/^## (.+)$/gm)].map(([, heading]) => ({
+    id: headingId(heading),
+    title: heading.replace(/^\d+\.\s*/, ""),
+  }));
 
-function matchMeta(source: string, label: string) {
-  const match = source.match(
-    new RegExp(`\\*\\*${label}:\\s*([^*]+)\\*\\*`, "i"),
-  );
-  return match?.[1]?.trim();
+  return { title, effective, html, sections };
 }

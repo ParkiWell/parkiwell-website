@@ -1,180 +1,117 @@
-import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Lock, Shield } from "@/components/icons";
-import { Container } from "@/components/ui/container";
-import { Reveal } from "@/components/ui/reveal";
+import { Questions } from "@/components/questions";
+import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
 export const metadata = pageMetadata(
   "App Support & Account Help",
-  "Get help with ParkiWell: contact the team, make a privacy or deletion request, and read answers to the questions people ask most.",
+  "Get help with ParkiWell: contact the team, make a privacy or deletion request, and read answers to common questions.",
   "/support",
 );
 
 const topics = [
   {
-    q: "How do I delete my account and everything synced with it?",
-    a: (
-      <>
-        Open Profile, then Settings, then Delete account. That removes the
-        account and the records synced with it. If you would rather we do it,
-        email us from the address on the account and say so.
-      </>
-    ),
+    title: "Records and backup",
+    items: [
+      {
+        question: "I lost my phone. Are my records gone?",
+        answer:
+          "If you had an account, sign in on the new phone and your backed-up records return. Without an account, records exist only on the device, unless you exported a backup file and saved it somewhere else.",
+      },
+      {
+        question: "How do I move my records to another phone?",
+        answer:
+          "Create an account and sign in on the new phone, or open Settings, then Backup and data, and export a backup file that you restore on the new phone. The file isn’t encrypted, so keep it somewhere safe.",
+      },
+      {
+        question: "What happens when I sign out?",
+        answer:
+          "Signing out removes your records from the device. The records in your account return when you sign in. Weekly goals, health priorities, custom symptoms, and your photo don’t return, and neither do Motion Coach results unless you turned on their backup. The app lists what would be lost before you sign out.",
+      },
+    ],
   },
   {
-    q: "I lost my phone. Are my records gone?",
-    a: (
-      <>
-        If you never created an account, records lived only on that device and
-        are not recoverable. If you did create one, sign in on the new phone and
-        your synced records come back.
-      </>
-    ),
+    title: "Medication reminders",
+    items: [
+      {
+        question: "My reminders aren’t arriving",
+        answer:
+          "Check that notifications are allowed for ParkiWell in your phone’s settings, that reminders are on in the app, and that the medication has a scheduled time. If they still don’t arrive, email us with your phone model and its system version.",
+      },
+      {
+        question: "Can I hide medication names on the lock screen?",
+        answer:
+          "Yes. Open Settings, then Medication reminders, and choose to hide medication names.",
+      },
+    ],
   },
   {
-    q: "Where do guided sessions come from?",
-    a: (
-      <>
-        Speech and movement sessions link to videos published by established
-        Parkinson&rsquo;s organizations and programs. Each one is credited in the
-        app with its source and review date.
-      </>
-    ),
+    title: "Motion Coach",
+    items: [
+      {
+        question: "Motion Coach can’t see me",
+        answer:
+          "Place the phone upright on a stable surface, move back until your body fits the outline, and make sure the room is well lit. Stay in the middle of the picture. For standing and leg exercises, your feet need to be visible too.",
+      },
+      {
+        question: "Can I exercise without the camera?",
+        answer:
+          "Yes. Follow the demonstration at the top of an exercise at your own pace. Without the camera, Motion Coach doesn’t count repetitions or compare your movement with the guide.",
+      },
+    ],
   },
   {
-    q: "Is the movement coach available?",
-    a: (
-      <>
-        The movement coach is in development for a future release. The vision
-        is to guide focused movement sessions and share observations on your
-        phone. It is not part of the current ParkiWell experience.
-      </>
-    ),
-  },
-  {
-    q: "Reminders are not arriving.",
-    a: (
-      <>
-        Check that notifications are allowed for ParkiWell in your phone
-        settings, and that the medication has a scheduled time saved. If it
-        still fails, email us with your phone model and operating system
-        version.
-      </>
-    ),
-  },
-  {
-    q: "Is ParkiWell medical advice?",
-    a: (
-      <>
-        No. It is an organizational and educational tool, not a medical device.
-        It does not provide medical advice, diagnosis, or treatment. Always talk
-        to your care team about your health.
-      </>
-    ),
+    title: "Your account",
+    items: [
+      {
+        question: "How do I delete my account?",
+        answer:
+          "Open Settings, then Delete account. This deletes the account, its records, and your posts, and it erases the records on that device. Export a backup file first if you want to keep them.",
+      },
+      {
+        question: "Can I stop storing records online and keep using the app?",
+        answer:
+          "Yes. Open Settings, then Backup and data, and choose Stop storing health data online. This deletes the account with its online records. The records on your device stay.",
+      },
+    ],
   },
 ];
 
 export default function SupportPage() {
   return (
     <>
-      <section className="border-t border-line pb-20 pt-32 sm:pt-36">
-        <Container width="narrow">
-          <Reveal>
-            <p className="mb-4 text-[0.8125rem] font-semibold uppercase tracking-[0.14em] text-brand-strong">
-              Support
+      <section className="page-top">
+        <div className="wrap support-top">
+          <h1 className="title-large">How can we help?</h1>
+          <div>
+            <p className="lead">
+              Write to us about a problem, an idea, or your account. A person
+              reads every message and usually answers within a couple of days.
             </p>
-            <h1 className="text-[2.25rem] font-bold leading-tight sm:text-[2.75rem]">
-              ParkiWell app support
-            </h1>
-            <p className="measure mt-5 text-[1.0625rem] text-muted">
-              Questions, problems, feedback, account requests, privacy
-              requests. Write to us and a person will answer, usually within a
-              couple of days.
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.08}>
-            <div className="mt-10 grid gap-4 sm:grid-cols-2">
-              <a
-                href={`mailto:${site.email}`}
-                className="group rounded-2xl border border-line bg-surface p-6 transition-colors duration-200 hover:border-brand"
-              >
-                <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft text-brand-strong">
-                  <Shield className="h-5 w-5" />
-                </span>
-                <h2 className="font-display text-[1.0625rem] font-semibold text-ink">
-                  Email the team
-                </h2>
-                <p className="mt-2 text-[0.9875rem] text-muted">
-                  {site.email}
-                </p>
-                <span className="mt-4 inline-flex items-center gap-2 text-[0.9375rem] font-semibold text-brand-strong">
-                  Start a message
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </span>
-              </a>
-
-              <Link
-                href="/privacy"
-                className="group rounded-2xl border border-line bg-surface p-6 transition-colors duration-200 hover:border-brand"
-              >
-                <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                  <Lock className="h-5 w-5" />
-                </span>
-                <h2 className="font-display text-[1.0625rem] font-semibold text-ink">
-                  Privacy and data requests
-                </h2>
-                <p className="mt-2 text-[0.9875rem] text-muted">
-                  Read how your information is handled, or ask us to export or
-                  delete it.
-                </p>
-                <span className="mt-4 inline-flex items-center gap-2 text-[0.9375rem] font-semibold text-brand-strong">
-                  Read the policy
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </span>
-              </Link>
-            </div>
-          </Reveal>
-        </Container>
-      </section>
-
-      <section className="border-t border-line py-16 sm:py-20">
-        <Container width="narrow">
-          <Reveal>
-            <h2 className="text-[1.75rem] font-bold leading-tight sm:text-[2rem]">
-              Answers to what people ask most
-            </h2>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <div className="mt-8 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
-              {topics.map(({ q, a }) => (
-                <details key={q} className="group">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 font-display text-[1.0625rem] font-semibold text-ink transition-colors hover:bg-surface-2 sm:px-6">
-                    {q}
-                    <ChevronDown className="h-5 w-5 shrink-0 text-subtle transition-transform duration-300 group-open:-rotate-180" />
-                  </summary>
-                  <div className="px-5 pb-5 text-[0.9875rem] text-muted sm:px-6">
-                    {a}
-                  </div>
-                </details>
-              ))}
-            </div>
-          </Reveal>
-          <Reveal delay={0.12}>
-            <p className="mt-8 text-[0.9375rem] text-subtle">
-              Still stuck? Email{" "}
-              <a
-                href={`mailto:${site.email}`}
-                className="font-semibold text-brand-strong underline underline-offset-4"
-              >
+            <p className="mt-6">
+              <a href={`mailto:${site.email}`} className="support-mail">
                 {site.email}
-              </a>{" "}
-              and we will help.
+              </a>
             </p>
-          </Reveal>
-        </Container>
+            <p className="body mt-6">
+              For a copy of your information or a deletion request, write to the
+              same address. The{" "}
+              <Link href="/privacy" className="inline-link">
+                Privacy Policy
+              </Link>{" "}
+              explains your choices.
+            </p>
+          </div>
+        </div>
       </section>
+      <div className="wrap support-topics">
+        {topics.map((topic) => (
+          <section key={topic.title}>
+            <h2 className="heading">{topic.title}</h2>
+            <Questions items={topic.items} />
+          </section>
+        ))}
+      </div>
     </>
   );
 }

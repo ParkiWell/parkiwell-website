@@ -1,16 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { routes } from "./routes";
 
 const origin = "https://parkiwell.com";
-const routes = [
-  "/",
-  "/features",
-  "/features/symptom-tracking",
-  "/features/medication-reminders",
-  "/features/speech-movement-practice",
-  "/support",
-  "/privacy",
-  "/terms",
-];
 
 test("every indexable page ships unique, consistent metadata without JavaScript", async ({
   browser,
@@ -89,46 +80,43 @@ test("every indexable page ships unique, consistent metadata without JavaScript"
   await context.close();
 });
 
-test("FAQ answers are in the HTML and usable without JavaScript", async ({
+test("questions and answers are in the HTML and open without JavaScript", async ({
   browser,
 }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:3210/");
-  const answers = page.locator("#questions details p");
-  await expect(answers).toHaveCount(7);
-  expect(await answers.allTextContents()).toContain(
-    "ParkiWell is free to use, with no ads or data sales.",
+  await expect(page.locator("#questions details")).toHaveCount(6);
+  await expect(page.locator("#questions details").nth(1)).toContainText(
+    "ParkiWell is free and has no ads of its own.",
   );
-  const firstQuestion = page.locator("#questions details").first();
-  await firstQuestion.locator("summary").click();
-  await expect(firstQuestion.locator("p")).toBeVisible();
-  await firstQuestion.locator("summary").click();
-  await expect(firstQuestion.locator("p")).not.toBeVisible();
-  await expect(page.locator(".journey-stacked")).toBeVisible();
-  await expect(page.locator("#future h2")).toBeVisible();
+  const first = page.locator("#questions details").first();
+  await expect(first.locator(".question__answer")).not.toBeVisible();
+  await first.locator("summary").click();
+  await expect(first.locator(".question__answer")).toBeVisible();
+  await first.locator("summary").click();
+  await expect(first.locator(".question__answer")).not.toBeVisible();
   await context.close();
 });
 
-test("only the hero screenshots are preloaded ahead of page content", async ({
-  page,
-}) => {
+// Each theme and layout has its own preload with a media query, so a visit
+// downloads one of them.
+test("only the opening picture is preloaded", async ({ page }) => {
   await page.goto("/");
   const preloads = await page
-    .locator('head link[rel="preload"][as="image"]')
+    .locator('link[rel="preload"][as="image"]')
     .evaluateAll((links) =>
-      links.map(
-        (link) =>
-          link.getAttribute("imagesrcset") || link.getAttribute("href") || "",
-      ),
+      links.map((link) => ({
+        set: link.getAttribute("imagesrcset") ?? "",
+        media: link.getAttribute("media") ?? "",
+      })),
     );
-  expect(preloads).toHaveLength(2);
-  for (const preload of preloads) expect(preload).toContain("welcome");
-  await expect(
-    page.locator(
-      '.story-device [data-phone-screen]:not([data-phone-screen="welcome"]) img[fetchpriority="low"]',
-    ),
-  ).toHaveCount(8);
+  expect(preloads).toHaveLength(4);
+  for (const { set, media } of preloads) {
+    expect(set).toMatch(/hero-(phone|small)/);
+    expect(media).toMatch(/width/);
+    expect(media).toMatch(/prefers-color-scheme/);
+  }
 });
 
 test("feature pages have working crawlable links and matching breadcrumbs", async ({

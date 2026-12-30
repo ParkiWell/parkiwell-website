@@ -1,0 +1,111 @@
+/* Privacy, accessibility, and the reason the app exists. Mostly words. */
+@layer components {
+  .privacy {
+    padding: var(--section) 0;
+    background: var(--bg-tint);
+  }
+
+  .privacy__grid {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .privacy dl > div {
+    padding: 1.625rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .privacy dl > div:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .privacy dd {
+    max-width: 34rem;
+    margin-top: 0.375rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 60rem) {
+    .privacy__grid {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+      gap: clamp(3rem, 8vw, 8rem);
+    }
+
+    .privacy__grid > div:first-child {
+      position: sticky;
+      top: calc(var(--header) + 3rem);
+      align-self: start;
+    }
+  }
+
+  .access {
+    padding-top: var(--section);
+  }
+
+  .access__intro {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 60rem) {
+    .access__intro {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      align-items: end;
+      gap: clamp(3rem, 8vw, 8rem);
+    }
+  }
+
+  .access__views {
+    display: grid;
+    gap: 2.5rem clamp(2rem, 7vw, 7.5rem);
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .access__views .art {
+    overflow: hidden;
+    border-radius: var(--radius);
+    box-shadow: var(--lift);
+  }
+
+  .access__large .art {
+    box-shadow: none;
+  }
+
+  .access__views figcaption {
+    margin-top: 1.125rem;
+    font-weight: 550;
+  }
+
+  .access__large figcaption {
+    margin-top: 0.25rem;
+  }
+
+  @media (min-width: 48rem) {
+    .access__views {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+    }
+
+    .access__large {
+      grid-area: 1 / 2 / 3 / 3;
+    }
+  }
+
+  .origin {
+    padding: var(--section) 0;
+  }
+
+  .origin__text {
+    max-width: 24em;
+    margin-inline: auto;
+    font-size: clamp(1.625rem, 1.2rem + 1.7vw, 2.625rem);
+    font-weight: 450;
+    line-height: 1.28;
+    letter-spacing: -0.025em;
+  }
+
+  .origin .small {
+    max-width: calc(24 * clamp(1.625rem, 1.2rem + 1.7vw, 2.625rem));
+    margin: 1.75rem auto 0;
+  }
+}

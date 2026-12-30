@@ -1,275 +1,126 @@
-// Draw the share card from local brand artwork and an actual product screen.
-// Run after changing the screen or the card copy: node scripts/social-card.mjs
+// Draws the picture that appears when someone shares a link, and the icons.
 //
-// The renderer is the one Next uses for Open Graph images. It takes fonts as
-// files rather than from the machine, so the card is set in the site's own
-// faces and comes out the same everywhere. The faces are fetched from Google
-// Fonts on the first run, as static TrueType instances because the renderer
-// applies no variation axes, and cached under node_modules/.cache.
+//   node scripts/social-card.mjs RENDERS_DIR
+//
+// RENDERS_DIR comes from scripts/art/render.py. Filenames of the share card
+// carry a hash, because services keep an old picture under the same address.
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
+import { readdir, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
-const { ImageResponse } = createRequire(import.meta.url)("next/og");
+const renders = process.argv[2];
+if (!renders)
+  throw new Error("usage: node scripts/social-card.mjs RENDERS_DIR");
+const BRAND = path.join(process.cwd(), "public", "brand");
+const alt = "ParkiWell. A calmer way to manage Parkinson's care.";
 
-const root = new URL("../", import.meta.url);
-const cache = new URL("node_modules/.cache/social-card/", root);
+const inline = async (file, width) =>
+  `data:image/png;base64,${(await sharp(file).resize({ width }).png().toBuffer()).toString("base64")}`;
+const cloth = await inline(path.join(renders, "hero-cloth-light.png"), 2400);
+const phone = await inline(path.join(renders, "hero-phone-light.png"), 2400);
 
-// Light theme tokens from globals.css, and the phone frame from .phone-frame.
-const paper = "#f4f0e7";
-const ink = "#12363a";
-const muted = "#4c6567";
-const frame = "#20363a";
+const mark = await readFile(path.join(BRAND, "mark.svg"), "utf8");
+const shape = mark.match(/<path[^>]*\sd="([^"]+)"/)[1];
+const drawn = (color) =>
+  `<svg viewBox="0 0 1095 1095" xmlns="http://www.w3.org/2000/svg"><path fill="${color}" transform="translate(-115.22 -116.35) scale(1.2107)" d="${shape}"/></svg>`;
 
-async function font(family, axes) {
-  const file = new URL(
-    `${family}-${axes}.ttf`.replace(/[^\w.-]+/g, "-"),
-    cache,
-  );
-  try {
-    return await readFile(file);
-  } catch {}
-  // A browser this old is offered static TrueType instances instead of the
-  // variable woff2 the site serves, and TrueType is what the renderer reads.
-  // The first face listed is the requested instance.
-  const css = await fetch(
-    `https://fonts.googleapis.com/css2?family=${family.replace(/ /g, "+")}:${axes}`,
-    { headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:1.9)" } },
-  ).then((response) =>
-    response.ok
-      ? response.text()
-      : Promise.reject(new Error(`${response.status} for ${family} ${axes}`)),
-  );
-  const url = css.match(/url\((https:[^)]+\.ttf)\)/)?.[1];
-  if (!url) throw new Error(`no TrueType file offered for ${family} ${axes}`);
-  const data = Buffer.from(await (await fetch(url)).arrayBuffer());
-  await mkdir(cache, { recursive: true });
-  await writeFile(file, data);
-  return data;
-}
-
-async function dataUri(buffer) {
-  const png = await sharp(buffer).png().toBuffer();
-  return `data:image/png;base64,${png.toString("base64")}`;
-}
-
-const screenManifest = await readFile(new URL("src/lib/screens.ts", root), "utf8");
-const screen = screenManifest.match(/home: \{\s*light: "([^"]+)"/)[1];
-const screenshot = await dataUri(
-  await readFile(new URL(`public${screen}`, root)),
+// The site's own font file, from the last build.
+const css = ".next/static";
+const fonts = (await readdir(css, { recursive: true })).filter((file) =>
+  file.endsWith(".woff2"),
 );
-const mark = await dataUri(
-  await sharp(new URL("public/brand/mark.svg", root).pathname)
-    .resize(112, 112)
-    .png()
-    .toBuffer(),
+const sizes = await Promise.all(
+  fonts.map(async (file) => [
+    file,
+    (await readFile(path.join(css, file))).length,
+  ]),
 );
+const [largest] = sizes.sort((a, b) => b[1] - a[1]);
+const font = (await readFile(path.join(css, largest[0]))).toString("base64");
 
-// A childless element gets no children key at all: the renderer reads an
-// empty array as several children and demands a flex display for it.
-const el = (type, style, ...children) => ({
-  type,
-  props: {
-    style,
-    ...(children.length > 0 && {
-      children: children.length === 1 ? children[0] : children,
-    }),
-  },
+const browser = await chromium.launch();
+const page = await browser.newPage({
+  viewport: { width: 1200, height: 630 },
+  deviceScaleFactor: 1,
 });
-const img = (src, style) => ({ type: "img", props: { src, style } });
+await page.setContent(`<style>
+  @font-face { font-family: Hanken; src: url(data:font/woff2;base64,${font}); font-weight: 100 900; }
+  * { margin: 0 } body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #f8faff; color: #10192c; font-family: Hanken }
+  .art { position: absolute; right: -40px; top: -48px; width: 1160px }
+  .copy { position: absolute; left: 72px; top: 64px }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 600; letter-spacing: -.03em }
+  .brand svg { width: 48px; height: 48px }
+  h1 { margin-top: 78px; font-size: 82px; font-weight: 500; line-height: 1; letter-spacing: -.04em }
+  p { margin-top: 30px; font-size: 27px; color: #46566f; line-height: 1.4 }
+</style><img class="art" src="${cloth}"><img class="art" src="${phone}">
+<div class="copy"><div class="brand">${drawn("#10192c")}ParkiWell</div>
+<h1>A calmer way<br>to manage<br>Parkinson’s care.</h1><p>Medications, symptoms, and exercise<br>in one app</p></div>`);
+await page.evaluate(() => document.fonts.ready);
+const card = await sharp(await page.screenshot())
+  .png({ palette: true, quality: 92, effort: 10 })
+  .toBuffer();
 
-// The phone is the site's .phone-frame at 1rem = 16px, sunk into the foot of
-// the card the way the closing chapter sinks its three.
-const phoneWidth = 318;
-const screenWidth = phoneWidth - 2 - 2 * 7.2;
-const screenHeight = screenWidth * (1477 / 680);
+// Write a file with a hash of its contents in the name. The site lets browsers
+// keep these files for a year, so a new picture needs a new address.
+const written = ["mark.svg"];
+async function save(name, buffer) {
+  const hash = createHash("sha256").update(buffer).digest("hex").slice(0, 8);
+  const file = `${name}-${hash}.png`;
+  await writeFile(path.join(BRAND, file), buffer);
+  written.push(file);
+  return `/brand/${file}`;
+}
+const cardUrl = await save("social-card", card);
 
-const phone = el(
-  "div",
-  {
-    position: "absolute",
-    left: 816,
-    top: 96,
-    width: phoneWidth,
-    display: "flex",
-    padding: 7.2,
-    borderRadius: 41.6,
-    border: "1px solid #7e8a89",
-    background: frame,
-    boxShadow:
-      "1px 1px 0 #849593, 3px 2px 0 #465b5d, 5px 3px 0 #273c3e, 7px 4px 0 #192f32, 14px 22px 28px -14px rgba(18, 54, 58, 0.3), 22px 42px 65px -25px rgba(18, 54, 58, 0.28)",
-  },
-  el(
-    "div",
-    {
-      position: "relative",
-      display: "flex",
-      width: screenWidth,
-      height: screenHeight,
-      overflow: "hidden",
-      borderRadius: 34.4,
-      background: "#f1f4fb",
-    },
-    img(screenshot, { width: screenWidth, height: screenHeight }),
-    el("div", {
-      position: "absolute",
-      top: 0,
-      left: screenWidth * 0.33,
-      width: screenWidth * 0.34,
-      height: 20,
-      borderBottomLeftRadius: 16,
-      borderBottomRightRadius: 16,
-      background: frame,
-    }),
-  ),
-  el("div", {
-    position: "absolute",
-    right: -5,
-    top: "26%",
-    width: 3,
-    height: "7%",
-    borderRadius: 2,
-    background: "#617779",
-  }),
-);
+// The icon is the white mark on the app's blue.
+async function icon(size, inset, radius) {
+  await page.setViewportSize({ width: size, height: size });
+  await page.setContent(`<style>* { margin: 0 } html, body { background: none }
+    div { display: grid; place-items: center; width: ${size}px; height: ${size}px; border-radius: ${radius}px; background: linear-gradient(160deg, #3b86f7, #1f57dd 48%, #1940b8) }
+    svg { width: ${size * (1 - inset * 2)}px }</style><div>${drawn("#fff")}</div>`);
+  return page.screenshot({ omitBackground: true });
+}
+const small = await icon(64, 0.1, 15);
+const icons = {
+  small: await save("favicon-64", small),
+  apple: await save("apple-touch-icon", await icon(180, 0.16, 0)),
+  large: await save("icon-512", await icon(512, 0.17, 0)),
+};
+await browser.close();
 
-const copy = el(
-  "div",
-  {
-    position: "absolute",
-    left: 72,
-    top: 64,
-    bottom: 60,
-    width: 700,
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "space-between",
-  },
-  el(
-    "div",
-    { display: "flex", flexDirection: "column" },
-    el(
-      "div",
-      { display: "flex", alignItems: "center", gap: 14 },
-      img(mark, { width: 56, height: 56 }),
-      el(
-        "span",
-        {
-          fontFamily: "Bricolage Grotesque",
-          fontWeight: 700,
-          fontSize: 36,
-          letterSpacing: "-0.045em",
-          color: ink,
-        },
-        "ParkiWell",
-      ),
-    ),
-    el(
-      "div",
-      {
-        display: "flex",
-        flexDirection: "column",
-        marginTop: 56,
-        fontFamily: "Bricolage Grotesque Display",
-        fontWeight: 700,
-        fontSize: 92,
-        lineHeight: 0.92,
-        letterSpacing: "-0.055em",
-        color: ink,
-      },
-      el("span", {}, "Parkinson’s"),
-      el("span", {}, "care, organized."),
-    ),
-    el(
-      "div",
-      {
-        display: "flex",
-        flexDirection: "column",
-        marginTop: 30,
-        fontSize: 28,
-        lineHeight: 1.42,
-        color: muted,
-      },
-      el("span", {}, "Symptom records. Medication reminders."),
-      el("span", {}, "Speech and movement practice."),
-    ),
-  ),
-  el(
-    "div",
-    { display: "flex", flexDirection: "column", width: 640 },
-    el("div", { height: 1, background: ink, opacity: 0.25 }),
-    el(
-      "span",
-      { marginTop: 22, fontSize: 24, fontWeight: 600, color: ink },
-      "Coming to iPhone and Android",
-    ),
-    el("span", { marginTop: 8, fontSize: 21, color: muted }, "parkiwell.com"),
-  ),
-);
-
-const response = new ImageResponse(
-  el(
-    "div",
-    {
-      position: "relative",
-      display: "flex",
-      width: "100%",
-      height: "100%",
-      overflow: "hidden",
-      background: paper,
-      fontFamily: "Nunito Sans",
-    },
-    copy,
-    phone,
-  ),
-  {
-    width: 1200,
-    height: 630,
-    fonts: [
-      {
-        name: "Bricolage Grotesque",
-        data: await font("Bricolage Grotesque", "wght@700"),
-        weight: 700,
-        style: "normal",
-      },
-      // The site's .display face: weight 750 at width 88, which Google
-      // serves as its semi-condensed bold instance.
-      {
-        name: "Bricolage Grotesque Display",
-        data: await font("Bricolage Grotesque", "wdth,wght@88,750"),
-        weight: 700,
-        style: "normal",
-      },
-      {
-        name: "Nunito Sans",
-        data: await font("Nunito Sans", "wght@400"),
-        weight: 400,
-        style: "normal",
-      },
-      {
-        name: "Nunito Sans",
-        data: await font("Nunito Sans", "wght@600"),
-        weight: 600,
-        style: "normal",
-      },
-    ],
-  },
-);
-
-const card = Buffer.from(await response.arrayBuffer());
-const hash = createHash("sha256").update(card).digest("hex").slice(0, 8);
-const filename = `social-card-${hash}.png`;
-await writeFile(new URL(`public/brand/${filename}`, root), card);
+for (const file of await readdir(BRAND)) {
+  if (!written.includes(file)) await rm(path.join(BRAND, file));
+}
 await writeFile(
-  new URL("src/lib/social-image.ts", root),
-  `// Drawn by scripts/social-card.mjs using local artwork and a product screenshot.
+  path.join(process.cwd(), "src", "lib", "brand.ts"),
+  `// Generated by scripts/social-card.mjs. Do not edit by hand.
 export const socialImage = {
-  url: "/brand/${filename}",
+  url: "${cardUrl}",
   width: 1200,
   height: 630,
-  alt: "ParkiWell: Parkinson's care, organized. Symptom records, medication reminders, and speech and movement practice. Coming to iPhone and Android.",
+  alt: ${JSON.stringify(alt)},
 } as const;
+
+export const icons = ${JSON.stringify(icons, null, 2)} as const;
 `,
 );
-console.log(`Wrote public/brand/${filename}`);
+
+// A .ico file can hold a PNG. One 48 pixel image covers the browsers that ask.
+const image = await sharp(small).resize(48).png().toBuffer();
+const header = Buffer.alloc(22);
+header.writeUInt16LE(1, 2);
+header.writeUInt16LE(1, 4);
+header.writeUInt8(48, 6);
+header.writeUInt8(48, 7);
+header.writeUInt16LE(1, 10);
+header.writeUInt16LE(32, 12);
+header.writeUInt32LE(image.length, 14);
+header.writeUInt32LE(22, 18);
+await writeFile(
+  path.join(process.cwd(), "src", "app", "favicon.ico"),
+  Buffer.concat([header, image]),
+);
+
+console.log(cardUrl, `${(card.length / 1024).toFixed(0)} kB`);

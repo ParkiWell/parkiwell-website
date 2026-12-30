@@ -1,0 +1,195 @@
+/* The header and the footer. */
+@layer components {
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    background: none;
+    color: var(--ink);
+    transition: color 0.35s var(--glide);
+  }
+
+  /*
+   * The glass is a separate layer, so it can fade in once the page moves under
+   * the header. It stays opaque enough for the links to be readable over any
+   * picture.
+   */
+  .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-bottom: 1px solid var(--line);
+    background: var(--glass);
+    box-shadow: inset 0 1px 0 var(--glass-edge);
+    -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    backdrop-filter: blur(22px) saturate(1.7);
+    opacity: 0;
+    transition:
+      opacity 0.35s var(--glide),
+      background-color 0.35s var(--glide),
+      border-color 0.35s var(--glide);
+  }
+
+  .site-header[data-raised]::before,
+  .site-header[data-open]::before {
+    opacity: 1;
+  }
+
+  .site-header[data-open]::before {
+    background: var(--bg);
+  }
+
+  /* Without a script, nothing reports scrolling or opens the menu. */
+  @media (scripting: none) {
+    .site-header::before {
+      opacity: 1;
+    }
+
+    .site-header button {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .site-header::before {
+      background: var(--bg);
+      backdrop-filter: none;
+    }
+  }
+
+  .site-header__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: var(--header);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    margin-right: auto;
+    font-size: 1.3125rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .brand svg {
+    width: 1.875rem;
+    height: 1.875rem;
+  }
+
+  .site-nav {
+    display: none;
+  }
+
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.875rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    transition: background-color 0.25s var(--glide);
+  }
+
+  .site-nav a:hover {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+
+  .site-nav a[aria-current] {
+    font-weight: 650;
+  }
+
+  .site-header .button {
+    margin-left: 0.25rem;
+    white-space: nowrap;
+  }
+
+  /* On a short screen the menu scrolls, and the page behind it does not. */
+  .site-menu {
+    max-height: calc(100dvh - var(--header));
+    padding: 0.5rem 0 1.75rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--line);
+  }
+
+  html:has(.site-header[data-open]) {
+    overflow: hidden;
+  }
+
+  .site-menu a {
+    display: flex;
+    align-items: center;
+    min-height: 3.75rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.375rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .site-menu li:last-child a {
+    border-bottom: 0;
+  }
+
+  /* The menu has the same link, and the first screen has its own button. */
+  @media (max-width: 34rem) {
+    .site-header .button {
+      display: none;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .site-nav {
+      display: flex;
+      margin-right: 0.5rem;
+    }
+
+    .menu-button,
+    .site-menu {
+      display: none;
+    }
+  }
+
+  .site-footer {
+    padding: 4rem 0 3.5rem;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .site-footer__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+  }
+
+  .site-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+  }
+
+  .site-footer li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    font-weight: 500;
+  }
+
+  .site-footer li a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .site-footer__notice {
+    max-width: 52rem;
+    margin-top: 2rem;
+  }
+}
