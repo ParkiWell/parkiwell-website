@@ -16,11 +16,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
       <header className="page-top page-top--quiet">
         <div className="wrap">
           <h1 className="title-large max-w-[16ch]">{document.title}</h1>
-          {document.effective && (
-            <p className="body mt-6">
-              Effective and last updated {document.effective}
-            </p>
-          )}
+          {document.dates && <p className="body mt-6">{document.dates}</p>}
         </div>
       </header>
       <div className="wrap legal">

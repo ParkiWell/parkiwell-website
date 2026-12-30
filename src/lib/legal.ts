@@ -5,7 +5,7 @@ import { Marked, type Tokens } from "marked";
 export type LegalDocument = {
   title: string;
   /** The date in the document. It took effect the day it was last updated. */
-  effective?: string;
+  dates: string;
   html: string;
   /** Second level headings, for the table of contents. */
   sections: { id: string; title: string }[];
@@ -94,15 +94,16 @@ export async function loadLegalDocument(
   const titleLine = lines.find((line) => line.startsWith("# "));
   const title = titleLine ? titleLine.slice(2).trim() : "";
 
-  // The dates are on lines such as "Effective and last updated: July 1, 2027"
-  // or "**Last Updated: July 1, 2027**". The page shows them under the title.
-  const dates = lines.filter((line) =>
+  // The dates are on a line such as "Effective and last updated: July 1, 2027"
+  // or "Effective: July 1, 2027. Last updated: July 8, 2027." The page shows
+  // that line under the title.
+  const dateLines = lines.filter((line) =>
     /^\**(Effective|Last updated)[\w ]*:/i.test(line),
   );
-  const effective = dates[0]?.split(":")[1].replace(/\*/g, "").trim();
+  const dates = dateLines.join(" ").replace(/\*/g, "").trim();
 
   const body = lines
-    .filter((line) => line !== titleLine && !dates.includes(line))
+    .filter((line) => line !== titleLine && !dateLines.includes(line))
     .join("\n")
     // Links between the files become site routes.
     .replace(/\((\w+)\.md\)/g, (link, file) => {
@@ -118,5 +119,5 @@ export async function loadLegalDocument(
     title: heading.replace(/^\d+\.\s*/, ""),
   }));
 
-  return { title, effective, html, sections };
+  return { title, dates, html, sections };
 }
