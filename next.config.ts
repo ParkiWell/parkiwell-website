@@ -95,6 +95,9 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
   reactStrictMode: true,
+  // Pictures are encoded ahead of time, so the image optimizer stays off. Its
+  // endpoint would otherwise process any file in `public` on request.
+  images: { unoptimized: true },
   async redirects() {
     return [
       {

@@ -604,3 +604,10 @@ test("brand images can be embedded and cached", async ({ request }) => {
   );
   expect(response.headers()["cache-control"]).toContain("immutable");
 });
+
+test("the image optimizer is off", async ({ request }) => {
+  const response = await request.get(
+    `/_next/image?url=${encodeURIComponent(icons.large)}&w=640&q=75`,
+  );
+  expect(response.status()).toBe(404);
+});
