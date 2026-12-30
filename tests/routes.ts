@@ -10,6 +10,8 @@ export const routes = [
   "/features/speech-movement-practice",
   "/support",
   "/privacy",
+  "/privacy/washington",
+  "/privacy/nevada",
   "/terms",
 ];
 

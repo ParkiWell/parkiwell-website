@@ -550,7 +550,7 @@ test("legal pages render markdown with working links", async ({
   page,
   request,
 }) => {
-  for (const route of ["/privacy", "/terms"]) {
+  for (const route of ["/privacy", "/privacy/washington", "/terms"]) {
     await page.goto(route);
     await expect(page.locator(".prose h2").first()).toBeVisible();
     expect(await page.locator(".prose script").count()).toBe(0);

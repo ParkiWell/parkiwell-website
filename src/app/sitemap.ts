@@ -13,7 +13,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
         (picture) => `${site.url}${picture.light.src}`,
       ),
     },
-    ...["/features", "/support", "/privacy", "/terms"].map((route) => ({
+    ...[
+      "/features",
+      "/support",
+      "/privacy",
+      "/privacy/washington",
+      "/privacy/nevada",
+      "/terms",
+    ].map((route) => ({
       url: `${site.url}${route}`,
     })),
     ...features.map((feature) => ({

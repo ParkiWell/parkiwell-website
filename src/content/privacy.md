@@ -1,327 +1,170 @@
-# Privacy Policy for ParkiWell
-
-**Effective Date: July 16, 2026**
-**Last Updated: July 16, 2026**
-
-<!-- MAINTAINER NOTE (not rendered on GitHub): This document is a product
-draft. Before public launch, have qualified counsel review it for every
-launch jurisdiction. -->
-
-## 1. Introduction
-
-ParkiWell ("ParkiWell," "the app," "we," "us," or "our") is a care-organization
-app for people living with Parkinson's disease and the people who support
-them. It helps users record symptoms, keep medication schedules, follow
-guided speech and movement practice, and participate in an optional
-community.
-
-This Privacy Policy explains what information ParkiWell handles, why, where it
-is stored, who can access it, and the choices and rights you have. It
-applies to the ParkiWell mobile and web applications.
-
-**Data controller:** Jesse Chen, the developer of ParkiWell.
-For privacy requests, contact **jcscen@gmail.com**.
-
-Because ParkiWell handles health-related information you choose to record, we
-hold ourselves to the practices described here regardless of whether a
-specific law requires them.
-
-## 2. Summary of Key Points
-
-- ParkiWell works **local-first**: your records live in the app's private
-  storage on your device and remain usable offline.
-- Cloud sync is **optional** and happens only when you create or sign in
-  to a synced account.
-- We do **not** sell personal data, show ads, use advertising SDKs, track
-  you across other apps or websites, or run remote analytics or remote
-  crash reporting in the current release.
-- Practice recordings you capture with the camera **never leave your
-  device**.
-- You can delete your account and associated synced records from within
-  the app at any time.
-
-## 3. Information We Collect
-
-### 3.1 Information you provide
-
-- **Account and profile data** (synced accounts only): first and last
-  name, email address, a password (stored only as a secure hash by our
-  authentication provider), and an optional profile image you select from
-  your photo library.
-- **Symptom logs:** the symptom name, a severity rating (from "Very Mild"
-  to "Very Severe"), and the date and time of each entry.
-- **Medication information:** medication names, dose details you type
-  (for example "25/100 mg, 1 tablet"), scheduled days, and medication
-  adherence events (whether you marked a scheduled dose as taken).
-- **Recovery activity:** your weekly speech and movement goals, and a
-  history of completed guided sessions (session type, video title, and
-  completion time).
-- **Community content** (optional feature): posts, comments, likes,
-  shares, group memberships, and the display name and profile image shown
-  alongside them.
-
-### 3.2 Information created on your device that stays on your device
-
-- **Practice recordings:** you may record a short video of yourself (up
-  to three minutes, using the camera and microphone) to compare your form
-  against a guided exercise. These recordings are stored only on your
-  device and are **never uploaded** to ParkiWell's servers or any third
-  party. Deleting the app deletes them.
-- **On-device insights:** trends, streaks, weekly progress, and pattern
-  summaries (for example, comparisons of logged severity across therapy
-  days) are computed locally from your own records.
-- **Local diagnostic logs:** the app writes routine diagnostic messages
-  (such as sync status) to device-local logs to aid troubleshooting. They
-  are not transmitted to a remote crash-reporting or analytics service.
-
-### 3.3 Information collected automatically
-
-- **Sync metadata** (synced accounts only): record identifiers,
-  timestamps, and version counters needed to reconcile offline changes
-  with the cloud copy of your data.
-- **Connectivity state:** the app checks whether your device is online to
-  decide when to sync. This check stays on the device.
-- **App version:** displayed in Settings and attached to support requests
-  you choose to send.
-
-### 3.4 Information from third-party sign-in
-
-If you choose "Continue with Google," Google shares with us the basic
-profile of the Google account you select: your name, email address, and
-profile image reference. We use it only to create and identify your ParkiWell
-account. We never receive your Google password. Google's handling of your
-data is governed by Google's own privacy policy.
-
-### 3.5 Information we do NOT collect
-
-- No precise or approximate location data.
-- No contacts, calendars, files, or browsing history.
-- No advertising identifiers (IDFA/AAID) and no cross-app tracking.
-- No biometric identifiers.
-- No data from Apple HealthKit, Google Health Connect, or any wearable.
-- No background audio or background recording of any kind.
-
-## 4. How We Use Information
-
-We use the information above only to:
-
-1. Provide app functionality: recording, schedules, reminders shown
-   in-app, charts, streaks, and progress views.
-2. Sync your records across your devices when you use a synced account,
-   including replaying changes you made while offline.
-3. Authenticate you, verify your email address, and process password
-   resets.
-4. Operate the optional community feature and moderate it for safety.
-5. Compute on-device insights from your own records.
-6. Respond to support and privacy requests you send us.
-7. Maintain the security and integrity of the service, and comply with
-   legal obligations.
-
-We do **not** use your information for advertising, profiling for
-marketing, automated decisions with legal effects, or model training.
-
-## 5. Legal Bases for Processing (EEA/UK users)
-
-Where the GDPR or UK GDPR applies, we rely on:
-
-- **Performance of a contract** (Art. 6(1)(b)): storing and syncing the
-  records you create is the core service you request.
-- **Consent** (Art. 6(1)(a)) and, for health-related records you choose
-  to enter, **explicit consent** (Art. 9(2)(a)): you decide what health
-  information to record, and creating a synced account is your explicit
-  choice to have it processed in the cloud. You can withdraw consent at
-  any time by deleting the relevant records or your account.
-- **Legitimate interests** (Art. 6(1)(f)): keeping the service secure,
-  preventing abuse of community areas, and defending legal claims.
-- **Legal obligation** (Art. 6(1)(c)): where disclosure or retention is
-  required by law.
-
-## 6. Where Your Data Is Stored
-
-ParkiWell supports two storage modes:
-
-1. **Local-only mode (default before sign-in).** All records are stored
-   in the app's private, sandboxed on-device storage. Nothing is
-   transmitted to ParkiWell's servers.
-2. **Cloud sync mode (optional).** When you use a synced account, your
-   records are also stored in a PostgreSQL database operated on Supabase
-   infrastructure. Protections include:
-   - encryption in transit (HTTPS/TLS) for every request;
-   - encryption at rest on the database infrastructure;
-   - row-level security policies so each authenticated account can read
-     and write only its own records;
-   - authentication tokens scoped to your session.
-
-Changes made offline are queued on your device and replayed to the cloud
-with idempotent, versioned writes when connectivity returns, so records
-are not duplicated or silently overwritten.
-
-## 7. How Information Is Shared
-
-We do not sell personal data and do not share personal data with data
-brokers or advertisers. Information is disclosed only to:
-
-- **Service providers (processors).**
-  - *Supabase* hosts authentication and the synced database described
-    above, processing data solely on our instructions.
-  - *Google*, only if you choose Google sign-in, to authenticate you.
-- **Other users**, only for the optional community feature: posts,
-  comments, likes, and your display name and profile image are visible to
-  other users where community is enabled. Your symptom logs, medications,
-  recovery history, and practice recordings are **never** visible to
-  other users.
-- **Video platforms.** Recovery videos are embedded from YouTube. When a
-  video loads or plays, YouTube (Google) may collect data under its own
-  privacy policy, as with any embedded YouTube player. ParkiWell does not
-  send your health records to YouTube.
-- **Legal requirements.** We may disclose information if required by law,
-  subpoena, or court order, or to protect the rights, safety, or property
-  of users or the public.
-- **Business transfers.** If ParkiWell is involved in a merger, acquisition,
-  or asset sale, data may transfer to the successor subject to this
-  policy; we will notify you of any material change in ownership or use.
-
-## 8. Community Content
-
-The community feature is optional and requires a synced account. Content
-you post (posts, comments, likes) is visible to other users together with
-your display name and profile image. Please do not post information you
-want to keep private, including health details, addresses, phone
-numbers, or anything identifying another person without their permission.
-Community content may be moderated, and unsafe or abusive content may be
-removed. You can delete your own posts and comments at any time.
-
-## 9. Data Retention
-
-- **Synced records** are kept while your account exists. When you delete
-  your account in the app, your account record and associated synced data
-  (symptom logs, medication schedules, adherence events, recovery
-  sessions, community activity) are deleted from the active database.
-  Residual copies in encrypted infrastructure backups expire on the
-  backup provider's rotation schedule (typically within 30 days).
-- **Local data** stays on your device until you delete your account in
-  the app or uninstall the app.
-- **Practice recordings** exist only on your device; uninstalling the app
-  removes them.
-- **Support correspondence** is retained as long as needed to resolve the
-  request and to meet legal obligations.
-
-## 10. Your Rights and Controls
-
-### 10.1 Controls inside the app
-
-- Edit your profile (name, image) at any time.
-- Add, edit, and delete individual symptom logs, medication schedules,
-  posts, and comments.
-- Delete your account and associated synced records: Profile → Settings →
-  Delete account.
-- Use the app entirely offline in local-only mode.
-- Deny camera, microphone, or photo permissions. The related optional
-  features are disabled, and the rest of the app keeps working.
-
-### 10.2 Rights for EEA/UK users (GDPR)
-
-You have the right to access, rectify, and erase your personal data; to
-restrict or object to processing; to data portability; to withdraw
-consent at any time without affecting prior processing; and to lodge a
-complaint with your supervisory authority. Contact us at
-**jcscen@gmail.com** to exercise rights not already available
-in-app. We respond within one month.
-
-### 10.3 Rights for California users (CCPA/CPRA)
-
-California residents have the right to know what personal information we
-collect, use, and disclose; to delete personal information; to correct
-inaccurate information; and to non-discrimination for exercising these
-rights. We do not "sell" or "share" personal information as those terms
-are defined in the CCPA/CPRA, and we do not use or disclose sensitive
-personal information for purposes other than providing the service you
-request. Submit requests to **jcscen@gmail.com**; we will verify
-your request using your account email.
-
-### 10.4 Other US state privacy laws
-
-Residents of states with comprehensive privacy laws (including Virginia,
-Colorado, Connecticut, and Utah) have similar rights of access,
-correction, deletion, and portability, and the right to appeal a refusal.
-Use the same contact address; appeals are reviewed by a person not
-involved in the original decision.
-
-## 11. International Data Transfers
-
-Synced data is hosted in the region of our database provider
-(the United States). If you use ParkiWell from another
-region, your synced data is transferred to and processed in that hosting
-region. Where required, transfers from the EEA/UK rely on adequacy
-decisions or standard contractual clauses maintained by our processors.
-
-## 12. Security
-
-We take measures appropriate to the sensitivity of health-related data:
-
-- TLS encryption for all data in transit; encryption at rest for the
-  synced database.
-- Row-level security so each account can only touch its own records.
-- Passwords handled exclusively by the authentication provider as salted
-  hashes; ParkiWell never stores plaintext passwords.
-- Email verification for new accounts and secure, expiring password-reset
-  links.
-- The app's local data lives in the OS-sandboxed app container.
-- Public repository checks that prevent credentials or signing material
-  from being published with the source code.
-
-No method of transmission or storage is 100% secure. If we learn of a
-breach affecting your personal data, we will notify you and the relevant
-authorities as required by applicable law without undue delay.
-
-## 13. Children's Privacy
-
-ParkiWell is not directed to children and is not intended for anyone under
-the age of 13 (or the higher minimum age required in your jurisdiction,
-such as 16 in parts of the EEA). We do not knowingly collect personal
-data from children. If you believe a child has provided personal data,
-contact **jcscen@gmail.com** and we will delete it.
-
-## 14. Health Information Notice
-
-Records you keep in ParkiWell are personal notes you create for yourself.
-ParkiWell is **not** a covered entity or business associate under HIPAA, and
-the information you store in ParkiWell is not a medical record held by a
-healthcare provider. ParkiWell provides organizational and educational
-features only; it does not provide medical advice, diagnosis, or
-treatment. Always consult your care team about your health, and never
-disregard professional advice because of something recorded or displayed
-in the app.
-
-## 15. Device Permissions
-
-| Permission | Used for | Required? |
-| --- | --- | --- |
-| Camera | Recording short practice videos (kept on-device) and taking profile photos | Optional |
-| Microphone | Audio in practice videos you record | Optional |
-| Photo library | Choosing a profile picture | Optional |
-| Network | Optional account sync, community, and embedded videos | Optional (app works offline) |
-
-Denying any permission disables only the related feature.
-
-## 16. Third-Party Links and Content
-
-Recovery videos are embedded from YouTube and remain the property of
-their creators; attribution is shown with each video. Opening a video in
-the YouTube app or website, or following any external link, takes you to
-a service governed by its own terms and privacy policy, which we
-encourage you to review.
-
-## 17. Changes to This Policy
-
-We may update this policy as the app evolves. Material changes will be
-announced in the app and reflected in the "Last Updated" date above, and
-where required by law we will seek renewed consent. Continued use of the
-app after an update means the revised policy applies.
-
-## 18. Contact Us
-
-Privacy questions or requests: **<jcscen@gmail.com>**
-
-We aim to acknowledge every privacy request within 7 days and resolve it
-within the timelines required by applicable law.
+# Privacy Policy
+
+Effective and last updated: December 29, 2026
+
+## 1. About this policy
+
+This Privacy Policy explains what information the ParkiWell app and the parkiwell.com website handle, why, who receives it, and what you can do about it. ParkiWell, based in California, is responsible for this information ("ParkiWell," "we," "us," or "our"). For privacy questions and requests, write to jcscen@gmail.com.
+
+If you live in Washington or Nevada, or your health data is collected there, a separate policy describes your rights: the [Washington Consumer Health Data Privacy Policy](WASHINGTON_HEALTH_DATA_POLICY.md) and the [Nevada Consumer Health Data Privacy Policy](NEVADA_HEALTH_DATA_POLICY.md).
+
+## 2. Key points
+
+- You can use ParkiWell without an account. Your health records then stay on your device, and we do not receive them.
+- If you create an account, your health records are also stored in it. We ask for your consent first.
+- Camera images, video, and body positions are processed on your device. ParkiWell does not upload them.
+- We do not sell personal information, show ads, or use it for targeted advertising.
+- We do not collect, use, or sell personal data for the purpose of training large language models.
+- You can export your records and delete your account in the app.
+
+## 3. Information on your device
+
+ParkiWell stores the following on your device, whether or not you have an account:
+
+- **Health records:** symptoms (including ones that you name) with their severity, times, and notes, medications with their dose details and schedules, doses marked as taken or skipped with their date and time, practice sessions, and weekly goals.
+- **Motion Coach results:** movement match scores, repetition counts, joint angles, timing, and written feedback. The app keeps your latest 1,000 sessions on your device.
+- **Profile and settings:** your name, an optional profile photo, health priorities, reminders, and preferences.
+- **Community drafts:** a post or comment that you have not sent yet. Drafts are encrypted. They are removed when you send or delete them, and when you sign out.
+
+Health records and Motion Coach results are encrypted with a key that is kept in your device's secure storage. Your profile photo and some settings, such as your health priorities, are not encrypted by ParkiWell. They are protected by the device's own security. On Android, scheduled reminders include the medication name, unless you hide medication names in Settings, and are not encrypted by ParkiWell either.
+
+**Camera and recordings.** Motion Coach estimates body positions from camera images as you move, and then discards the images and positions. A single exercise is also recorded on your device so that you can review it with your report. ParkiWell deletes the recording when you close the report. Routines are not recorded. If you record yourself during a practice session, ParkiWell deletes the video when you leave the page. ParkiWell never deletes a video that you choose from your photo library. If you share or save a video yourself, the copy is outside our control.
+
+ParkiWell does not use images or body positions to identify you, and it does not create a face, hand, or voice template.
+
+**Device backups.** If you back up an iPhone or iPad with iCloud or a computer, the backup can contain ParkiWell's files. The encryption key stays on the device, so encrypted records in that backup cannot be read elsewhere. On Android, ParkiWell's files are excluded from device backups.
+
+## 4. Information in your account
+
+If you create an account, we collect and store:
+
+- **Account information:** your email address, your name, and an account identifier. Our authentication provider stores a protected form of your password. If you use Apple or Google to sign in, that company gives us your email address and, depending on your settings, your name. Google may also provide a link to your profile picture, which the app does not use.
+- **Health records:** the symptoms, medications, doses, and practice sessions listed in section 3. A dose record contains the scheduled time on your local clock, which shows your time zone. When you create an account or sign in, records already on the device are added to it.
+- **Motion Coach results:** scores, repetition counts, joint angles, timing, and short feedback sentences, if result backup is on. It is on by default, and you can turn it off in Settings. The name and time of a completed exercise are stored as a practice session either way.
+- **AI summaries,** if you turn them on.
+- **Community activity:** posts, comments, likes, reports, the members you block, and your alias.
+- **Consent records:** what you agreed to, in which version, and when.
+
+Your profile photo, weekly goals, and health priorities are not sent to your account.
+
+## 5. Information collected automatically
+
+When the app or website connects to the internet, the companies that run those services receive your IP address and basic technical information, such as the type and version of your operating system.
+
+- **Without an account,** the app contacts our database provider to check which features are available. This request does not contain your records or an account identifier.
+- **Videos and pictures from YouTube:** the Practice tab loads preview pictures from YouTube when you open it. A session page loads the YouTube player. See section 7.
+- **Limits and security:** we keep the times of recent posts, comments, and AI summary requests to prevent abuse.
+- **Logs at our providers:** the companies that run our database and website keep technical logs of requests for a limited time. The logs can contain an IP address and an account identifier.
+- **Logs on your device:** the app writes technical messages to your device's log. They are not sent to us.
+
+We do not collect your location, contacts, or advertising identifier. ParkiWell contains no advertising or analytics software from other companies apart from the Google software described in section 7.
+
+**The website.** If you join the launch list, we store your email address and the time you joined. We use it only to tell you about ParkiWell, and we delete it when you ask or within 12 months after ParkiWell launches. To leave the list, write to us.
+
+## 6. How we use information
+
+We use information to:
+
+- provide the features you use, including records, reminders, charts, backup, and exercise feedback
+- create your account, sign you in, and send messages about your account
+- operate the community and enforce its rules
+- write an AI session summary, if you turn this on
+- keep the Service secure, fix problems, and prevent abuse
+- answer you, and meet legal obligations
+
+Medication reminders are created on your device. We do not make decisions about you with legal or similarly significant effects by automated means.
+
+If we want to use health information for a new purpose, we will ask for your consent first.
+
+## 7. Who receives information
+
+We do not sell personal information, and we do not share it for targeted advertising. These companies receive information when you use the features described:
+
+- **Supabase** stores accounts, backed-up records, community content, and the website's launch list for us and handles sign-in. [Supabase Privacy Policy](https://supabase.com/privacy)
+- **Apple or Google,** if you use their button to sign in. [Apple privacy](https://www.apple.com/legal/privacy/) and [Google Privacy Policy](https://policies.google.com/privacy)
+- **Google MediaPipe,** the software in Motion Coach that estimates body positions on your device. Google receives technical data about its use, such as session and processing counts, speed, the app's identifier, and your system version. The software may also contact Google for updates and compatibility information. Google uses this data to measure performance and usage, to fix, maintain, and improve its software, and to detect misuse. Google does not receive your images, video, or body positions. This happens only after you agree in Motion Coach. [MediaPipe terms](https://ai.google.dev/edge/mediapipe/legal/tos)
+- **YouTube,** which is part of Google. ParkiWell uses YouTube API Services to show videos. When the app loads a preview picture or a player, YouTube receives your IP address, technical information, the video requested, and the fact that the request came from ParkiWell. YouTube may store or read information on your device, may collect information over time and across services, and may show ads. We do not send YouTube your health records. [Google Privacy Policy](https://policies.google.com/privacy) and [Google security settings](https://security.google.com/settings/security/permissions)
+- **Anthropic,** only if you turn on AI session summaries. When you finish a routine or open an earlier result that is backed up, we send its scores, the number of exercises and repetitions, and your previous score for the same routine. The request also says that ParkiWell is an app for people with Parkinson's disease. The only purpose is to write the summary. We do not send your name, account identifier, images, video, or body positions. Anthropic's commercial terms do not allow it to train its models on this content. It keeps requests for a limited time to operate and secure its service. [Anthropic Privacy Policy](https://www.anthropic.com/legal/privacy)
+- **Vercel** hosts the website.
+- **Other members** can read your posts and comments. See section 8.
+
+We require companies that process personal information for us to protect it at least as well as this policy describes.
+
+We may also disclose information if the law requires it, to protect someone's safety or legal rights, or to a person or company that takes over ParkiWell. That recipient must honor this policy, and we will tell you before your information becomes subject to a different one.
+
+## 8. The community
+
+Every signed-in member can read community posts and comments. They appear under an alias unless you choose to show your name. Other members see how many likes a post has, but not who liked it. Your profile photo and health records are never shown to other members.
+
+Anything you post about your health can be read, copied, and shared by others. Do not post information that you want to keep private. The technical data behind a post includes an account identifier, which could connect posts that you made under an alias with posts that you made under your name.
+
+You can delete your posts and comments in the app. Automated filters check for certain words. If a post suggests that someone is in crisis, the app shows support information to its author. It does not alert anyone.
+
+## 9. How long we keep information
+
+- **Without an account:** records stay on your device until you delete them, choose "Erase all data," or remove the app. The app keeps your latest 1,000 Motion Coach sessions and removes older ones automatically. Movement progress tells you before this happens. Export a backup file if you want to keep them.
+- **With an account:** we keep account data until you delete it or your account. Deleting a medication does not delete the record of its past doses. Deleting your Motion Coach history does not delete the practice sessions in your history.
+- **Signing out** removes your records from the device. They stay in your account.
+- **Deleting your account** removes your account, health records, posts, and comments from our active database right away. Backup copies are overwritten on our provider's schedule, and no later than six months after deletion. Deleting your account in the app also erases the records on that device, so export a backup file first if you want to keep them. To keep the records on the device, choose "Stop storing health data online" under Settings, then "Backup and data" instead. That also deletes the account.
+- **What can remain after deletion:** a random identifier in the block list of a member who blocked you, technical logs until our providers delete them, and information that we must keep by law.
+- **Sign-in details on an iPhone or iPad** can stay in the device's secure storage after you remove the app. Sign out or delete your account before you remove it.
+
+A note that a record was deleted, without its content, stays in your account so that your other devices delete it too. It is removed with your account.
+
+## 10. Your choices and rights
+
+In the app, you can:
+
+- view, correct, and delete records, and export them to a file
+- turn off result backup and AI summaries
+- stop storing health data online and keep your records on your device
+- change or refuse camera, microphone, photo, and notification access in your device settings
+- delete your account under Settings, then "Delete account"
+
+Wherever you live in the United States, you can also write to jcscen@gmail.com to:
+
+- ask whether we have personal information about you, and get a copy
+- correct or delete it
+- get a list of the companies that received it
+- withdraw consent, or object to a use
+
+You do not need an account to make a request, and we will not treat you differently because of it. We may ask for information that confirms your identity. You can use an authorized agent. We answer within 45 days. If we need up to 45 more days, we will tell you why. We complete a deletion request within 30 days of confirming your identity, except for the backup copies described above.
+
+**Withdrawing consent to health data in your account.** In the app, choose "Stop storing health data online" under Settings, then "Backup and data". This deletes your account with its online records and posts. The records on your device stay, and you can keep using ParkiWell without an account. You can also write to us, and we will stop the processing within 15 days.
+
+**Withdrawing consent to Motion Coach or AI summaries.** Open Settings, then Motion Coach. Withdrawing does not delete earlier results. You can delete those in your Motion Coach history.
+
+**Appeals.** If we refuse a request, you can appeal by writing to the same address with the subject "Privacy appeal." We will answer in writing within 45 days. If you are not satisfied, you can contact your state's attorney general, including in [Connecticut](https://portal.ct.gov/ag) and [Washington](https://www.atg.wa.gov/file-complaint).
+
+## 11. Security
+
+We use encryption when data is sent and when it is stored, access rules in the database that limit health records to the account that owns them, and limited administrative access. ParkiWell's operator can access the database to maintain it, answer requests, and review reports. No system is completely secure.
+
+A backup file that you export is not encrypted, and neither is a health summary that you share. Anyone who has the file can read it.
+
+If a breach affects your unsecured personal or health information, we will notify you without unreasonable delay and no later than 30 days after we discover it, unless the law allows or requires a delay. We will also notify regulators and others when the law requires it.
+
+## 12. Children
+
+ParkiWell is for adults aged 18 and older. We do not knowingly collect information from children. If you believe that a child has given us information, write to us and we will delete it.
+
+## 13. More information for some states
+
+**California.** The app and website do not respond to "Do Not Track" signals, because we do not track you across other companies' services. YouTube may collect information over time and across services when its content loads.
+
+**Connecticut and other states.** Health information is sensitive data. We process it in your account only with your consent. We do not sell personal data, use it for targeted advertising, or use it for profiling that leads to legal or similarly significant decisions.
+
+**HIPAA.** ParkiWell is not a HIPAA covered entity, and HIPAA generally does not apply to the records you keep in it. Other laws may protect them, including the California Confidentiality of Medical Information Act, the Federal Trade Commission's Health Breach Notification Rule, and state laws.
+
+## 14. Where information is processed
+
+ParkiWell is offered only to people in the United States. Our service providers may process information in the United States and in other countries where they operate.
+
+## 15. Changes to this policy
+
+We will change the date at the top when we update this policy. If a change is material, we will tell you in the app before it takes effect. We will not use health information that we already have in a materially different way without your consent.
+
+## 16. Contact
+
+ParkiWell, California, United States
+Email: jcscen@gmail.com

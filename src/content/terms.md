@@ -1,252 +1,197 @@
-# Terms of Service for ParkiWell
+# Terms of Service
 
-**Effective Date: July 16, 2026**
-**Last Updated: July 16, 2026**
+Effective and last updated: December 29, 2026
 
-<!-- MAINTAINER NOTE (not rendered on GitHub): This document is a product
-draft. Before public launch, have qualified counsel review it, in
-particular the governing-law, dispute-resolution, and liability sections,
-and replace the bracketed placeholders with real values. -->
+## 1. Agreement to these Terms
 
-## 1. Agreement to These Terms
+These Terms of Service ("Terms") are a contract between you and ParkiWell ("ParkiWell," "we," "us," or "our"), based in California. They cover the ParkiWell mobile app, its community, and the parkiwell.com website (together, the "Service").
 
-These Terms of Service ("Terms") are a binding agreement between you and
-Jesse Chen, the developer of ParkiWell ("ParkiWell," "we," "us"), governing your use of
-the ParkiWell mobile and web applications and related services (together, the
-"Service"). By creating an account, completing setup, or otherwise using
-the Service, you agree to these Terms and to the [Privacy Policy](PRIVACY_POLICY.md).
-If you do not agree, do not use the Service.
+You accept these Terms when you select the box that says you agree to them and continue. If you do not agree, do not use the Service.
 
-## 2. Important Medical Disclaimer
+The [Privacy Policy](PRIVACY_POLICY.md) explains how we handle information. Our request for consent to handle health information is separate from these Terms, and accepting these Terms does not give that consent.
 
-**PARKIWELL IS AN ORGANIZATIONAL AND EDUCATIONAL TOOL. IT IS NOT A MEDICAL
-DEVICE AND DOES NOT PROVIDE MEDICAL ADVICE, DIAGNOSIS, MONITORING, OR
-TREATMENT.**
+## 2. ParkiWell is not medical care
 
-- Information in the Service, including symptom trends, insights,
-  charts, streaks, and guided speech or exercise videos, is for general
-  informational purposes only and is not a substitute for the judgment of
-  a qualified healthcare professional.
-- Never disregard, delay, or change medical care because of anything
-  recorded in or displayed by the Service. Decisions about medications,
-  therapy, and exercise belong with you and your care team.
-- Do not rely on the Service for medication dosing decisions. Schedules
-  and adherence records reflect only what you entered.
-- **If you believe you are experiencing a medical emergency, call your
-  local emergency number immediately.** The Service is not designed for
-  emergencies and no one monitors the data you enter.
+ParkiWell is a personal record-keeping and exercise practice tool. **ParkiWell is not a medical device and does not diagnose, treat, cure, or prevent any medical condition.** It does not monitor your health, and no healthcare professional reviews what you enter.
 
-## 3. Health and Safety When Exercising
+- Talk with a doctor or another qualified healthcare professional for medical advice, diagnosis, or treatment, and before you make a medical decision.
+- Do not start, stop, skip, or change a medication or its dose because of anything in the app. Follow the instructions of your prescriber and pharmacist.
+- Charts, trends, and patterns describe only what you recorded. A pattern does not show what caused a symptom or whether a treatment works.
+- Your use of ParkiWell does not create a doctor-patient, therapist-patient, or other professional relationship.
 
-Guided speech and movement content is educational and general in nature.
-Before starting any exercise program, consult your healthcare provider,
-especially regarding balance, freezing of gait, or fall risk. Exercise in
-a safe environment, use support (such as a sturdy chair) where shown, and
-stop immediately and seek medical attention if you experience pain,
-dizziness, chest discomfort, shortness of breath, or distress. You assume
-responsibility for exercising within your own limits.
+## 3. Emergencies
 
-## 4. Eligibility
+Do not use ParkiWell in an emergency. We do not watch your records or community posts for emergencies, and we cannot send help. In the United States, call 911 for an emergency. For a mental health crisis, call or text 988.
 
-You must be at least 13 years old (or the higher minimum age required in
-your jurisdiction) to use the Service. If you use the Service on behalf
-of someone in your care, you are responsible for having the authority to
-record information about them and must not post their personal
-information in community areas without their permission.
+## 4. Medication reminders
 
-## 5. Your Account
+Reminders are a convenience. They can be late or fail to appear because of your device's settings, its battery, a lost permission, a time zone change, or a software error. Do not rely on ParkiWell as your only reminder for a medication that must be taken on time. The app shows a dose as taken only because someone marked it that way.
 
-- Some features (cloud sync, community) require an account with a
-  verified email address, created with a password or Google sign-in.
-- Keep your credentials confidential. You are responsible for activity
-  under your account. Tell us promptly at jcscen@gmail.com if you
-  suspect unauthorized access.
-- Provide accurate account information and keep it up to date.
-- You can use the core of the Service without an account; in that case
-  your data exists only on your device, and we cannot recover it if the
-  device or app is removed.
+## 5. Exercising safely
 
-## 6. License and Acceptable Use
+Exercise carries risks, including falls and injury. Parkinson's disease can increase these risks.
 
-We grant you a personal, limited, non-exclusive, non-transferable,
-revocable license to use the Service for your own non-commercial care
-organization. You agree that you will NOT:
+- Ask your doctor or physical therapist which exercises are suitable for you before you begin, especially if you have fallen, experience freezing of gait, become dizzy, or have a heart, bone, or joint condition.
+- Practice in a clear, well-lit space. Use a stable chair or other support, and have someone with you if you might fall.
+- Stop if you feel pain, dizziness, chest discomfort, or shortness of breath, and get medical help if you need it.
 
-- use the Service to provide medical advice or clinical services to
-  others;
-- copy, modify, distribute, sell, lease, or create derivative works of
-  the Service except as allowed by the open-source license of any
-  published source code;
-- reverse engineer or attempt to extract non-public source code except
-  where the law permits it despite this limitation;
-- probe, scan, or test the vulnerability of the Service, bypass
-  authentication or row-level security, or access another user's data;
-- upload malicious code, spam, or content that infringes others' rights;
-- use automated means to scrape the Service or create accounts;
-- use the Service in violation of applicable law.
+Exercise videos come from other organizations and are general. They are not chosen for your condition by a healthcare professional.
 
-## 7. Community Content and Conduct
+## 6. Motion Coach and AI summaries
 
-The community feature exists so people affected by Parkinson's can
-support each other. When you post, you agree to these rules:
+Motion Coach uses your camera to estimate body positions, count repetitions, and compare an exercise with a reference movement. The estimates are approximate. They depend on lighting, clothing, camera position, and the software, and they can be wrong. A movement match score describes how closely an exercise matched the reference. It is not a measure of your health, a clinical assessment, or physical therapy.
 
-- **Be safe and kind.** No harassment, hate speech, threats, or content
-  that is abusive, discriminatory, or degrading.
-- **No medical misinformation.** Do not present unproven treatments as
-  cures, discourage others from following professional medical advice, or
-  give dosing instructions.
-- **No commercial solicitation.** No advertising, affiliate links, or
-  promotion of products or services without our written permission.
-- **Respect privacy.** Do not post anyone else's personal or health
-  information without their permission, and think carefully before
-  posting your own.
-- **Stay lawful.** Nothing infringing, obscene, or illegal.
+If you turn on AI session summaries, artificial intelligence writes a short text from your exercise measurements. The text can contain mistakes. It is not medical advice.
 
-We may remove content and restrict, suspend, or terminate accounts that
-violate these rules, with or without notice, and we may preserve or
-disclose content where the law requires. We are not obligated to monitor
-community content, and views expressed there belong to their authors, not
-to ParkiWell.
+## 7. Who may use ParkiWell
 
-## 8. Your Content and License to Us
+You must be at least 18 years old and able to enter into a contract. ParkiWell is offered only to people in the United States.
 
-You retain ownership of everything you create in the Service: your logs,
-schedules, recovery history, recordings, posts, and comments ("Your
-Content"). You grant us a worldwide, non-exclusive, royalty-free license
-to host, store, reproduce, display, and process Your Content solely to
-operate, maintain, secure, and improve the Service for you. For community
-posts, this includes displaying them to other users of the community. The
-license ends for a given item when you delete it, except for (a) content
-other users have re-shared within the Service, (b) copies in encrypted
-backups until those rotate out, and (c) records we must keep by law.
+If you record information about someone else, such as a person you care for, you confirm that you have their permission or the legal authority to do so.
 
-Practice recordings you capture never leave your device and are not
-covered by any cloud license because we never receive them.
+## 8. Your account
 
-## 9. Third-Party Content and Services
+You can use most of ParkiWell without an account. An account is required for backup and the community.
 
-- **Video content.** Recovery videos are embedded from YouTube and belong
-  to their creators; attribution is displayed with each video. Your use
-  of embedded YouTube players is also subject to the YouTube Terms of
-  Service and Google's Privacy Policy. Videos may become unavailable if
-  removed by their owners, and we may change the video catalog at any
-  time.
-- **Sign-in and infrastructure providers.** Google (optional sign-in) and
-  Supabase (authentication and database hosting) act under their own
-  terms with us; their availability affects synced features.
-- We are not responsible for third-party services, and linking to or
-  embedding them is not an endorsement.
+- Give accurate information, keep your sign-in details private, and tell us promptly if you think someone else has used your account.
+- You are responsible for what happens under your account, except where the law says otherwise or the cause was our failure to protect it.
+- Without an account, your records are stored only on your device. We cannot recover them if the device is lost, reset, or damaged.
+- Signing out removes your records from the device. Changes that were not backed up are lost.
 
-## 10. Intellectual Property and Feedback
+## 9. License to use the app
 
-The Service, including its name, logo, design, and software, is owned
-by us or our licensors and protected by intellectual-property laws.
-Except for the license in Section 6 and any rights granted by the
-open-source license of published source code, no rights are transferred
-to you. If you send us feedback or suggestions, you grant us the right to
-use them without restriction or compensation.
+We give you a personal, limited, non-exclusive, non-transferable, revocable license to use the app for your own non-commercial purposes on devices that you own or control. You may not copy, modify, sell, rent, or redistribute the app, or reverse engineer it, except where the law or a license that applies to a component allows it. The source code that we publish is covered by its own license.
 
-## 11. Privacy
+## 10. Your content
 
-Our handling of personal data, including the health-related records you
-choose to keep, is described in the [Privacy Policy](PRIVACY_POLICY.md),
-which is part of these Terms. Highlights: local-first storage, optional
-encrypted cloud sync, no sale of personal data, no ads, no cross-app
-tracking, and in-app account deletion.
+You keep the rights you have in the records, posts, and comments you create.
 
-## 12. Service Availability and Changes
+- **Your records.** You allow us to store, copy, and process them only to provide, secure, and support the Service as the Privacy Policy describes.
+- **Your posts and comments.** You give us a non-exclusive, royalty-free, worldwide license to host, copy, format, and display them to other members so the community can operate. The license ends when you delete the content or your account, except for backup copies until they are overwritten and copies that other people have already shared.
 
-- The Service is provided on an evolving basis: features may change, be
-  added, or be removed, and the Service may occasionally be unavailable
-  due to maintenance, updates, or third-party outages.
-- Local-first design means your recorded data remains available on your
-  device during cloud outages; sync resumes when connectivity returns.
-- We may discontinue the Service with reasonable advance notice, during
-  which you can continue to access your data on-device and delete your
-  account.
+You confirm that you have the rights needed to post your content. Other members can read, copy, and share what you post.
 
-## 13. Termination
+## 11. Community rules
 
-You may stop using the Service at any time and may delete your account in
-the app (Profile → Settings → Delete account), which removes your synced
-records as described in the Privacy Policy. We may suspend or terminate
-your access if you materially breach these Terms, if required by law, or
-to protect users or the Service. Sections that by their nature should
-survive termination (including Sections 2, 8, 10, and 14–17) survive.
+These rules apply to every post, comment, display name, and report. By posting, you agree to follow them.
 
-## 14. Disclaimers of Warranties
+You may not post content that:
 
-THE SERVICE IS PROVIDED "AS IS" AND "AS AVAILABLE," WITHOUT WARRANTIES OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, AND NON-INFRINGEMENT. WITHOUT
-LIMITING THE FOREGOING, WE DO NOT WARRANT THAT THE SERVICE WILL BE
-UNINTERRUPTED, ERROR-FREE, OR SECURE; THAT DATA WILL NEVER BE LOST
-(KEEP YOUR OWN RECORDS OF CRITICAL MEDICAL INFORMATION); OR THAT INSIGHTS,
-TRENDS, OR EDUCATIONAL CONTENT ARE COMPLETE, ACCURATE, OR SUITABLE FOR
-YOUR MEDICAL SITUATION. SOME JURISDICTIONS DO NOT ALLOW CERTAIN WARRANTY
-EXCLUSIONS, SO SOME OF THE ABOVE MAY NOT APPLY TO YOU.
+- threatens, harasses, bullies, or demeans anyone, or promotes hatred of or violence against a person or group
+- is sexual or pornographic, or sexually exploits or endangers a child
+- shows or describes an intimate image that was shared without consent, including one made with AI
+- encourages suicide, self-harm, or dangerous acts
+- presents an unproven treatment as a cure, or tells others to stop or change prescribed care
+- sells, advertises, or solicits, or offers prescription medication or illegal drugs
+- impersonates someone else, or claims a medical qualification that you do not have
+- reveals another person's private or health information without permission
+- infringes a copyright, trademark, or other right, or breaks the law
+- is spam, or contains malicious software or links
 
-## 15. Limitation of Liability
+We have no tolerance for objectionable content or abusive members.
 
-TO THE MAXIMUM EXTENT PERMITTED BY LAW, IN NO EVENT WILL PARKIWELL, ITS
-DEVELOPERS, OR CONTRIBUTORS BE LIABLE FOR ANY INDIRECT, INCIDENTAL,
-SPECIAL, CONSEQUENTIAL, OR EXEMPLARY DAMAGES, INCLUDING LOSS OF DATA,
-LOSS OF USE, OR PERSONAL INJURY ARISING FROM RELIANCE ON THE SERVICE OR
-FROM EXERCISE ACTIVITIES, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
-DAMAGES. OUR TOTAL AGGREGATE LIABILITY FOR ALL CLAIMS RELATING TO THE
-SERVICE WILL NOT EXCEED THE GREATER OF (A) THE AMOUNT YOU PAID US FOR THE
-SERVICE IN THE TWELVE MONTHS BEFORE THE CLAIM OR (B) FIFTY US DOLLARS
-(USD $50). THESE LIMITS DO NOT APPLY TO LIABILITY THAT CANNOT BE LIMITED
-BY LAW, INCLUDING LIABILITY FOR GROSS NEGLIGENCE OR WILLFUL MISCONDUCT.
+**Reporting and blocking.** You can report a post or comment and block a member in the app. A post or comment that three members report is hidden automatically until we review it. We review reports and may remove content, limit an account, or close it. To ask us to reconsider a decision, write to the address in section 23.
 
-## 16. Indemnification
+**No duty to monitor.** Automated filters check some content, and they miss things. We do not check posts before they appear and we do not endorse them. Members are not vetted, and their advice is not medical advice.
 
-You agree to indemnify and hold harmless ParkiWell and its developers from
-claims, damages, and expenses (including reasonable attorneys' fees)
-arising from Your Content, your violation of these Terms, or your
-violation of any rights of another person, except to the extent caused by
-our own breach of these Terms.
+## 12. Intimate images shared without consent
 
-## 17. Governing Law and Disputes
+Members cannot post images in ParkiWell. If an intimate image of you, real or made with AI, or a link to one still appears here without your consent, you or someone you authorize can write to jcscen@gmail.com with the subject "Intimate image removal." You do not need an account. Include your physical or electronic signature, information that lets us find the image, a short statement that you believe in good faith that it was published without your consent, and how to contact you. After we receive a valid request, we will remove the image as soon as possible and within 48 hours, and make reasonable efforts to find and remove known identical copies.
 
-These Terms are governed by the laws of the United States, without
-regard to conflict-of-law rules. Disputes will be resolved in the
-competent state or federal courts of the United States, and each party
-consents to their jurisdiction, except that
-either party may seek injunctive relief for intellectual-property or
-security violations in any competent court, and you may have mandatory
-rights to bring claims in your local courts under consumer-protection
-law.
+## 13. Copyright complaints
 
-## 18. App Store Terms
+If you believe that content in ParkiWell infringes your copyright, send a notice to jcscen@gmail.com with the subject "Copyright notice." Include:
 
-If you downloaded the app from the Apple App Store: these Terms are
-between you and us, not Apple; Apple has no obligation to provide
-maintenance or support; Apple is not responsible for addressing product
-claims, third-party intellectual-property claims, or legal compliance;
-and Apple and its subsidiaries are third-party beneficiaries of these
-Terms with the right to enforce them against you. You must also comply
-with the Apple Media Services Terms, and you represent that you are not
-in a country subject to a U.S. Government embargo and are not on any
-U.S. Government restricted-party list. Equivalent provisions apply to
-Google Play under the Google Play Terms of Service.
+- your physical or electronic signature
+- the copyrighted work
+- the content that you say infringes it, and where it is
+- your address, telephone number, and email address
+- a statement that you believe in good faith that the use is not authorized by the copyright owner, its agent, or the law
+- a statement that the information in the notice is accurate and, under penalty of perjury, that you are the copyright owner or authorized to act for the owner
 
-## 19. Changes to These Terms
+If your content was removed and you believe this was a mistake, you can send a counter-notice to the same address. Include:
 
-We may update these Terms as the Service evolves. For material changes we
-will provide notice in the app and update the "Last Updated" date, and
-where required by law we will ask you to re-accept. Continued use after
-the effective date of a revision constitutes acceptance.
+- your physical or electronic signature
+- the content that was removed, and where it was before
+- a statement, under penalty of perjury, that you believe in good faith that the content was removed because of a mistake or misidentification
+- your name, address, and telephone number
+- a statement that you consent to the jurisdiction of the federal district court for the district of your address, and that you will accept service of process from the person who sent the notice or their agent
 
-## 20. General
+We close the accounts of members who repeatedly infringe copyrights.
 
-If any provision of these Terms is found unenforceable, the remainder
-stays in effect. Our failure to enforce a provision is not a waiver. You
-may not assign these Terms without our consent; we may assign them in
-connection with a merger, acquisition, or sale of assets. These Terms and
-the Privacy Policy are the entire agreement between you and us regarding
-the Service.
+## 14. Other prohibited uses
 
-## 21. Contact
+You may not:
 
-Questions about these Terms: **<jcscen@gmail.com>**
+- access another person's account or records, or try to
+- bypass, probe, or interfere with the security or operation of the Service
+- collect data from the Service with automated tools
+- use the Service to provide medical care or to make decisions about another person's employment, insurance, or credit
+- use the Service in a way that breaks the law
+
+## 15. Services from other companies
+
+Exercise and speech videos are shown through YouTube API Services. By using ParkiWell, you also agree to the [YouTube Terms of Service](https://www.youtube.com/t/terms). We do not control the videos, and their owners can change or remove them. YouTube may show advertisements in or around them.
+
+Apple, Google, your phone carrier, and other companies have their own terms, and you must follow those that apply to you when you use the Service.
+
+## 16. Changes and interruptions
+
+The Service is free. We may add, change, or remove features, and the Service may be unavailable at times. If we decide to end the backup service, we will tell you in the app at least 30 days in advance when we reasonably can, so that you can export your records.
+
+## 17. Ending your use
+
+You can stop using ParkiWell at any time. You can delete your account in Settings, or write to us if you no longer have the app.
+
+We may limit or close an account that seriously or repeatedly breaks these Terms, that puts others or the Service at risk, or when the law requires it. When we reasonably can, we will tell you why and give you a chance to export your records first. Sections that by their nature should continue, such as sections 2, 10, 18, 19, and 20, still apply afterward.
+
+## 18. No warranties
+
+**To the extent the law allows, the Service is provided "as is" and "as available," without warranties of any kind, whether express or implied, including implied warranties of merchantability, fitness for a particular purpose, title, and non-infringement.** We do not promise that the Service will be uninterrupted, free of errors, or secure in every circumstance, that measurements will be accurate, or that data will never be lost. Keep your own copy of important medical information.
+
+Some states do not allow the exclusion of implied warranties, so this section may not apply to you in full.
+
+## 19. Limits on our liability
+
+**To the extent the law allows:**
+
+- **we are not liable for indirect, incidental, special, consequential, or punitive damages, or for lost data, that arise from the Service**
+- **our total liability for all claims about the Service is limited to 50 US dollars or the amount you paid us for the Service in the 12 months before the claim, whichever is greater.**
+
+These limits do not apply to liability for fraud, willful misconduct, gross negligence, or a violation of law, to liability for personal injury or death where the law does not allow it to be limited, or to any other liability or consumer right that the law does not allow us to limit.
+
+**New Jersey residents:** the exclusions in section 18 and the limits in this section apply to you only to the extent that New Jersey law allows. They do not limit your rights under the New Jersey Consumer Fraud Act or the New Jersey Products Liability Act, our liability for our own intentional, reckless, or grossly negligent conduct, or our duty to protect you from harm where the law creates that duty.
+
+## 20. Disputes and governing law
+
+Contact us first at the address in section 23 and describe the problem. We will both try in good faith to resolve it for 30 days before starting a court case. Time limits for bringing a claim are paused during those 30 days. Either of us may still ask a court for urgent protection.
+
+These Terms are governed by the laws of the State of California and the federal laws of the United States, without regard to conflict of laws rules. You keep any protection that the consumer laws of your own state give you and that cannot be waived by contract. Either of us can bring a case in the state or federal courts in California. You can also bring one in any other court that has authority over it, including the small claims court where you live. These Terms do not require arbitration, and they do not limit your right to a jury trial or to take part in a class action.
+
+## 21. Terms for the Apple App Store
+
+If you got the app from the Apple App Store, these terms also apply:
+
+- This agreement is between you and us only, and not with Apple. We, not Apple, are solely responsible for the app and its content. These Terms do not conflict with the Apple Media Services Terms and Conditions, and those terms control if there is a conflict.
+- Your license is a non-transferable license to use the app on any Apple-branded product that you own or control, as the Usage Rules in the Apple Media Services Terms and Conditions permit. Other accounts associated with yours through Family Sharing, volume purchasing, or Legacy Contacts may also access and use the app.
+- We, not Apple, are responsible for maintenance and support. Apple has no obligation to provide them.
+- If the app does not conform to a warranty that applies, you may notify Apple, and Apple will refund the purchase price, if any. To the extent the law allows, Apple has no other warranty obligation, and any other claim, loss, or cost from a failure to conform is our responsibility.
+- We, not Apple, are responsible for claims by you or a third party about the app or your use of it, including product liability claims, claims that the app does not meet a legal requirement, and claims under consumer protection, privacy, or similar laws.
+- We, not Apple, are responsible for investigating, defending, settling, and resolving a third party's claim that the app infringes its intellectual property.
+- You confirm that you are not in a country or region that is subject to a US government embargo or that the US government has designated as a "terrorist supporting" country, and that you are not on any US government list of prohibited or restricted parties.
+- Apple and its subsidiaries are third-party beneficiaries of these Terms. When you accept these Terms, Apple has the right to enforce them against you as a third-party beneficiary.
+
+## 22. General terms
+
+**Changes to these Terms.** We may update these Terms. If a change is material, we will tell you in the app and ask for your agreement before the new version applies to you. Changes do not apply to disputes that began earlier. If you do not agree, you can export your records and delete your account.
+
+**Electronic notices.** You agree that we may send notices about the Service in the app or to the email address on your account.
+
+**Parental controls.** As required by 47 U.S.C. 230(d), we notify you that parental control protections, such as computer hardware, software, or filtering services, are commercially available that may help you limit access to material that is harmful to minors. A [list of current providers](https://en.wikipedia.org/wiki/Comparison_of_content-control_software_and_providers) is available online.
+
+**The rest.** If a court finds part of these Terms unenforceable, the other parts still apply. If we do not enforce a term, we do not give up the right to do so later. You may not transfer these Terms. We may transfer them to someone who takes over the Service and who agrees to honor them and the Privacy Policy. These Terms are the whole agreement between us about the Service.
+
+## 23. Contact
+
+ParkiWell, California, United States
+Email: jcscen@gmail.com

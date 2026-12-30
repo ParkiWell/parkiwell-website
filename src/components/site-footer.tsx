@@ -5,6 +5,8 @@ const links = [
   { href: "/features", label: "Features" },
   { href: "/support", label: "Support" },
   { href: "/privacy", label: "Privacy" },
+  { href: "/privacy/washington", label: "Washington health data" },
+  { href: "/privacy/nevada", label: "Nevada health data" },
   { href: "/terms", label: "Terms" },
 ];
 
