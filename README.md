@@ -13,12 +13,12 @@ keeping track of Parkinson's medications, symptoms, and exercise.
 
 <!-- site-shots:start -->
 <p align="center">
-  <img src="docs/site/hero-8f830bdb.webp" alt="The top of the home page: the headline beside a phone wrapped in sheer blue cloth" width="100%">
+  <img src="docs/site/hero-4e3a4b25.webp" alt="The top of the home page: the headline beside a phone that shows the app's home screen, over sheer blue cloth" width="100%">
 </p>
 <p align="center">
-  <img src="docs/site/motion-coach-64583ea1.webp" alt="The Motion Coach section, with an instructor's movement tracked during an arm raise" width="32%">
-  <img src="docs/site/records-1ad394be.webp" alt="Medication, symptom, and practice records in the dark theme" width="32%">
-  <img src="docs/site/launch-list-6dd1d2e6.webp" alt="The launch list form below the ParkiWell mark" width="32%">
+  <img src="docs/site/motion-coach-c4436439.webp" alt="The Motion Coach section, with a phone that tracks an instructor during an exercise" width="32%">
+  <img src="docs/site/records-4dd2b282.webp" alt="Medication, symptom, and practice records in the dark theme" width="32%">
+  <img src="docs/site/launch-list-edd7fb57.webp" alt="The launch list form below the ParkiWell mark in the dark theme" width="32%">
 </p>
 <!-- site-shots:end -->
 
@@ -34,7 +34,8 @@ released yet, so there are no download links.
   Content Security Policy blocks everything else.
 - The site has no analytics and sets no cookies. A visitor's choice of light or
   dark appearance is kept in the browser's local storage.
-- Animation is CSS. Visitors who prefer reduced motion get the finished page, and
+- The phones can be pressed and turned. They show the app's own screens.
+- Visitors who prefer reduced motion get the finished page without animation, and
   the page is readable without JavaScript.
 
 ParkiWell is a personal record-keeping and exercise practice tool. It is not a
@@ -45,7 +46,7 @@ medical device and does not provide medical advice, diagnosis, or treatment.
 ### Pages
 
 Pages are React Server Components. The parts that need a script are the header,
-the launch list form, and the Motion Coach demonstration.
+the launch list form, the phones, and the moving cloth.
 
 The text of the feature pages is in `src/content/features.ts`. The legal
 documents are Markdown files copied from the app's repository, and
@@ -54,15 +55,41 @@ documents are Markdown files copied from the app's repository, and
 ### Color and appearance
 
 `src/styles/tokens.css` defines the colors for the light and dark themes. Two
-scopes replace those colors inside a section: `.night` for Motion Coach and
-`.cobalt` for the closing section. A section also names its scope in a
-`data-scope` attribute, and the header takes the colors of the section behind it.
+scopes replace those colors inside a section: `.sky` for Motion Coach and
+`.cobalt` for the closing section. Each scope has a light and a dark version. A
+section also names its scope in a `data-scope` attribute, and the header takes the
+colors of the section behind it.
+
+### The interactive phones
+
+`src/components/phone.tsx` builds a phone from flat HTML layers that CSS places in
+3D space. `use-turn.ts` turns it with a spring that follows the pointer, a drag, and
+the scroll position. It changes only `transform` and `opacity`, so turning a phone
+does not trigger layout.
+
+`src/content/screens.ts` lists the app screens a visitor can reach and the position
+of each button in capture pixels. `app-phone.tsx` places real HTML buttons at those
+positions, so the phone also works with a keyboard and a screen reader. A dose that
+a visitor marks as taken stays taken on the other screens.
+
+`coach-stage.tsx` is the Motion Coach demonstration. Its clips are screen recordings
+of the app as it follows an exercise video in place of a camera.
+
+### Moving cloth and logo
+
+`live-cloth.tsx` and `live-mark.tsx` draw the cloth and the logo with WebGL through a
+small helper in `src/lib/webgl.ts`. The rendered pictures are in the HTML
+underneath, and they stay visible if WebGL is not available.
+
+Drawing stops while the canvas is off screen, when the visitor prefers reduced
+motion, and after a visitor presses "Pause background motion" in the footer.
 
 ### Pictures
 
-The cloth, the phones, and the ParkiWell mark are rendered in Blender with the
-app's own screenshots on the phones. `scripts/pictures.mjs` encodes them as AVIF
-and WebP at fixed widths and writes the manifest in `src/lib/pictures.ts`.
+The cloth and the ParkiWell mark are rendered in Blender. The screens and the
+close-ups are the app's own screenshots. `scripts/pictures.mjs` encodes them as
+AVIF, with one WebP for older browsers, and writes the manifest in
+`src/lib/pictures.ts`.
 
 Most pictures have a light and a dark version. Both are in the HTML, and CSS
 hides the one that is not in use. Every image is lazy, so browsers do not download
@@ -92,12 +119,12 @@ endpoint does not reveal who has signed up.
 │   ├── components/
 │   │   ├── home/             Sections of the home page, in the order they appear
 │   │   └── ...               Header, footer, pictures, forms, and legal pages
-│   ├── content/              Feature text and legal documents
-│   ├── lib/                  Site constants, theme switching, and generated manifests
+│   ├── content/              Feature text, the phones' screens, and legal documents
+│   ├── lib/                  Site constants, themes, motion, WebGL, and manifests
 │   └── styles/               One file per concern, imported by app/globals.css
 │
 ├── scripts/
-│   ├── art/                  Blender scenes, app screenshots, and the exercise clips
+│   ├── art/                  Blender scenes, app screenshots, and the clip cutter
 │   ├── pictures.mjs          Encodes everything in public/art
 │   ├── social-card.mjs       Draws the share card and the icons
 │   └── readme-shots.mjs      Captures the pictures in this file
@@ -179,9 +206,14 @@ npm run test
 ```
 
 The tests run against the production build on port 3210, in desktop Chromium and
-in WebKit at the size of a phone. They start the server if nothing is using the
-port. The launch list credentials are blanked, so a test cannot write to the real
-list.
+in WebKit at the size of a phone. They always start their own server with the
+launch list credentials blanked, so a test cannot write to the real list. The
+suite stops with an error if the port is in use. Choose another one with
+`TEST_PORT`:
+
+```bash
+TEST_PORT=3221 npm run test
+```
 
 ## Development
 
@@ -191,20 +223,22 @@ Generated files carry a hash of their contents in their names. Do not edit
 `public/art`, `src/lib/pictures.ts`, or `src/lib/brand.ts` by hand.
 
 The sources are the app's screenshots in `scripts/art/screens`. When the app's
-design changes, replace them and check the crops in `scripts/pictures.mjs`. Running
+design changes, replace them, then check the crops in `scripts/pictures.mjs` and the
+button positions in `src/content/screens.ts`. Running
 the app with `tool/demo_app.dart`, in its own repository, fills it with sample
 records. Take every screenshot at the same time of day, because the screens show
 the time of each dose.
 
 Render the artwork and prepare the clips first. The setup is described at the top
-of `scripts/art/render.py` and `scripts/art/instructor.py`. Then run:
+of `scripts/art/render.py` and `scripts/art/sessions.sh`. Then run:
 
 ```bash
-node scripts/pictures.mjs RENDERS_DIR CLIPS_DIR
-npm run build
-node scripts/social-card.mjs RENDERS_DIR
+node scripts/pictures.mjs RENDERS_DIR SESSIONS_DIR
 npm run build && npm run start -- --port 3210
-node scripts/readme-shots.mjs                 # in a second terminal
+
+# In a second terminal, while that server runs:
+node scripts/social-card.mjs
+node scripts/readme-shots.mjs
 ```
 
 ### Updating the legal documents

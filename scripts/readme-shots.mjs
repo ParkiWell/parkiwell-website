@@ -22,15 +22,15 @@ const shots = [
     theme: "light",
     at: "main",
     width: 1280,
-    alt: "The top of the home page: the headline beside a phone wrapped in sheer blue cloth",
+    alt: "The top of the home page: the headline beside a phone that shows the app's home screen, over sheer blue cloth",
   },
   {
     name: "motion-coach",
     theme: "light",
-    at: "#motion-coach",
-    below: 70,
+    at: ".stage",
+    below: -90,
     width: 900,
-    alt: "The Motion Coach section, with an instructor's movement tracked during an arm raise",
+    alt: "The Motion Coach section, with a phone that tracks an instructor during an exercise",
   },
   {
     name: "records",
@@ -42,10 +42,11 @@ const shots = [
   },
   {
     name: "launch-list",
-    theme: "light",
+    theme: "dark",
     at: ".closing",
+    below: 120,
     width: 900,
-    alt: "The launch list form below the ParkiWell mark",
+    alt: "The launch list form below the ParkiWell mark in the dark theme",
   },
 ];
 
