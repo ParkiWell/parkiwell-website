@@ -112,7 +112,7 @@ endpoint does not reveal who has signed up.
 
 ## Requirements
 
-- Node.js 20 or later
+- Node.js 20.9 or later
 - npm
 
 ## Installation
