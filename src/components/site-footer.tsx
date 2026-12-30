@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MotionButton } from "@/components/motion-button";
 import { legalNotice, site } from "@/lib/site";
 
 const links = [
@@ -15,7 +16,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="wrap">
         <div className="site-footer__top">
-          <Link href="/" className="brand">
+          <Link href="/" prefetch={false} className="brand">
             {site.name}
           </Link>
           <nav aria-label="Footer">
@@ -32,6 +33,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <p className="small site-footer__notice">{legalNotice}</p>
+        <MotionButton />
       </div>
     </footer>
   );

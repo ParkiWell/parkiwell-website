@@ -8,11 +8,11 @@ export function Today() {
       <div className="wrap">
         <div className="today__intro">
           <h2 className="title">
-            Home shows the next dose, the rest of today, and your practice this
-            week.
+            Home shows the next dose, the rest of today, and your week.
           </h2>
         </div>
         <div className="today__stage">
+          <div className="today__plane">
           <Art
             picture={pictures.dose}
             alt="A dose of Carbidopa-Levodopa scheduled for 11:00 AM, with a button to mark it as taken."
@@ -27,10 +27,11 @@ export function Today() {
           />
           <Art
             picture={pictures.week}
-            alt="This week's practice: none of four movement sessions and one of three speech sessions completed."
+            alt="This week in numbers: 14 doses taken, three symptom entries, and the movement and speech sessions completed toward each goal."
             sizes="(min-width: 48rem) min(43vw, 31rem), 92vw"
             className="today__week"
           />
+          </div>
         </div>
         <div className="today__notes">
           <div>

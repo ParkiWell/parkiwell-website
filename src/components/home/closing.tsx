@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Art } from "@/components/art";
 import { LaunchList } from "@/components/launch-list";
+import { LiveCloth } from "@/components/live-cloth";
+import { LiveMark } from "@/components/live-mark";
 import { Questions } from "@/components/questions";
 import { pictures } from "@/lib/pictures";
 
@@ -63,11 +64,13 @@ export function Closing() {
       aria-labelledby="closing-title"
     >
       <div className="closing__scene" aria-hidden="true">
-        <Art
-          picture={pictures.closing}
-          alt=""
-          sizes="(min-width: 60rem) 100vw, (min-width: 40rem) 150vw, 230vw"
-        />
+        <div className="closing__cloth">
+          <LiveCloth
+            picture={pictures["closing-cloth"]}
+            sizes="(min-width: 60rem) 100vw, 60rem"
+          />
+        </div>
+        <LiveMark sizes="(min-width: 60rem) 29vw, 18rem" />
       </div>
       <div id="get" className="wrap closing__copy">
         <h2 id="closing-title" className="title-large">

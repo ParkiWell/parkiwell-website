@@ -9,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: `${site.url}/`,
-      images: [pictures["hero-small"], pictures["coach-phones"]].map(
+      images: [pictures["app-home"], pictures.exercise].map(
         (picture) => `${site.url}${picture.light.src}`,
       ),
     },
@@ -25,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...features.map((feature) => ({
       url: `${site.url}/features/${feature.slug}`,
-      images: [`${site.url}${feature.picture.light.src}`],
+      images: [`${site.url}${feature.detail.light.src}`],
     })),
   ];
 }

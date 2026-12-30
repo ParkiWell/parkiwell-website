@@ -1,8 +1,13 @@
+@property --drawn {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
 /* Privacy, accessibility, and the reason the app exists. Mostly words. */
 @layer components {
   .privacy {
     padding: var(--section) 0;
-    background: var(--bg-tint);
   }
 
   .privacy__grid {
@@ -55,39 +60,176 @@
     }
   }
 
-  .access__views {
+  /* A phone that sinks into the edge of a panel, between its two controls. */
+  .try {
+    position: relative;
+    isolation: isolate;
     display: grid;
-    gap: 2.5rem clamp(2rem, 7vw, 7.5rem);
+    justify-items: center;
+    gap: 2rem;
+    overflow: clip;
     margin-top: clamp(2.5rem, 5vw, 4.5rem);
+    padding: 2.25rem 1.5rem 0;
+    border-radius: clamp(1.75rem, 4vw, 3rem);
+    background: radial-gradient(38rem 30rem at 50% 108%, var(--glow), transparent), var(--bg-tint);
   }
 
-  .access__views .art {
-    overflow: hidden;
-    border-radius: var(--radius);
-    box-shadow: var(--lift);
+  .try__size,
+  .try__contrast {
+    width: 100%;
+    max-width: 22rem;
   }
 
-  .access__large .art {
-    box-shadow: none;
+  .try p {
+    color: var(--muted);
   }
 
-  .access__views figcaption {
-    margin-top: 1.125rem;
-    font-weight: 550;
+  .try__phone {
+    --phone: min(68vw, 21rem);
+    height: calc(var(--phone) * 1.62);
   }
 
-  .access__large figcaption {
-    margin-top: 0.25rem;
+  .try__phone .phone__body {
+    height: calc(var(--phone) * var(--height));
   }
 
-  @media (min-width: 48rem) {
-    .access__views {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-rows: auto 1fr;
+  .try__range {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+
+  .try__range span:first-child {
+    font-size: 1.0625rem;
+  }
+
+  .try__range span:last-child {
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .try__range input {
+    --thumb: 2.75rem;
+    flex: 1;
+    min-width: 0;
+    height: 3.25rem;
+    margin: 0;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  .try__range input::-webkit-slider-runnable-track {
+    height: 0.625rem;
+    border-radius: 99px;
+    background: linear-gradient(
+      90deg,
+      var(--action) calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb))),
+      color-mix(in srgb, var(--ink) 20%, transparent) 0
+    );
+  }
+
+  .try__range input::-moz-range-track {
+    height: 0.625rem;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+
+  .try__range input::-moz-range-progress {
+    height: 0.625rem;
+    border-radius: 99px;
+    background: var(--action);
+  }
+
+  .try__range input::-webkit-slider-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((0.625rem - var(--thumb)) / 2);
+    appearance: none;
+    border: 3px solid var(--action);
+    border-radius: 99px;
+    background: #ffffff;
+    box-shadow: 0 6px 16px -6px rgb(0 10 40 / 0.5);
+  }
+
+  .try__range input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--thumb);
+    height: var(--thumb);
+    border: 3px solid var(--action);
+    border-radius: 99px;
+    background: #ffffff;
+  }
+
+  .try__contrast button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    min-height: 3.25rem;
+    text-align: left;
+  }
+
+  .try__contrast i {
+    position: relative;
+    width: 4rem;
+    height: 2.375rem;
+    flex: none;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--ink) 48%, transparent);
+    transition: background-color 0.3s var(--glide);
+  }
+
+  .try__contrast i::after {
+    content: "";
+    position: absolute;
+    inset: 0.25rem auto 0.25rem 0.25rem;
+    width: 1.875rem;
+    border-radius: 99px;
+    background: #ffffff;
+    transition: transform 0.4s var(--settle);
+  }
+
+  .try__contrast [aria-checked="true"] i {
+    background: var(--action);
+  }
+
+  .try__contrast [aria-checked="true"] i::after {
+    transform: translateX(1.625rem);
+  }
+
+  @media (min-width: 60rem) {
+    .try {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(1.5rem, 4vw, 4rem);
+      padding: 3.5rem clamp(2rem, 4vw, 4rem) 0;
     }
 
-    .access__large {
-      grid-area: 1 / 2 / 3 / 3;
+    .try__size,
+    .try__contrast {
+      padding-bottom: 3.5rem;
+    }
+
+    .try__size {
+      justify-self: end;
+    }
+
+    .try__contrast {
+      justify-self: start;
+    }
+  }
+
+  @media (max-width: 59.99rem) {
+    .try__contrast {
+      order: -1;
+    }
+
+    .try__size {
+      order: -2;
     }
   }
 
@@ -102,6 +244,43 @@
     font-weight: 450;
     line-height: 1.28;
     letter-spacing: -0.025em;
+  }
+
+  /* The words darken from the first to the last as they are read. */
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @supports (animation-timeline: view()) {
+      .origin__text {
+        background: linear-gradient(170deg, var(--ink) 44%, var(--muted) 56%) 0 100% / 100% 260% no-repeat;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: ink linear both;
+        animation-timeline: view();
+        animation-range: entry 60% cover 58%;
+      }
+
+      .privacy dl > div {
+        border-image: linear-gradient(90deg, var(--action) var(--drawn), var(--line) 0) 1;
+        animation: draw linear both;
+        animation-timeline: view();
+        animation-range: entry 20% cover 45%;
+      }
+    }
+  }
+
+  @keyframes ink {
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  @keyframes draw {
+    from {
+      --drawn: 0%;
+    }
+    to {
+      --drawn: 100%;
+    }
   }
 
   .origin .small {

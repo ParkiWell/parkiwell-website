@@ -3,16 +3,14 @@ import { routes } from "./routes";
 
 const origin = "https://parkiwell.com";
 
-test("every indexable page ships unique, consistent metadata without JavaScript", async ({
-  browser,
-}) => {
+test("every indexable page ships unique, consistent metadata without JavaScript", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   const titles = new Set<string>();
   const descriptions = new Set<string>();
 
   for (const route of routes) {
-    const response = await page.goto(`http://127.0.0.1:3210${route}`);
+    const response = await page.goto(`${baseURL}${route}`);
     expect(response?.status(), route).toBe(200);
     const title = await page.title();
     const description = await page
@@ -62,7 +60,7 @@ test("every indexable page ships unique, consistent metadata without JavaScript"
       /^https:\/\/parkiwell\.com\/brand\/social-card-[a-f0-9]+\.png$/,
     );
     const imageResponse = await context.request.get(
-      `http://127.0.0.1:3210${new URL(image!).pathname}`,
+      `${baseURL}${new URL(image!).pathname}`,
     );
     expect(imageResponse.status()).toBe(200);
     expect(imageResponse.headers()["content-type"]).toContain("image/png");
@@ -80,12 +78,10 @@ test("every indexable page ships unique, consistent metadata without JavaScript"
   await context.close();
 });
 
-test("questions and answers are in the HTML and open without JavaScript", async ({
-  browser,
-}) => {
+test("questions and answers are in the HTML and open without JavaScript", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto("http://127.0.0.1:3210/");
+  await page.goto(`${baseURL}/`);
   await expect(page.locator("#questions details")).toHaveCount(6);
   await expect(page.locator("#questions details").nth(1)).toContainText(
     "ParkiWell is free and has no ads of its own.",
@@ -99,8 +95,8 @@ test("questions and answers are in the HTML and open without JavaScript", async 
   await context.close();
 });
 
-// Each theme and layout has its own preload with a media query, so a visit
-// downloads one of them.
+// Each theme has its own preload with a media query, so a visit downloads one
+// of them.
 test("only the opening picture is preloaded", async ({ page }) => {
   await page.goto("/");
   const preloads = await page
@@ -111,10 +107,9 @@ test("only the opening picture is preloaded", async ({ page }) => {
         media: link.getAttribute("media") ?? "",
       })),
     );
-  expect(preloads).toHaveLength(4);
+  expect(preloads).toHaveLength(2);
   for (const { set, media } of preloads) {
-    expect(set).toMatch(/hero-(phone|small)/);
-    expect(media).toMatch(/width/);
+    expect(set).toMatch(/app-home-(light|dark)/);
     expect(media).toMatch(/prefers-color-scheme/);
   }
 });

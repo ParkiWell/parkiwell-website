@@ -17,7 +17,9 @@ export function Breadcrumbs({
               {index === items.length - 1 ? (
                 <span aria-current="page">{item.name}</span>
               ) : (
-                <Link href={item.path}>{item.name}</Link>
+                <Link href={item.path} prefetch={false}>
+                  {item.name}
+                </Link>
               )}
             </li>
           ))}

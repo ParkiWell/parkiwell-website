@@ -1,3 +1,4 @@
+import type { ScreenName } from "@/content/screens";
 import { pictures, type Picture } from "@/lib/pictures";
 
 /*
@@ -9,6 +10,8 @@ type Section = {
   paragraphs: readonly string[];
   /** A close-up of the app. `style` is a class from `base.css`. */
   picture?: { files: Picture; alt: string; style?: "cut" | "fade" };
+  /** The severity list, which visitors can use, in place of a picture. */
+  severity?: boolean;
 };
 
 export type Feature = {
@@ -19,11 +22,10 @@ export type Feature = {
   description: string;
   heading: string;
   intro: string;
-  /** The phone at the top of the page. */
-  picture: Picture;
-  alt: string;
-  /** A close-up for the overview page. Without one, it shows the phone. */
-  detail?: Picture;
+  /** Where the phone at the top of the page starts. Motion Coach has its own. */
+  screen?: ScreenName;
+  /** A close-up for the overview page. */
+  detail: Picture;
   sections: readonly Section[];
 };
 
@@ -39,8 +41,7 @@ export const features: readonly Feature[] = [
     heading: "Exercise with feedback from your phone’s camera.",
     intro:
       "Stand your phone where the camera can see you and follow the guide. Motion Coach tracks your movement, counts each repetition, and tells you what to adjust.",
-    picture: pictures.coach,
-    alt: "Motion Coach during an exercise. A picture compares the person's arms with the guide, above the words: Reach a little farther, only if comfortable.",
+    detail: pictures.exercise,
     sections: [
       {
         heading: "Follow the guide",
@@ -53,17 +54,18 @@ export const features: readonly Feature[] = [
         heading: "Feedback you can use while you move",
         picture: {
           files: pictures.prompt,
-          alt: "Motion Coach during an exercise. A drawing compares the person's arms with the guide, above the words: Reach a little farther, only if comfortable.",
+          alt: "The lower half of the exercise screen. A large message says: Higher. Raise your arms a little higher, only if comfortable. Below it are the repetition count and the guide.",
         },
         paragraphs: [
-          "Feedback is short, large enough to read from a distance, and spoken aloud. When a movement could go farther, a picture compares your position with the guide’s. Suggestions are always optional and depend on what is comfortable for you.",
+          "Feedback is short, large enough to read from a distance, and spoken aloud. When a movement could go farther, a message says so. If you pause, a picture compares your position with the guide’s. Suggestions are always optional and depend on what is comfortable for you.",
         ],
       },
       {
         heading: "Review the session afterwards",
         picture: {
-          files: pictures.repetitions,
-          alt: "Five repetitions as bars beside a dashed line for the reference range. One is marked as the highest-scoring repetition and one as a repetition to review.",
+          files: pictures.report,
+          alt: "The top of an exercise report for arm raises, with the number of repetitions, the time, and what changed from the first repetition to the last.",
+          style: "fade",
         },
         paragraphs: [
           "The report shows what you completed, compares each repetition with a reference movement, and plays your recording beside the reference. It can suggest one thing to focus on next time.",
@@ -96,9 +98,8 @@ export const features: readonly Feature[] = [
     heading: "Keep track of every dose.",
     intro:
       "Add your medications and the times you take them. ParkiWell shows which dose is next, reminds you, and keeps a history you can check.",
-    picture: pictures.medications,
+    screen: "health",
     detail: pictures.doses,
-    alt: "The Health tab, with today's medications listed in order and the time of the next dose.",
     sections: [
       {
         heading: "Record a dose now or later",
@@ -143,23 +144,23 @@ export const features: readonly Feature[] = [
     heading: "Remember how each day felt.",
     intro:
       "Choose a symptom, rate it, and add a note if you want to. ParkiWell keeps the entries together, so you have something to refer to at your next appointment.",
-    picture: pictures.symptoms,
-    detail: pictures.severity,
-    alt: "ParkiWell's symptom screens on a phone, with severity levels from very mild to very severe.",
+    screen: "log-2",
+    detail: pictures.trend,
     sections: [
       {
         heading: "Log a symptom",
-        picture: {
-          files: pictures.severity,
-          alt: "Five severity levels drawn as rising bars, from very mild to very severe. Mild is selected.",
-          style: "cut",
-        },
+        severity: true,
         paragraphs: [
           "Tremor, stiffness, slowness, balance, freezing, sleep, mood, and other common symptoms are ready to choose, and you can add your own. Severity has five levels, from very mild to very severe.",
         ],
       },
       {
         heading: "See one symptom over time",
+        picture: {
+          files: pictures.trend,
+          alt: "The trend of one symptom over 14 days. Dots mark the entries between very mild and very severe.",
+          style: "cut",
+        },
         paragraphs: [
           "The chart follows one symptom over 14 days, three months, or a year, and always says how many entries it is based on. A day without an entry is shown as a day without data.",
           "ParkiWell describes what you recorded. It doesn’t explain what caused a symptom or whether a treatment works.",
@@ -182,29 +183,28 @@ export const features: readonly Feature[] = [
     slug: "speech-movement-practice",
     label: "Practice",
     summary:
-      "Find movement and speech sessions from Parkinson’s organizations and keep a history.",
+      "Find movement and speech videos from Parkinson’s organizations and keep a history.",
     title: "Speech and Movement Practice for Parkinson's",
     description:
       "Browse speech and movement videos from Parkinson's organizations, set weekly goals if you want them, and keep a history of your practice with ParkiWell.",
     heading: "Practice speech and movement at your own pace.",
     intro:
-      "ParkiWell gathers guided videos from Parkinson’s organizations, suggests a session, and keeps track of the ones you complete.",
-    picture: pictures.practice,
+      "ParkiWell gathers guided videos from Parkinson’s organizations, suggests a few of them, and keeps track of the sessions you complete.",
+    screen: "practice",
     detail: pictures.calendar,
-    alt: "The Practice tab, with a suggested chair workout and links to Motion Coach, movement sessions, and speech sessions.",
     sections: [
       {
-        heading: "Find a session that fits",
+        heading: "Find a video that fits",
         paragraphs: [
-          "Movement sessions can be filtered by length and by whether you can do them in a chair. Speech sessions cover voice and clear speech. Each video names the organization that made it.",
+          "Movement videos can be filtered by length and by whether you can do them seated or with a chair. Speech videos cover voice and clear speech. Each video names the organization that made it.",
           "The videos play from YouTube, so they need an internet connection, and YouTube may show ads or collect information when a video loads.",
         ],
       },
       {
         heading: "Weekly goals are optional",
         picture: {
-          files: pictures.week,
-          alt: "This week's practice: none of four movement sessions and one of three speech sessions completed.",
+          files: pictures.goals,
+          alt: "This week's practice, with goals of four movement sessions and three speech sessions.",
         },
         paragraphs: [
           "Decide how many movement and speech sessions you’d like to complete each week. You can change the numbers at any time or have no goal at all.",
@@ -214,7 +214,7 @@ export const features: readonly Feature[] = [
         heading: "Your practice history",
         picture: {
           files: pictures.calendar,
-          alt: "A calendar of the last four weeks with five practice days filled in.",
+          alt: "A calendar of the last four weeks with the practice days filled in.",
         },
         paragraphs: [
           "A calendar marks the days you practiced, and the list below it shows each session. Motion Coach sessions appear there too, with a link to their results.",

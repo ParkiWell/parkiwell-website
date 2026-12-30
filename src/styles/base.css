@@ -23,7 +23,7 @@
     text-rendering: optimizeLegibility;
   }
 
-  .night,
+  .sky,
   .cobalt {
     background: var(--bg);
     color: var(--ink);
@@ -42,8 +42,8 @@
   }
 
   ::selection {
-    background: #8bd9f1;
-    color: #10192c;
+    background: var(--select);
+    color: var(--ink);
   }
 
   :focus-visible {
@@ -60,9 +60,17 @@
 @layer components {
   .wrap {
     width: 100%;
-    max-width: calc(var(--page) + 2 * var(--gutter));
+    max-width: calc(var(--width) + 2 * var(--gutter));
     margin-inline: auto;
     padding-inline: var(--gutter);
+  }
+
+  /*
+   * A section with a tint. The color comes and goes gradually, because a hard
+   * edge between two pale colors is distracting on a page this quiet.
+   */
+  .tinted {
+    background: linear-gradient(in oklab, var(--page), var(--bg-tint) min(26rem, 38%), var(--bg-tint) max(100% - 26rem, 62%), var(--page));
   }
 
   /*
@@ -88,12 +96,8 @@
    * raises it to the color the app gives its cards. The text stays the same.
    */
   .cut {
-    background: #eff5ff;
-  }
-
-  [data-theme="dark"] .cut {
     isolation: isolate;
-    background: #111b31;
+    background: var(--app);
   }
 
   [data-theme="dark"] .cut img {

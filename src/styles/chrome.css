@@ -162,6 +162,11 @@
     background: var(--bg);
   }
 
+  body:has(.closing) .site-footer {
+    background: var(--bg-low);
+    color: var(--ink);
+  }
+
   .site-footer__top {
     display: flex;
     flex-wrap: wrap;
@@ -191,5 +196,31 @@
   .site-footer__notice {
     max-width: 52rem;
     margin-top: 2rem;
+  }
+
+  .motion-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    margin-top: 1rem;
+    font-weight: 500;
+  }
+
+  .motion-button svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .motion-button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  /* The system setting keeps everything still already. */
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .motion-button {
+      display: none;
+    }
   }
 }

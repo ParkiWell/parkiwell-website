@@ -307,13 +307,15 @@
       border: 2px solid ButtonText;
     }
 
-    .demo__choices button[aria-pressed="true"] {
+    .choices button[aria-pressed="true"],
+    .stage__note[data-chosen] {
       outline: 2px solid Highlight;
     }
 
-    .demo__play,
-    .demo__count {
-      border: 2px solid CanvasText;
+    .app-spot,
+    .stage__play,
+    .try__contrast i {
+      border: 2px solid ButtonText;
     }
   }
 }

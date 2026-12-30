@@ -32,10 +32,10 @@ test.describe("the launch list", () => {
     await expect(section(page).getByRole("textbox")).toBeInViewport();
   });
 
-  test("is a form that works without JavaScript", async ({ browser }) => {
+  test("is a form that works without JavaScript", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto("http://127.0.0.1:3210/#get");
+    await page.goto(`${baseURL}/#get`);
     const form = section(page).locator("form");
     await expect(form).toHaveAttribute("action", "/api/launch-list");
     await expect(form).toHaveAttribute("method", "post");
@@ -108,12 +108,10 @@ test.describe("the launch list", () => {
     );
   });
 
-  test("shows the outcome of a form sent without JavaScript", async ({
-    browser,
-  }) => {
+  test("shows the outcome of a form sent without JavaScript", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto("http://127.0.0.1:3210/#get");
+    await page.goto(`${baseURL}/#get`);
     await section(page).getByRole("textbox").fill("not-an-address");
     await section(page).getByRole("textbox").press("Enter");
     await expect(page).toHaveURL(/\/#launch-invalid$/);
@@ -123,7 +121,7 @@ test.describe("the launch list", () => {
     );
     await expect(page.locator("#launch-ok")).toBeHidden();
 
-    await page.goto("http://127.0.0.1:3210/#launch-ok");
+    await page.goto(`${baseURL}/#launch-ok`);
     await expect(page.locator("#launch-ok")).toContainText(
       "You’re on the list",
     );

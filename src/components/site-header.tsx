@@ -131,7 +131,13 @@ export function SiteHeader() {
     >
       <div className="wrap">
         <div className="site-header__bar">
-          <Link href="/" className="brand" onClick={close}>
+          {/* Prefetching the home page would also download its first picture. */}
+          <Link
+            href="/"
+            prefetch={false}
+            className="brand"
+            onClick={close}
+          >
             <Mark />
             ParkiWell
           </Link>

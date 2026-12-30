@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AppPhone } from "@/components/app-phone";
 import { Art, PreloadArt } from "@/components/art";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { CoachDemo } from "@/components/coach-demo";
+import { Cloth } from "@/components/cloth";
+import { CoachStage } from "@/components/coach-stage";
 import { SectionLink } from "@/components/section-link";
+import { Severity } from "@/components/severity";
 import { features } from "@/content/features";
+import { screens } from "@/content/screens";
 import { pageMetadata } from "@/lib/metadata";
 import { pictures } from "@/lib/pictures";
 
 type Props = { params: Promise<{ slug: string }> };
 
-const pictureSizes = "(min-width: 60rem) 40rem, min(100vw, 36rem)";
+const phoneSizes = "(min-width: 60rem) 21rem, 18.5rem";
 
 export const dynamicParams = false;
 
@@ -52,39 +56,57 @@ export default async function FeaturePage({ params }: Props) {
 
   return (
     <article>
-      {slug === "motion-coach" ? (
-        <header data-scope="night" className="night feature-coach">
-          <div className="coach__sky" aria-hidden="true">
-            <Art picture={pictures.night} alt="" sizes="100vw" />
-          </div>
-          <div className="wrap coach__top">
+      {feature.screen ? (
+        <header className="feature-top">
+          <PreloadArt
+            picture={screens[feature.screen].picture}
+            sizes={phoneSizes}
+          />
+          <div className="wrap feature-top__grid">
             {opening}
-            <CoachDemo />
+            <div className="feature-top__scene">
+              <div className="feature-top__cloth" aria-hidden="true">
+                <Cloth picture={pictures["page-cloth"]} sizes="62rem" />
+              </div>
+              <AppPhone
+                start={feature.screen}
+                pose={{ turn: -19, tilt: 3, sweep: 40 }}
+                sizes={phoneSizes}
+              />
+              <p className="small feature-top__hint">
+                Press the buttons on the phone, or drag it to turn it.
+              </p>
+            </div>
           </div>
         </header>
       ) : (
-        <header className="feature-top">
-          <PreloadArt picture={feature.picture} sizes={pictureSizes} />
-          <div className="wrap feature-top__grid">
-            {opening}
-            <Art
-              picture={feature.picture}
-              alt={feature.alt}
-              sizes={pictureSizes}
-              className="feature-top__picture"
+        <header data-scope="sky" className="sky coach coach--top">
+          <div className="coach__sky" aria-hidden="true">
+            <Cloth
+              picture={pictures["coach-cloth"]}
+              sizes="(min-aspect-ratio: 16/10) 100vw, 160vh"
+              align={[1, 0.3]}
             />
+          </div>
+          <div className="wrap">
+            <CoachStage heading="h2">{opening}</CoachStage>
           </div>
         </header>
       )}
 
       <div className="wrap feature-body">
-        {feature.sections.map(({ heading, paragraphs, picture }) => (
+        {feature.sections.map(({ heading, paragraphs, picture, severity }) => (
           <section key={heading}>
             <h2 className="heading">{heading}</h2>
             <div>
               {paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
+              {severity && (
+                <div className="feature-body__severity">
+                  <Severity />
+                </div>
+              )}
               {picture && (
                 <Art
                   picture={picture.files}
@@ -98,7 +120,7 @@ export default async function FeaturePage({ params }: Props) {
         ))}
       </div>
 
-      <nav className="feature-next" aria-labelledby="other-features">
+      <nav className="feature-next tinted" aria-labelledby="other-features">
         <div className="wrap">
           <h2 id="other-features" className="title">
             More features

@@ -1,14 +1,9 @@
-/* Three pieces of Home on a lit sheet. */
+/* Three pieces of Home, which rise from a tilted plane as the page scrolls. */
 @layer components {
   .today {
     overflow: clip;
-    padding: clamp(5rem, 9vw, 8.5rem) 0 var(--section);
-    background: radial-gradient(70rem 46rem at 74% 46%, var(--today-light), transparent 72%);
-    --today-light: color-mix(in srgb, #8bd9f1 34%, var(--bg));
-  }
-
-  [data-theme="dark"] .today {
-    --today-light: #173472;
+    padding: clamp(5rem, 9vw, 8.5rem) 0 clamp(5rem, 8vw, 8rem);
+    background: radial-gradient(70rem 46rem at 74% 46%, var(--glow), transparent 72%);
   }
 
   .today__intro {
@@ -19,6 +14,12 @@
     display: grid;
     gap: 1rem;
     margin-top: clamp(2.5rem, 5vw, 4rem);
+    perspective: 90rem;
+    perspective-origin: 50% 30%;
+  }
+
+  .today__plane {
+    display: contents;
   }
 
   .today__stage .art {
@@ -46,10 +47,16 @@
     }
 
     .today__stage {
-      grid-template-columns: minmax(0, 12fr) minmax(0, 11fr);
-      gap: clamp(1rem, 2vw, 1.75rem);
+      display: block;
       max-width: 68rem;
       margin-inline: auto;
+    }
+
+    .today__plane {
+      display: grid;
+      grid-template-columns: minmax(0, 12fr) minmax(0, 11fr);
+      gap: clamp(1rem, 2vw, 1.75rem);
+      transform-style: preserve-3d;
     }
 
     /* The timeline starts lower than the dose and ends with the last card. */
@@ -59,27 +66,47 @@
     }
   }
 
-  /* The columns settle into place as the sheet comes into view. */
   @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
     @supports (animation-timeline: view()) {
-      .today__stage .art {
-        animation: gather linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 45%;
+      .today__stage {
+        view-timeline: --today;
       }
 
-      .today__stage .today__schedule {
-        --from: 4.5rem;
+      .today__plane,
+      .today__plane .art {
+        animation: plane-up cubic-bezier(0.3, 0.1, 0.3, 1) both;
+        animation-timeline: --today;
+        animation-range: entry 5% cover 52%;
+      }
+
+      .today__plane .art {
+        animation-name: piece-down;
+      }
+
+      .today__plane .today__dose {
+        --off: 15rem;
+      }
+
+      .today__plane .today__schedule {
+        --off: 6.5rem;
+      }
+
+      .today__plane .today__week {
+        --off: 10rem;
       }
     }
   }
 
-  @keyframes gather {
+  @keyframes plane-up {
     from {
-      transform: translateY(var(--from, 1.5rem));
+      transform: translateY(5rem) rotateX(56deg) rotateZ(-24deg) scale(0.8);
     }
-    to {
-      transform: none;
+  }
+
+  /* Each piece floats at its own height above the plane, and lands on it. */
+  @keyframes piece-down {
+    from {
+      transform: translateZ(var(--off));
     }
   }
 }

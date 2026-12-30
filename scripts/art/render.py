@@ -417,99 +417,82 @@ def job_hero_cloth(dark, screens):
     camera(85)
 
 
-def job_hero_phone(dark, screens):
-    # The cloth behind is hidden from the camera and still lights the phone.
+def job_hero_front(dark, screens):
+    """The strip that crosses in front of the phone, which the page draws."""
     studio(dark)
-    hero_cloth(dark, hidden=True)
-    phone(screens("home"), dark, (1.42, 0, -0.04), (2, 1.5, -21))
     hero_front(dark)
     camera(85)
 
 
-def job_hero_small(dark, screens):
-    studio(dark, 0.6)
-    cloth(
-        lambda t: (2.7 * t, 1.2 + 0.4 * sin(t * 2.6), -0.25 + 0.95 * t + 0.35 * sin(t * 2.8 + 2.4)),
-        2.4, 0.2, 9, 2.6, dark, [(0, 0.5), (0.4, 1), (1, 1)],
-    )
-    phone(screens("home"), dark, (0, 0, -0.02), (2, 1, -15))
-    cloth(
-        lambda t: (2.4 * t, -0.75, -1.60 + 0.30 * t + 0.10 * sin(t * 3 + 1)),
-        0.7, 0.06, 8, 0.9, dark, [(0, 0.3), (0.3, 0.9), (1, 1)], base=0.06, gain=0.85, power=1.8,
-    )
-    camera(178)
-
-
-def job_night(dark, screens):
-    """The backdrop of the Motion Coach chapter."""
-    studio(True)
+def job_coach_cloth(dark, screens):
+    """The backdrop of Motion Coach."""
+    studio(dark)
     cloth(
         lambda t: (4.4 * t, 1.6 + 0.6 * sin(t * 2.2), 0.95 - 0.75 * t + 0.4 * sin(t * 2.6 + 0.4)),
-        3.0, 0.26, 9, 0.7, True, [(0, 0), (0.3, 0.5), (0.7, 1), (1, 1)],
+        3.0, 0.26, 9, 0.7, dark, [(0, 0), (0.3, 0.5), (0.7, 1), (1, 1)],
     )
     cloth(
         lambda t: (4.4 * t, 2.4, -1.35 + 0.35 * t + 0.35 * sin(t * 2.4 + 2)),
-        2.0, 0.18, 8, 3.4, True, [(0, 0.8), (0.4, 0.5), (0.8, 0.1), (1, 0)],
+        2.0, 0.18, 8, 3.4, dark, [(0, 0.8), (0.4, 0.5), (0.8, 0.1), (1, 0)],
     )
     camera(85)
 
 
-def job_coach_phones(dark, screens):
-    """Feedback during an exercise, with the results behind it."""
-    studio(True, 0.8)
-    phone(screens("report-light"), True, (0.74, 0.75, 0.14), (1, 1, -17))
-    phone(screens("feedback"), True, (-0.62, 0, -0.08), (1, -1, 13))
-    cloth(
-        lambda t: (3.0 * t, -0.8, -1.60 + 0.30 * t + 0.14 * sin(t * 3 + 1)),
-        0.8, 0.07, 8, 0.9, True, [(0, 0.2), (0.3, 0.9), (0.8, 0.9), (1, 0)], base=0.06, gain=0.85, power=1.8,
-    )
-    camera(134)
+def closing_lamps(dark):
+    if dark:
+        sky("#2A4C9A", "#070F26", 0.6)
+        lamp((-4, -7, 6), 4, 240, "#C9DCFF")
+        lamp((5, -4, 2), 3, 200, "#6FE0FF", height=6)
+        lamp((3, 6, 5), 5, 800, "#8FD8FF")
+        lamp((-5, 5, -4), 5, 260, "#4C7DFF")
+    else:
+        sky("#D8EEFF", "#1B4BC0", 0.75)
+        lamp((-4, -7, 6), 4, 520, "#FFFFFF")
+        lamp((5, -4, 2), 3, 220, "#8FEAFF", height=6)
+        lamp((3, 6, 5), 5, 900, "#BDEBFF")
+        lamp((-5, 5, -4), 5, 300, "#5B9BFF")
 
 
-def job_closing(dark, screens):
-    """The mark in pale cloth. The page puts cobalt behind it."""
-    sky("#D8EEFF", "#1B4BC0", 0.75)
-    lamp((-4, -7, 6), 4, 520, "#FFFFFF")
-    lamp((5, -4, 2), 3, 220, "#8FEAFF", height=6)
-    lamp((3, 6, 5), 5, 900, "#BDEBFF")
-    lamp((-5, 5, -4), 5, 300, "#5B9BFF")
+def job_closing_cloth(dark, screens):
+    """Pale cloth on cobalt, and deep blue cloth on the night version."""
+    closing_lamps(dark)
+    colors = CLOTH_DARK if dark else CLOTH_PALE
     cloth(
         lambda t: (4.6 * t, 1.3 + 0.5 * sin(t * 2.4), 0.15 + 0.5 * sin(t * 2.7 + 0.5) + 0.25 * t),
-        2.6, 0.24, 9, 4.2, True, [(0, 0.7), (0.3, 1), (0.7, 1), (1, 0.7)], colors=CLOTH_PALE,
+        2.6, 0.24, 9, 4.2, True, [(0, 0.7), (0.3, 1), (0.7, 1), (1, 0.7)], colors=colors,
     )
     cloth(
         lambda t: (4.6 * t, 2.2, 0.1 - 0.45 * sin(t * 2.3 + 0.9) - 0.2 * t),
         1.8, 0.14, 10, 1.1, True, [(0, 0.8), (0.3, 0.7), (0.7, 0.8), (1, 1)], base=0.06, gain=0.85, power=1.7,
-        colors=CLOTH_PALE,
+        colors=colors,
     )
-    mark((0, -0.4, 0.42), 0.92, (4, 0, -16))
     camera(85)
 
 
-def single(capture, turn):
-    def job(dark, screens):
-        studio(dark, 0)
-        cloth(
-            lambda t: (2.6 * t, 1.2, 0.05 - 0.55 * turn / abs(turn) * t + 0.35 * sin(t * 2.6 + turn)),
-            2.0, 0.18, 9, turn / 9, dark, [(0, 0), (0.3, 0.9), (0.7, 0.9), (1, 0)],
-        )
-        phone(screens(capture), dark, (0, 0, 0), (2, 1, turn))
-        camera(172)
+def job_mark(dark, screens):
+    """The mark on its own, for browsers that cannot draw it live."""
+    closing_lamps(dark)
+    mark((0, 0, 0), 0.92, (0, 0, -16))
+    camera(400)
 
-    return job
+
+def job_page_cloth(dark, screens):
+    """A quiet sheet behind the phone at the top of a feature page."""
+    studio(dark, 0)
+    cloth(
+        lambda t: (3.4 * t, 1.2, 0.05 + 0.55 * t + 0.35 * sin(t * 2.6 - 1.4)),
+        2.2, 0.2, 9, 2.0, dark, [(0, 0), (0.3, 0.9), (0.7, 1), (1, 0.6)],
+    )
+    camera(110)
 
 
 JOBS = {
     "hero-cloth": (job_hero_cloth, (2400, 1500), True),
-    "hero-phone": (job_hero_phone, (2400, 1500), True),
-    "hero-small": (job_hero_small, (1200, 1380), True),
-    "night": (job_night, (2400, 1500), False),
-    "coach-phones": (job_coach_phones, (1800, 1560), False),
-    "closing": (job_closing, (2400, 1000), False),
-    "symptoms": (single("log-symptom", -18), (1200, 1380), True),
-    "medications": (single("health", 18), (1200, 1380), True),
-    "practice": (single("practice", -18), (1200, 1380), True),
-    "coach": (single("feedback", 18), (1200, 1380), True),
+    "hero-front": (job_hero_front, (2400, 1500), True),
+    "coach-cloth": (job_coach_cloth, (2400, 1500), True),
+    "closing-cloth": (job_closing_cloth, (2400, 1000), True),
+    "mark": (job_mark, (900, 900), True),
+    "page-cloth": (job_page_cloth, (2000, 1500), True),
 }
 
 

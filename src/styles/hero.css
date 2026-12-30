@@ -1,7 +1,8 @@
 /*
- * The hero is one lit scene in two layers: the cloth, and the phone with the
- * strip of cloth that crosses in front of it. Both were rendered under the
- * same lamps. See scripts/art/render.py.
+ * The hero is one lit scene in three layers: the cloth, the phone, and a strip
+ * of cloth in front of it. The two pieces of cloth were rendered for a phone
+ * in this place, so their size and position follow from `--scene`, the height
+ * of that picture. See scripts/art/render.py.
  */
 @property --unroll {
   syntax: "<percentage>";
@@ -10,10 +11,51 @@
 }
 
 @layer components {
+  .cloth,
+  .cloth > canvas,
+  .cloth .art,
+  .cloth picture,
+  .cloth img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: inherit;
+  }
+
+  /*
+   * The edges fade by these amounts. live-cloth.tsx reads the same names for
+   * its canvas, because masking a canvas again on every frame is slow.
+   */
+  .cloth .art {
+    -webkit-mask-image: linear-gradient(#000 var(--fall-from, 100%), rgb(0 0 0 / var(--fall-part, 1)) var(--fall-middle, 100%), transparent var(--fall-to, 101%)), linear-gradient(90deg, rgb(0 0 0 / var(--side, 1)) 8%, #000 52%);
+    mask-image: linear-gradient(#000 var(--fall-from, 100%), rgb(0 0 0 / var(--fall-part, 1)) var(--fall-middle, 100%), transparent var(--fall-to, 101%)), linear-gradient(90deg, rgb(0 0 0 / var(--side, 1)) 8%, #000 52%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+
+  .cloth > canvas {
+    opacity: 0;
+  }
+
+  .cloth[data-live] > canvas {
+    opacity: 1;
+  }
+
+  .cloth[data-live] > .art {
+    visibility: hidden;
+  }
+
   .hero {
-    --hero: clamp(42.5rem, 100svh, 73.75rem);
+    --phone: min(74vw, 20rem);
+    --scene: calc(var(--phone) / 0.388);
     position: relative;
     overflow: clip;
+  }
+
+  .hero .phone {
+    --phone: inherit;
   }
 
   .hero__copy {
@@ -42,40 +84,75 @@
     margin: 2rem 0 1rem;
   }
 
-  .hero__cloth,
-  .hero__phone {
-    display: none;
-  }
-
-  .hero__small {
-    width: min(100%, 46rem);
-    margin: 0.75rem auto 0;
-    -webkit-mask-image: linear-gradient(#000 82%, transparent);
-    mask-image: linear-gradient(#000 82%, transparent);
-  }
-
   /* Links and small text can cross the cloth, so they use the darkest color. */
   .hero .link,
   .hero .small {
     color: var(--ink);
   }
 
-  @media (min-width: 46rem) {
-    .hero__small {
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(#000 82%, transparent);
-      mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(#000 82%, transparent);
-      -webkit-mask-composite: source-in;
-      mask-composite: intersect;
+  .hero__cloth {
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - 1.1824 * var(--scene));
+    width: calc(1.6 * var(--scene));
+    height: var(--scene);
+    --fall-from: 78%;
+    --fall-middle: 89%;
+    --fall-part: 0.5;
+    --fall-to: 100%;
+  }
+
+  .hero__scene {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    margin-top: 2.5rem;
+    padding-bottom: 3.5rem;
+  }
+
+  .hero__front {
+    position: absolute;
+    top: calc(var(--phone) * 1.043 - 0.51 * var(--scene));
+    left: calc(50% - 1.1824 * var(--scene));
+    z-index: 1;
+    width: calc(1.6 * var(--scene));
+    height: var(--scene);
+    --fall-from: 84%;
+    --fall-middle: 92%;
+    --fall-part: 0.5;
+    --fall-to: 100%;
+    pointer-events: none;
+  }
+
+  .hero__hint {
+    position: relative;
+    z-index: 2;
+    max-width: 22rem;
+    margin-top: 2.25rem;
+    padding-inline: 1rem;
+    text-align: center;
+  }
+
+  /* Between phones and laptops, the cloth ends inside the window. */
+  @media (min-width: 46rem) and (max-width: 68.74rem) {
+    .hero__cloth,
+    .hero__front {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 80%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 14%, #000 80%, transparent);
     }
   }
 
-  /* Small laptops: the text beside the upright picture. */
+  /* Small laptops: the text beside the phone. */
   @media (min-width: 56rem) and (max-width: 68.74rem) {
     .hero {
       display: grid;
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
       align-items: center;
       padding-top: var(--header);
+    }
+
+    .hero__cloth {
+      left: calc(75% - 1.1824 * var(--scene));
     }
 
     .hero__copy {
@@ -96,24 +173,27 @@
     .hero__actions {
       justify-content: flex-start;
     }
-
-    .hero__small {
-      width: 100%;
-      margin: 0;
-    }
   }
 
   @media (min-width: 68.75rem) {
     .hero {
+      --scene: clamp(42.5rem, 100svh, 73.75rem);
+      --phone: calc(var(--scene) * 0.388);
       display: flex;
       align-items: center;
-      height: var(--hero);
+      height: var(--scene);
     }
 
+    /* Only the text and the phone take the pointer. */
     .hero__copy {
       padding-top: calc(var(--header) * 0.72);
       padding-bottom: 1rem;
+      pointer-events: none;
       text-align: left;
+    }
+
+    .hero__copy > * {
+      pointer-events: auto;
     }
 
     .hero__copy h1 {
@@ -132,69 +212,68 @@
       margin-top: 2.25rem;
     }
 
-    .hero__small {
-      display: none;
+    /* The cloth fills the section, and is fainter behind the text. */
+    .hero__cloth {
+      inset: 0;
+      width: auto;
+      height: auto;
+      --side: 0.5;
     }
 
-    .hero__cloth,
-    .hero__phone {
+    .hero__scene {
       position: absolute;
       inset: 0;
       display: block;
-      /* The scene has no edge where the next section starts. */
-      -webkit-mask-image: linear-gradient(#000 84%, transparent);
-      mask-image: linear-gradient(#000 84%, transparent);
-    }
-
-    /* The cloth is fainter behind the text. */
-    .hero__cloth {
-      -webkit-mask-image: linear-gradient(#000 78%, transparent), linear-gradient(90deg, rgb(0 0 0 / 0.5) 8%, #000 52%);
-      mask-image: linear-gradient(#000 78%, transparent), linear-gradient(90deg, rgb(0 0 0 / 0.5) 8%, #000 52%);
-      -webkit-mask-composite: source-in;
-      mask-composite: intersect;
-    }
-
-    .hero__cloth .art,
-    .hero__cloth .art picture,
-    .hero__cloth .art img {
-      height: 100%;
-    }
-
-    .hero__cloth .art img {
-      object-fit: cover;
-      object-position: 100% 60%;
+      margin: 0;
+      padding: 0;
+      pointer-events: none;
     }
 
     .hero__phone {
-      z-index: 1;
+      position: absolute;
+      top: 51%;
+      right: calc(0.4176 * var(--scene));
+      margin: calc(var(--phone) * -1.043) calc(var(--phone) / -2) 0 0;
+      pointer-events: auto;
+    }
+
+    .hero__front {
+      top: 0;
+      right: 0;
       left: auto;
-      width: calc(var(--hero) * 1.6);
-      pointer-events: none;
+    }
+
+    .hero__hint {
+      position: absolute;
+      right: calc(0.4176 * var(--scene));
+      bottom: 1.5rem;
+      width: max-content;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      transform: translateX(50%);
     }
   }
 
   /* Taller windows than the picture leave the phone near the text. */
   @media (min-width: 68.75rem) and (max-aspect-ratio: 13/9) {
     .hero {
-      --hero: clamp(42.5rem, 69vw, 73.75rem);
+      --scene: clamp(42.5rem, 69vw, 73.75rem);
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .hero__cloth .art {
-      -webkit-mask-image: linear-gradient(76deg, #000 calc(var(--unroll) - 45%), transparent var(--unroll));
-      mask-image: linear-gradient(76deg, #000 calc(var(--unroll) - 45%), transparent var(--unroll));
-      animation: unroll 2.1s 0.1s var(--glide) both;
+    .hero__cloth .cloth {
+      animation: unroll 2.1s 0.1s var(--glide) backwards;
     }
 
-    .hero__phone .art,
-    .hero__small .art {
+    .hero__phone > * {
       animation: rise 1.5s var(--settle) both;
     }
 
-    /* The phone moves a little faster than the cloth as the page scrolls. */
+    /* The text leaves a little sooner than the scene as the page scrolls. */
     @supports (animation-timeline: scroll()) {
-      .hero__phone {
+      .hero__copy {
         animation: drift-up linear both;
         animation-timeline: scroll(root);
         animation-range: 0 100vh;
@@ -202,27 +281,29 @@
     }
   }
 
+  /* The mask exists only while the cloth unrolls. */
   @keyframes unroll {
     from {
       --unroll: 30%;
+      -webkit-mask-image: linear-gradient(76deg, #000 calc(var(--unroll) - 45%), transparent var(--unroll));
+      mask-image: linear-gradient(76deg, #000 calc(var(--unroll) - 45%), transparent var(--unroll));
     }
     to {
       --unroll: 170%;
+      -webkit-mask-image: linear-gradient(76deg, #000 calc(var(--unroll) - 45%), transparent var(--unroll));
+      mask-image: linear-gradient(76deg, #000 calc(var(--unroll) - 45%), transparent var(--unroll));
     }
   }
 
   @keyframes rise {
     from {
-      transform: translateY(2.5rem);
-    }
-    to {
-      transform: none;
+      translate: 0 2.5rem;
     }
   }
 
   @keyframes drift-up {
     to {
-      transform: translateY(-4.5rem);
+      transform: translateY(-3.5rem);
     }
   }
 }

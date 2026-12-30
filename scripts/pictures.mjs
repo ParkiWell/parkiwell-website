@@ -1,87 +1,82 @@
 // Turns the rendered artwork and the app's captures into the files the site
 // serves, and writes the manifest that components read.
 //
-//   node scripts/pictures.mjs RENDERS_DIR CLIPS_DIR
+//   node scripts/pictures.mjs RENDERS_DIR SESSIONS_DIR
 //
-// RENDERS_DIR comes from scripts/art/render.py and CLIPS_DIR from
-// scripts/art/instructor.py. The captures are in scripts/art/screens. Every
+// RENDERS_DIR comes from scripts/art/render.py and SESSIONS_DIR from
+// scripts/art/sessions.sh. The captures are in scripts/art/screens. Every
 // filename carries a hash of its contents, so the files can be cached forever.
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
-const [renders, coach] = process.argv.slice(2);
-if (!coach) {
-  throw new Error("usage: node scripts/pictures.mjs RENDERS_DIR CLIPS_DIR");
+const [renders, sessions] = process.argv.slice(2);
+if (!sessions) {
+  throw new Error("usage: node scripts/pictures.mjs RENDERS_DIR SESSIONS_DIR");
 }
 const SCREENS = path.join(process.cwd(), "scripts", "art", "screens");
 const OUT = path.join(process.cwd(), "public", "art");
 const MANIFEST = path.join(process.cwd(), "src", "lib", "pictures.ts");
 
-// Renders, with the widths each one is needed at. A themed picture has a light
-// and a dark file.
+// Renders, with the widths each one is needed at. Each has a light and a dark
+// version.
 const art = [
-  { name: "hero-cloth", widths: [1200, 1800, 2400], themed: true, quality: 42 },
-  { name: "hero-phone", widths: [1200, 1800, 2400], themed: true, quality: 48 },
-  { name: "hero-small", widths: [800, 1200], themed: true, quality: 43 },
-  { name: "night", widths: [1200, 1700, 2400], quality: 38 },
-  { name: "coach-phones", widths: [900, 1300, 1800], quality: 50 },
-  { name: "closing", widths: [1200, 1800, 2400], quality: 46 },
-  { name: "symptoms", widths: [800, 1200], themed: true, quality: 46 },
-  { name: "medications", widths: [800, 1200], themed: true, quality: 46 },
-  { name: "practice", widths: [800, 1200], themed: true, quality: 46 },
-  { name: "coach", widths: [800, 1200], themed: true, quality: 46 },
+  { name: "hero-cloth", widths: [1200, 1800, 2400], quality: 42 },
+  { name: "hero-front", widths: [1200, 1800], quality: 44 },
+  { name: "coach-cloth", widths: [1200, 1800], quality: 42 },
+  { name: "closing-cloth", widths: [1200, 1800, 2400], quality: 44 },
+  { name: "page-cloth", widths: [900, 1400], quality: 44 },
+  { name: "mark", widths: [450, 900], quality: 60 },
 ];
 
-// Parts of a screen, as [x, y, width, height] in capture pixels. `themed`
-// captures have a light and a dark file with the same layout. `radius` is the
-// corner of a whole card in the app, so that the site can cut the same shape.
+// Whole screens for the phones, as [name, capture]. Every one exists in both
+// themes, except the exercise screen, which the app always shows in dark.
+const screens = [
+  ["home", "home"],
+  ["home-taken", "home-taken"],
+  ["home-saved", "home-saved"],
+  ["dose-sheet", "dose-sheet"],
+  ["health", "health"],
+  ["health-taken", "health-taken"],
+  ["health-symptoms", "health-symptoms"],
+  ["health-symptoms-taken", "health-symptoms-taken"],
+  ["log", "log-empty"],
+  ...[1, 2, 3, 4, 5].map((level) => [`log-${level}`, `log-${level}`]),
+  ["practice", "practice"],
+  ["practice-history", "practice-history"],
+  ["motion-coach", "motion-coach"],
+  ["community", "community"],
+  ["profile", "profile"],
+  ...[1, 2, 3, 4].map((step) => [`text-${step}`, `size-${step}`]),
+  ...[0, 1, 2, 3, 4].map((step) => [
+    `text-${step}-contrast`,
+    `size-${step}-contrast`,
+  ]),
+  ...[1, 2, 3].map((part) => [`report-${part}`, `report-${part}`]),
+];
+
+// Parts of a screen, as [x, y, width, height] in capture pixels. The two
+// themes have the same layout. `radius` is the corner of a whole card in the
+// app, so that the site can cut the same shape.
 const details = {
-  dose: {
-    capture: "home",
-    themed: true,
-    box: [60, 450, 1086, 801],
-    radius: 82,
-  },
-  today: { capture: "home-today", themed: true, box: [12, 392, 1182, 1092] },
-  week: {
-    capture: "home-today",
-    themed: true,
-    box: [60, 1688, 1086, 422],
-    radius: 71,
-  },
-  doses: { capture: "medication", themed: true, box: [12, 1682, 1182, 736] },
-  severity: {
-    capture: "log-symptom",
-    themed: true,
-    box: { light: [4, 757, 772, 378], dark: [4, 995, 772, 378] },
-  },
-  calendar: {
-    capture: "practice-history",
-    themed: true,
-    box: [60, 716, 1086, 1049],
-    radius: 71,
-  },
-  summary: { capture: "summary", themed: true, box: [84, 674, 1038, 1610] },
-  "text-large": {
-    capture: "home-large-text",
-    themed: true,
-    box: [60, 450, 1086, 1680],
-    radius: 82,
-  },
-  contrast: {
-    capture: "home-contrast",
-    themed: true,
-    box: [12, 1272, 1182, 390],
-  },
-  prompt: { capture: "feedback", box: [12, 540, 756, 890] },
-  repetitions: {
-    capture: "repetitions",
-    themed: true,
-    box: [36, 308, 708, 1278],
-    radius: 47,
-  },
+  dose: { capture: "home", box: [60, 450, 1086, 800], radius: 82 },
+  today: { capture: "home-2", box: [12, 430, 1182, 1380] },
+  week: { capture: "home-3", box: [60, 1100, 1086, 966], radius: 71 },
+  doses: { capture: "medication", box: [12, 1716, 1182, 716] },
+  trend: { capture: "health-trends", box: [84, 1325, 1038, 950] },
+  goals: { capture: "practice-goals", box: [60, 1454, 1086, 750], radius: 71 },
+  calendar: { capture: "practice-history", box: [60, 716, 1086, 954], radius: 71 },
+  summary: { capture: "summary-2", box: [84, 674, 1038, 1590] },
+  report: { capture: "report-1", box: [12, 420, 1182, 1420] },
+  exercise: { capture: "motion-coach", box: [60, 450, 1086, 1276], radius: 82 },
+};
+
+// Seconds into each recording at which its poster was taken.
+const starts = {
+  "arm-raises": 12.68,
+  "elbow-bends": 9.6,
+  "forward-reach": 11,
 };
 
 await mkdir(OUT, { recursive: true });
@@ -98,123 +93,137 @@ async function save(name, extension, buffer) {
 }
 
 /**
- * Encode one picture at every width, in both formats.
+ * Encode one picture as AVIF at every width, and once as WebP for browsers
+ * without AVIF.
  *
  * The hash covers the pixels and the settings, so a picture that has not
  * changed is found in the folder and not encoded again.
  */
 async function encode(name, source, widths, quality) {
-  const files = { avif: [], webp: [] };
-  for (const width of widths) {
+  const middle = widths[Math.floor((widths.length - 1) / 2)];
+  const write = async (width, format) => {
     const resized = await source
       .clone()
       .resize({ width })
       .png({ compressionLevel: 1 })
       .toBuffer();
-    for (const format of ["avif", "webp"]) {
-      const options = {
-        quality: format === "avif" ? quality : quality + 20,
-        effort: 5,
-      };
-      const hash = createHash("sha256")
-        .update(resized)
-        .update(JSON.stringify(options))
-        .digest("hex")
-        .slice(0, 8);
-      const file = `${name}-${width}-${hash}.${format}`;
-      if (!existing.includes(file)) {
-        await writeFile(
-          path.join(OUT, file),
-          await sharp(resized)[format](options).toBuffer(),
-        );
-      }
-      written.add(file);
-      files[format].push([`/art/${file}`, width]);
+    const options = {
+      quality: format === "avif" ? quality : quality + 20,
+      effort: 5,
+    };
+    const hash = createHash("sha256")
+      .update(resized)
+      .update(JSON.stringify(options))
+      .digest("hex")
+      .slice(0, 8);
+    const file = `${name}-${width}-${hash}.${format}`;
+    if (!existing.includes(file)) {
+      await writeFile(
+        path.join(OUT, file),
+        await sharp(resized)[format](options).toBuffer(),
+      );
     }
-  }
-  const set = (list) =>
-    list.map(([file, width]) => `${file} ${width}w`).join(", ");
+    written.add(file);
+    return `/art/${file}`;
+  };
+  const [src, ...avif] = await Promise.all([
+    write(middle, "webp"),
+    ...widths.map((width) => write(width, "avif")),
+  ]);
   return {
-    avif: set(files.avif),
-    webp: set(files.webp),
-    src: files.webp[0][0],
+    avif: avif.map((file, index) => `${file} ${widths[index]}w`).join(", "),
+    src,
   };
 }
 
-for (const { name, widths, themed, quality } of art) {
+/** Encode the light and the dark version of a picture. */
+async function themed(name, sourceOf, widths, quality) {
   const entry = {};
-  for (const theme of themed ? ["light", "dark"] : ["light"]) {
-    const file = path.join(renders, `${name}${themed ? `-${theme}` : ""}.png`);
-    const source = sharp(file);
+  for (const theme of ["light", "dark"]) {
+    const source = await sourceOf(theme);
     const { width, height } = await source.metadata();
     Object.assign(entry, { width, height });
-    entry[theme] = await encode(
-      themed ? `${name}-${theme}` : name,
-      source,
-      widths,
-      quality,
-    );
+    entry[theme] = await encode(`${name}-${theme}`, source, widths, quality);
   }
-  manifest[name] = entry;
+  return entry;
 }
 
-for (const [name, { capture, themed, box, radius }] of Object.entries(
+for (const { name, widths, quality } of art) {
+  manifest[name] = await themed(
+    name,
+    (theme) => sharp(path.join(renders, `${name}-${theme}.png`)),
+    widths,
+    quality,
+  );
+}
+
+const capture = (name, theme) => path.join(SCREENS, `${name}-${theme}.webp`);
+
+for (const [name, source] of screens) {
+  manifest[`app-${name}`] = await themed(
+    `app-${name}`,
+    (theme) => sharp(capture(source, theme)),
+    // The width of a phone on the page, at one, two, and three times.
+    [390, 720, 1206],
+    50,
+  );
+}
+
+for (const [name, { capture: source, box, radius }] of Object.entries(
   details,
 )) {
-  const entry = {};
-  for (const theme of themed ? ["light", "dark"] : ["light"]) {
-    const file = path.join(
-      SCREENS,
-      `${capture}${themed ? `-${theme}` : ""}.webp`,
-    );
-    const [left, top, width, height] = Array.isArray(box) ? box : box[theme];
-    const source = sharp(
-      await sharp(file).extract({ left, top, width, height }).png().toBuffer(),
-    );
-    Object.assign(entry, { width, height });
-    if (radius) {
-      const part = (side) => `${((100 * radius) / side).toFixed(2)}%`;
-      entry.radius = `${part(width)} / ${part(height)}`;
-    }
-    const widths = [Math.min(480, Math.round(width * 0.6)), width];
-    entry[theme] = await encode(
-      themed ? `${name}-${theme}` : name,
-      source,
-      widths,
-      62,
-    );
+  const [left, top, width, height] = box;
+  const entry = await themed(
+    name,
+    async (theme) =>
+      sharp(
+        await sharp(capture(source, theme))
+          .extract({ left, top, width, height })
+          .png()
+          .toBuffer(),
+      ),
+    [Math.min(480, Math.round(width * 0.6)), width],
+    62,
+  );
+  if (radius) {
+    const part = (side) => `${((100 * radius) / side).toFixed(2)}%`;
+    entry.radius = `${part(width)} / ${part(height)}`;
   }
   manifest[name] = entry;
 }
 
-async function poseOf(name) {
-  const track = JSON.parse(
-    await readFile(path.join(coach, `${name}.json`), "utf8"),
-  );
-  return track.points[track.poster];
-}
+// The exercise screen is dark in both themes, so this picture has one version.
+manifest.prompt = {
+  width: 1206,
+  height: 1080,
+  light: await encode(
+    "prompt",
+    sharp(
+      await sharp(path.join(SCREENS, "exercise.webp"))
+        .extract({ left: 0, top: 1490, width: 1206, height: 1080 })
+        .png()
+        .toBuffer(),
+    ),
+    [720, 1206],
+    56,
+  ),
+};
 
 const clips = {};
-for (const name of ["arm-raise", "elbow-bends", "sit-to-stand"]) {
-  const poster = sharp(path.join(coach, `${name}.png`));
+for (const [name, start] of Object.entries(starts)) {
+  const poster = sharp(path.join(sessions, `${name}.png`));
   const { width, height } = await poster.metadata();
   clips[name] = {
     video: await save(
       name,
       "mp4",
-      await readFile(path.join(coach, `${name}.mp4`)),
+      await readFile(path.join(sessions, `${name}.mp4`)),
     ),
-    track: await save(
-      name,
-      "json",
-      await readFile(path.join(coach, `${name}.json`)),
-    ),
-    // Where the body is in the poster, so the tracking shows before any script runs.
-    pose: await poseOf(name),
+    start,
     poster: {
       width,
       height,
-      light: await encode(`${name}-poster`, poster, [560, 864], 52),
+      light: await encode(`${name}-poster`, poster, [390, 720, 1206], 50),
     },
   };
 }
@@ -227,7 +236,7 @@ await writeFile(
   MANIFEST,
   `// Generated by scripts/pictures.mjs. Do not edit by hand.
 
-export type PictureFiles = { avif: string; webp: string; src: string };
+export type PictureFiles = { avif: string; src: string };
 
 export type Picture = {
   width: number;
@@ -243,7 +252,7 @@ export const pictures = ${JSON.stringify(manifest, null, 2)} satisfies Record<st
 
 export const clips = ${JSON.stringify(clips, null, 2)} satisfies Record<
   string,
-  { video: string; track: string; pose: number[]; poster: Picture }
+  { video: string; start: number; poster: Picture }
 >;
 `,
 );

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { screens } from "../src/content/screens";
 import { icons } from "../src/lib/brand";
 import { collectErrors, contrast, routes } from "./routes";
 
@@ -178,10 +179,10 @@ test.describe("pictures", () => {
     });
   }
 
-  test("appear once without JavaScript", async ({ browser }) => {
+  test("appear once without JavaScript", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto("http://127.0.0.1:3210/");
+    await page.goto(`${baseURL}/`);
     await expect(page.locator(".art--dark:visible")).toHaveCount(0);
     expect(await page.locator(".art--light:visible").count()).toBeGreaterThan(
       5,
@@ -204,6 +205,48 @@ test.describe("appearance", () => {
       page.getByRole("button", { name: "Use dark appearance" }),
     ).toBeVisible();
   });
+
+  for (const route of ["/", "/features/motion-coach", "/support"]) {
+    test(`changes every section of ${route}`, async ({ page }) => {
+      await page.goto(route);
+      /** The page color and the text color of each section, as numbers. */
+      const colors = (theme: string) =>
+        page.evaluate((name) => {
+          document.documentElement.setAttribute("data-theme", name);
+          return [
+            ...document.querySelectorAll("main section, main header, footer"),
+          ].map((section) => {
+            const probe = document.createElement("i");
+            probe.style.cssText =
+              "background: var(--bg); color: var(--ink); transition: none";
+            section.append(probe);
+            const style = getComputedStyle(probe);
+            const [page, text] = [style.backgroundColor, style.color].map(
+              (value) => value.match(/[\d.]+/g)!.map(Number),
+            );
+            probe.remove();
+            // The footer of the home page continues the closing.
+            const isAccent =
+              section.classList.contains("cobalt") ||
+              (section.tagName === "FOOTER" &&
+                !!document.querySelector(".closing"));
+            return { name: section.className, isAccent, page, text };
+          });
+        }, theme);
+      const light = await colors("light");
+      const dark = await colors("dark");
+      expect(light.length).toBeGreaterThan(0);
+      light.forEach((section, index) => {
+        expect(section.page, section.name).not.toEqual(dark[index].page);
+        expect(contrast(section.page, section.text)).toBeGreaterThan(7);
+        expect(contrast(dark[index].page, dark[index].text)).toBeGreaterThan(7);
+        // Only the closing is a deep color in the light theme.
+        if (!section.isAccent)
+          expect(Math.min(...section.page), section.name).toBeGreaterThan(200);
+        expect(Math.max(...dark[index].page), section.name).toBeLessThan(110);
+      });
+    });
+  }
 
   // Rebuilding the page on the client would drop the attribute that the theme
   // script sets before the first paint.
@@ -250,14 +293,12 @@ test.describe("navigation", () => {
     await expect(page.locator("main")).not.toHaveAttribute("inert", "");
   });
 
-  test("the menu stays closed when a page is opened again", async ({
-    page,
-  }) => {
+  test("the menu stays closed when a page is opened again", async ({ page, baseURL }) => {
     test.skip(!isMobile(page), "wide screens show the links in the header");
     await page.goto("/support");
     await page.getByRole("button", { name: "Open menu" }).click();
     await page.getByRole("link", { name: "ParkiWell" }).first().click();
-    await expect(page).toHaveURL(/3210\/$/);
+    await expect(page).toHaveURL(`${baseURL}/`);
     await page.goBack();
     await expect(page).toHaveURL(/\/support$/);
     await expect(page.locator("#site-menu")).toBeHidden();
@@ -345,7 +386,7 @@ test.describe("navigation", () => {
 
     for (const [selector, scope] of [
       [".today", /^site-header\s*$/],
-      ["#motion-coach", /night/],
+      ["#motion-coach", /sky/],
       [".closing", /cobalt/],
     ] as const) {
       await scrollTo(selector);
@@ -358,20 +399,120 @@ test.describe("navigation", () => {
     const { width, height } = page.viewportSize()!;
     await page.setViewportSize({ width, height: Math.round(height * 0.6) });
     await scrollTo("#motion-coach");
-    await expect(header).toHaveClass(/night/);
+    await expect(header).toHaveClass(/sky/);
+  });
+});
+
+test.describe("the phone in the hero", () => {
+  const button = (page: Page, name: string) =>
+    page.locator(".hero__phone").getByRole("button", { name, exact: true });
+
+  test("records a dose and takes it back", async ({ page }) => {
+    await page.goto("/");
+    await button(page, "Mark as taken").click();
+    await expect(page.locator(".hero__phone [role=status]")).toHaveText(
+      "Home, dose recorded",
+    );
+    // The other tabs know about it as well.
+    await button(page, "Health").click();
+    await expect(button(page, "Mark as taken")).toHaveCount(0);
+    await button(page, "Home").click();
+    await button(page, "Undo").click();
+    await expect(button(page, "Mark as taken")).toBeVisible();
+  });
+
+  test("works with the keyboard", async ({ page }) => {
+    test.skip(isMobile(page), "phones have no Tab key");
+    await page.goto("/");
+    await button(page, "Log a symptom").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".hero__phone [role=status]")).toHaveText(
+      "Log a symptom",
+    );
+    // Focus stays on the phone, so Tab goes to the new screen's buttons.
+    await page.keyboard.press("Tab");
+    await expect(button(page, "Back")).toBeFocused();
+  });
+
+  test("turns when it is dragged, without pressing a button", async ({
+    page,
+  }) => {
+    test.skip(isMobile(page), "dragging is tested with a mouse");
+    await page.goto("/");
+    await page.waitForTimeout(1800);
+    const body = page.locator(".hero__phone .phone__body");
+    const turn = () =>
+      body.evaluate((element) =>
+        Number(/rotateY\((-?[\d.]+)/.exec(element.style.transform)![1]),
+      );
+    const target = (await button(page, "Mark as taken").boundingBox())!;
+    const x = target.x + target.width / 2;
+    const y = target.y + target.height / 2;
+    await page.mouse.move(x, y);
+    const before = await turn();
+    await page.mouse.down();
+    await page.mouse.move(x + 120, y, { steps: 8 });
+    await expect.poll(turn).toBeGreaterThan(before + 15);
+    await page.mouse.move(x, y, { steps: 8 });
+    await page.mouse.up();
+    await expect(button(page, "Mark as taken")).toHaveCount(1);
+  });
+
+  test("links to screens that exist", () => {
+    for (const [name, screen] of Object.entries(screens))
+      for (const spot of screen.spots)
+        expect(Object.keys(screens), `${name}: ${spot.label}`).toContain(
+          spot.to,
+        );
+  });
+});
+
+test.describe("controls that visitors can try", () => {
+  test("text size and contrast change the phone", async ({ page }) => {
+    await page.goto("/");
+    const shown = page.locator(".try__phone [data-shown] img:visible");
+    await expect(shown).toHaveAttribute("alt", /standard text\./);
+    await page.getByRole("slider", { name: "Text size" }).press("End");
+    await expect(shown).toHaveAttribute("alt", /largest text\./);
+    await page.getByRole("switch", { name: "Increased contrast" }).click();
+    await expect(shown).toHaveAttribute(
+      "alt",
+      /largest text and increased contrast/,
+    );
+  });
+
+  test("the severity list selects a level", async ({ page }) => {
+    await page.goto("/");
+    const list = page.getByRole("group", { name: "Severity of a symptom" });
+    await list.getByRole("button", { name: "Very severe" }).click();
+    await expect(list.locator("[data-shown] img:visible")).toHaveAttribute(
+      "alt",
+      /very severe selected/,
+    );
+  });
+
+  test("background motion can be paused and stays paused", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Pause background motion" }).click();
+    await page.reload();
+    await expect(
+      page.getByRole("button", { name: "Play background motion" }),
+    ).toBeVisible();
+    // Without motion the plain pictures are shown.
+    await page.waitForTimeout(500);
+    await expect(page.locator("[data-live]")).toHaveCount(0);
   });
 });
 
 test.describe("the Motion Coach demonstration", () => {
-  const stage = ".demo__stage";
+  const stage = ".stage__phone";
 
-  test("is a complete picture before it plays", async ({ browser }) => {
+  test("is a complete picture before it plays", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto("http://127.0.0.1:3210/");
+    await page.goto(`${baseURL}/`);
     await page.locator(stage).scrollIntoViewIfNeeded();
-    await expect(page.locator(".demo__poster img:visible")).toHaveCount(1);
-    await expect(page.locator(".demo__overlay line")).toHaveCount(12);
+    await expect(page.locator(`${stage} img:visible`)).toHaveCount(1);
     await context.close();
   });
 
@@ -379,7 +520,6 @@ test.describe("the Motion Coach demonstration", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await page.locator(stage).scrollIntoViewIfNeeded();
-    await expect(page.locator(`${stage} video[src]`)).toHaveCount(1);
     await page.waitForTimeout(500);
     expect(
       await page
@@ -451,22 +591,7 @@ test.describe("the Motion Coach demonstration", () => {
     });
   });
 
-  test("tracks the clip and counts repetitions", async ({ page }) => {
-    await stubPlayback(page);
-    await page.goto("/");
-    await page.locator(stage).scrollIntoViewIfNeeded();
-    await expect(page.getByRole("button", pause)).toBeVisible();
-    const wrist = page.locator(".demo__limb").nth(1);
-    const before = await wrist.getAttribute("y2");
-    await expect.poll(() => wrist.getAttribute("y2")).not.toBe(before);
-    await expect(page.locator(".demo__count strong")).toHaveText("1", {
-      timeout: 15_000,
-    });
-  });
-
-  test("keeps the frame and the lines together when paused", async ({
-    page,
-  }) => {
+  test("keeps the frame when paused", async ({ page }) => {
     await stubPlayback(page);
     await page.goto("/");
     await page.locator(stage).scrollIntoViewIfNeeded();
@@ -478,27 +603,29 @@ test.describe("the Motion Coach demonstration", () => {
     const bend = page.getByRole("button", { name: "Elbow bends" });
     await bend.click();
     await expect(bend).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator(".demo__source")).toContainText("Bend both");
     await page.waitForTimeout(500);
     await expect(page.getByRole("button", play)).toBeVisible();
-    // The new poster shows a full ring, with its check mark lit.
-    await expect(page.locator(stage)).toHaveAttribute("data-full", "");
     await expect(page.locator(`${stage} video`)).toHaveCSS("opacity", "0");
   });
 
-  test("can be started after a failed download", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
+  test("shows the report on the same phone", async ({ page }) => {
     await stubPlayback(page);
-    await page.route("**/art/arm-raise-*.json", (route) => route.abort());
     await page.goto("/");
-    await page.locator(stage).scrollIntoViewIfNeeded();
-    await page.waitForTimeout(500);
-    await expect(page.getByRole("button", play)).toBeVisible();
-    await page.unroute("**/art/arm-raise-*.json");
-    await page.getByRole("button", play).click();
-    await expect(page.getByRole("button", pause)).toBeVisible();
-    expect(errors).toEqual([]);
+    await expect(page.locator(stage)).toHaveCount(1);
+    await page
+      .getByRole("button", { name: "When you finish" })
+      .filter({ visible: true })
+      .first()
+      .click();
+    const shown = page.locator(`${stage} [data-shown] img:visible`);
+    await expect(shown).toHaveAttribute("alt", /exercise report/);
+    await page.getByRole("button", { name: "Details" }).click();
+    await expect(shown).toHaveAttribute("alt", /end of the report/);
+    expect(
+      await page
+        .locator(`${stage} video`)
+        .evaluate((video: HTMLVideoElement) => video.paused),
+    ).toBe(true);
   });
 
   test("stops off screen and continues in view", async ({ page }) => {
@@ -507,9 +634,7 @@ test.describe("the Motion Coach demonstration", () => {
     await page.locator(stage).scrollIntoViewIfNeeded();
     await expect(page.getByRole("button", pause)).toBeVisible();
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    await expect(page.locator(`${stage} .demo__play`)).toHaveAccessibleName(
-      play.name,
-    );
+    await expect(page.locator(".stage__play")).toHaveAccessibleName(play.name);
     await page.locator(stage).scrollIntoViewIfNeeded();
     await expect(page.getByRole("button", pause)).toBeVisible();
   });

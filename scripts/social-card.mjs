@@ -1,63 +1,49 @@
 // Draws the picture that appears when someone shares a link, and the icons.
 //
-//   node scripts/social-card.mjs RENDERS_DIR
+//   npm run build && npm run start -- --port 3210
+//   node scripts/social-card.mjs [url]
 //
-// RENDERS_DIR comes from scripts/art/render.py. Filenames of the share card
-// carry a hash, because services keep an old picture under the same address.
+// The share card is the top of the home page, with the text made larger.
+// Filenames carry a hash, because services keep an old picture under the same
+// address.
 import { createHash } from "node:crypto";
 import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
-const renders = process.argv[2];
-if (!renders)
-  throw new Error("usage: node scripts/social-card.mjs RENDERS_DIR");
+const BASE = process.argv[2] ?? "http://127.0.0.1:3210";
 const BRAND = path.join(process.cwd(), "public", "brand");
 const alt = "ParkiWell. A calmer way to manage Parkinson's care.";
-
-const inline = async (file, width) =>
-  `data:image/png;base64,${(await sharp(file).resize({ width }).png().toBuffer()).toString("base64")}`;
-const cloth = await inline(path.join(renders, "hero-cloth-light.png"), 2400);
-const phone = await inline(path.join(renders, "hero-phone-light.png"), 2400);
 
 const mark = await readFile(path.join(BRAND, "mark.svg"), "utf8");
 const shape = mark.match(/<path[^>]*\sd="([^"]+)"/)[1];
 const drawn = (color) =>
   `<svg viewBox="0 0 1095 1095" xmlns="http://www.w3.org/2000/svg"><path fill="${color}" transform="translate(-115.22 -116.35) scale(1.2107)" d="${shape}"/></svg>`;
 
-// The site's own font file, from the last build.
-const css = ".next/static";
-const fonts = (await readdir(css, { recursive: true })).filter((file) =>
-  file.endsWith(".woff2"),
-);
-const sizes = await Promise.all(
-  fonts.map(async (file) => [
-    file,
-    (await readFile(path.join(css, file))).length,
-  ]),
-);
-const [largest] = sizes.sort((a, b) => b[1] - a[1]);
-const font = (await readFile(path.join(css, largest[0]))).toString("base64");
-
 const browser = await chromium.launch();
 const page = await browser.newPage({
   viewport: { width: 1200, height: 630 },
-  deviceScaleFactor: 1,
+  colorScheme: "light",
+  reducedMotion: "reduce",
 });
-await page.setContent(`<style>
-  @font-face { font-family: Hanken; src: url(data:font/woff2;base64,${font}); font-weight: 100 900; }
-  * { margin: 0 } body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #f8faff; color: #10192c; font-family: Hanken }
-  .art { position: absolute; right: -40px; top: -48px; width: 1160px }
-  .copy { position: absolute; left: 72px; top: 64px }
-  .brand { display: flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 600; letter-spacing: -.03em }
-  .brand svg { width: 48px; height: 48px }
-  h1 { margin-top: 78px; font-size: 82px; font-weight: 500; line-height: 1; letter-spacing: -.04em }
-  p { margin-top: 30px; font-size: 27px; color: #46566f; line-height: 1.4 }
-</style><img class="art" src="${cloth}"><img class="art" src="${phone}">
-<div class="copy"><div class="brand">${drawn("#10192c")}ParkiWell</div>
-<h1>A calmer way<br>to manage<br>Parkinson’s care.</h1><p>Medications, symptoms, and exercise<br>in one app</p></div>`);
-await page.evaluate(() => document.fonts.ready);
+await page.goto(BASE, { waitUntil: "networkidle" });
+await page.addStyleTag({
+  content: `
+    .site-nav, .site-header .icon-button, .site-header .button,
+    .hero__actions, .hero .small { display: none !important }
+    .site-header .brand { font-size: 32px }
+    .site-header .brand svg { width: 44px; height: 44px }
+    .hero { --scene: 700px !important; height: 630px !important }
+    .hero__copy h1 { font-size: 80px }
+    .hero__copy .lead { max-width: 480px; font-size: 27px; line-height: 1.4 }
+  `,
+});
+await page.evaluate(() => {
+  document.querySelector(".hero .lead").textContent =
+    "Medications, symptoms, and exercise in one app";
+});
+await page.waitForTimeout(500);
 const card = await sharp(await page.screenshot())
   .png({ palette: true, quality: 92, effort: 10 })
   .toBuffer();

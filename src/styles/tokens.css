@@ -1,12 +1,14 @@
 /*
  * Color, type, and timing. Components use these names and never a raw value.
  *
- * The page follows the visitor's theme. Two scopes override the colors inside
- * a section: `.night` for Motion Coach and `.cobalt` for the closing.
+ * Every color changes with the theme. Two scopes shift the colors inside a
+ * section, and each of them has a light and a dark version as well: `.sky` for
+ * Motion Coach and `.cobalt` for the closing.
  */
 :root,
 [data-theme="light"] {
   color-scheme: light;
+  --page: #f8faff;
   --bg: #f8faff;
   --bg-tint: #ebf2fd;
   --surface: #ffffff;
@@ -22,12 +24,51 @@
   --glass-edge: rgb(255 255 255 / 0.9);
   --focus: #1940b8;
   --error: #b3261e;
+  --select: #a9dcf6;
+  --glow: #cfe8fb;
+  /* The background of a page in the app, behind a picture cut from it. */
+  --app: #eff5ff;
   --lift: 0 1px 2px rgb(22 52 120 / 0.06), 0 22px 48px -18px rgb(22 52 120 / 0.24);
 }
 
-[data-theme="dark"],
-.night {
+.sky {
+  --bg: #dbe8fd;
+  --bg-tint: #c9dcfb;
+  --muted: #3c4c66;
+  --link: #1a45bf;
+  --line: rgb(16 40 100 / 0.18);
+  --glass: rgb(219 232 253 / 0.88);
+  --glass-edge: rgb(255 255 255 / 0.7);
+}
+
+/* The footer of the home page continues the closing. */
+.cobalt,
+body:has(.closing) .site-footer {
   color-scheme: dark;
+  --bg: #1a49c2;
+  --bg-tint: #1d52d6;
+  --bg-sky: #8fb6f8;
+  --bg-high: #1f57dd;
+  --bg-low: #153c9f;
+  --surface: rgb(255 255 255 / 0.12);
+  --ink: #ffffff;
+  --muted: #e1ebff;
+  --line: rgb(255 255 255 / 0.26);
+  --edge: rgb(255 255 255 / 0.7);
+  --link: #ffffff;
+  --action: #ffffff;
+  --action-hover: #e3f4ff;
+  --on-action: #153c9f;
+  --glass: rgb(24 68 184 / 0.88);
+  --glass-edge: rgb(255 255 255 / 0.24);
+  --focus: #ffffff;
+  --error: #ffffff;
+  --select: #0b2f8f;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0a1225;
   --bg: #0a1225;
   --bg-tint: #101b36;
   --surface: #141f38;
@@ -43,37 +84,47 @@
   --glass-edge: rgb(214 228 255 / 0.14);
   --focus: #a9e6f5;
   --error: #ffb4ab;
+  --select: #2b5fae;
+  --glow: #173472;
+  --app: #111b31;
   --lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 26px 56px -20px rgb(0 0 0 / 0.7);
 }
 
-.night {
-  --bg: #081024;
-  /* The tracking color, the same one the app draws over the camera. */
-  --follow: #5ce1e6;
+[data-theme="dark"] .sky {
+  --bg: #060c1c;
+  --bg-tint: #0d1730;
+  --muted: #b7c4da;
+  --link: #9cc0ff;
+  --line: rgb(214 228 255 / 0.16);
+  --glass: rgb(6 12 28 / 0.86);
+  --glass-edge: rgb(214 228 255 / 0.14);
 }
 
-.cobalt {
-  color-scheme: dark;
-  --bg: #1a49c2;
-  --bg-tint: #1d52d6;
-  --surface: rgb(255 255 255 / 0.12);
-  --ink: #ffffff;
-  --muted: #e1ebff;
-  --line: rgb(255 255 255 / 0.26);
-  --edge: rgb(255 255 255 / 0.7);
-  --link: #ffffff;
-  --action: #ffffff;
-  --action-hover: #e3f4ff;
-  --on-action: #153c9f;
-  --glass: rgb(24 68 184 / 0.88);
-  --glass-edge: rgb(255 255 255 / 0.24);
-  --focus: #ffffff;
-  --error: #ffffff;
+[data-theme="dark"] .cobalt,
+[data-theme="dark"] body:has(.closing) .site-footer {
+  --bg: #0c1f56;
+  --bg-tint: #112a70;
+  --bg-sky: #0e2150;
+  --bg-high: #14348a;
+  --bg-low: #08122e;
+  --surface: rgb(160 195 255 / 0.12);
+  --ink: #f2f6ff;
+  --muted: #c3d2ee;
+  --line: rgb(190 212 255 / 0.22);
+  --edge: rgb(190 212 255 / 0.62);
+  --link: #cfe0ff;
+  --action: #a9c8ff;
+  --action-hover: #c8dcff;
+  --on-action: #081a4a;
+  --glass: rgb(14 35 94 / 0.88);
+  --glass-edge: rgb(190 212 255 / 0.2);
+  --focus: #a9e6f5;
+  --error: #ffd0ca;
 }
 
 :root {
   --gutter: clamp(1.25rem, 4.4vw, 4.5rem);
-  --page: 82rem;
+  --width: 82rem;
   --header: 4.75rem;
   --radius: 1.75rem;
   --section: clamp(6rem, 11vw, 11rem);

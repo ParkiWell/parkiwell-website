@@ -21,7 +21,7 @@ const topics = [
       {
         question: "How do I move my records to another phone?",
         answer:
-          "Create an account and sign in on the new phone, or open Settings, then Backup and data, and export a backup file that you restore on the new phone. The file isn’t encrypted, so keep it somewhere safe.",
+          "Create an account and sign in on the new phone, or open Profile, then Backup and data, and export a backup file that you restore on the new phone. The file isn’t encrypted, so keep it somewhere safe.",
       },
       {
         question: "What happens when I sign out?",
@@ -41,7 +41,7 @@ const topics = [
       {
         question: "Can I hide medication names on the lock screen?",
         answer:
-          "Yes. Open Settings, then Medication reminders, and choose to hide medication names.",
+          "Yes. Open Profile, then Medication reminders, and choose to hide medication names.",
       },
     ],
   },
@@ -66,12 +66,12 @@ const topics = [
       {
         question: "How do I delete my account?",
         answer:
-          "Open Settings, then Delete account. This deletes the account, its records, and your posts, and it erases the records on that device. Export a backup file first if you want to keep them.",
+          "Open Profile, then Account, and choose Delete account. This deletes the account, its records, and your posts, and it erases the records on that device. Export a backup file first if you want to keep them.",
       },
       {
         question: "Can I stop storing records online and keep using the app?",
         answer:
-          "Yes. Open Settings, then Backup and data, and choose Stop storing health data online. This deletes the account with its online records. The records on your device stay.",
+          "Yes. Open Profile, then Backup and data, and choose Stop storing health data online. This deletes the account with its online records. The records on your device stay.",
       },
     ],
   },

@@ -69,3 +69,97 @@
     }
   }
 }
+
+@layer components {
+  /* The severity list, cut from the app's screen by position and size. */
+  .severity {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1146 / 1060;
+    margin-bottom: 1.75rem;
+    border-radius: var(--radius);
+    background: var(--app);
+    box-shadow: var(--lift);
+  }
+
+  .severity__level {
+    position: absolute;
+    top: calc(-1165 / 1060 * 100%);
+    left: calc(-30 / 1146 * 100%);
+    width: calc(1206 / 1146 * 100%);
+    opacity: 0;
+    transition: opacity 0.3s var(--glide);
+  }
+
+  .record .severity__level .art {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .severity__level[data-shown] {
+    opacity: 1;
+  }
+
+  .severity__spots .app-spot {
+    left: 50%;
+    width: 94.8%;
+    height: 15.8%;
+  }
+
+  .severity__spots .app-spot:nth-child(1) {
+    top: 9.3%;
+  }
+
+  .severity__spots .app-spot:nth-child(2) {
+    top: 27%;
+  }
+
+  .severity__spots .app-spot:nth-child(3) {
+    top: 44.7%;
+  }
+
+  .severity__spots .app-spot:nth-child(4) {
+    top: 62.4%;
+  }
+
+  .severity__spots .app-spot:nth-child(5) {
+    top: 80%;
+  }
+
+  /* The cards turn a little as they come up, each column its own way. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+    @supports (animation-timeline: view()) {
+      .record > .art,
+      .record > .severity {
+        animation: card-in cubic-bezier(0.3, 0.1, 0.3, 1) both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
+
+      .record--medications > .art,
+      .record--practice > .art {
+        --lean: 16deg;
+      }
+
+      /* The summary moves inside its frame, like a page being read. */
+      .record--summary > .art img {
+        animation: read linear both;
+        animation-timeline: view();
+        animation-range: cover 30% cover 100%;
+      }
+    }
+  }
+
+  @keyframes card-in {
+    from {
+      transform: perspective(70rem) translateY(4rem) rotateX(14deg) rotateY(var(--lean, -16deg)) scale(0.94);
+    }
+  }
+
+  @keyframes read {
+    to {
+      transform: translateY(-28%);
+    }
+  }
+}

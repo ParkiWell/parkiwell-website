@@ -2,11 +2,7 @@
 @layer components {
   .page-top {
     padding: calc(var(--header) + clamp(2.5rem, 7vw, 6rem)) 0 clamp(2.5rem, 5vw, 4.5rem);
-    background: linear-gradient(color-mix(in srgb, #8bd9f1 22%, var(--bg-tint)), var(--bg));
-  }
-
-  [data-theme="dark"] .page-top {
-    background: linear-gradient(#142a5c, var(--bg));
+    background: linear-gradient(var(--glow), var(--bg));
   }
 
   .breadcrumbs {
@@ -55,12 +51,6 @@
     transition: transform 0.9s var(--settle);
   }
 
-  .feature-index .art:not(.feature-index__detail),
-  .feature-top__picture {
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
-  }
-
   .feature-index__detail {
     overflow: hidden;
     border-radius: var(--radius);
@@ -88,7 +78,6 @@
 
   .more {
     padding: var(--section) 0;
-    background: var(--bg-tint);
   }
 
   .more dl {
@@ -121,11 +110,34 @@
     gap: 1rem;
   }
 
-  .feature-top__picture {
-    justify-self: center;
-    max-width: 36rem;
-    margin-inline: calc(var(--gutter) * -1);
-    width: calc(100% + 2 * var(--gutter));
+  .feature-top__scene {
+    --phone: min(66vw, 18.5rem);
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding: 1.5rem 0 3rem;
+  }
+
+  .feature-top__scene .phone {
+    --phone: inherit;
+  }
+
+  .feature-top__cloth {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100vw, 52rem);
+    height: calc(var(--phone) * 2);
+    transform: translate(-50%, -50%);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  }
+
+  .feature-top__hint {
+    position: relative;
+    margin-top: 2.25rem;
+    color: var(--ink);
+    text-align: center;
   }
 
   @media (min-width: 60rem) {
@@ -136,22 +148,22 @@
       min-height: min(48rem, calc(100svh - var(--header)));
     }
 
-    .feature-top__picture {
-      width: 118%;
-      max-width: 44rem;
-      margin: 0 -9%;
+    .feature-top__scene {
+      --phone: clamp(17rem, 36svh, 21rem);
+    }
+
+    .feature-top__cloth {
+      width: 62rem;
     }
 
     .feature-top h1 {
       max-width: 12ch;
     }
-  }
 
-  .feature-coach {
-    position: relative;
-    isolation: isolate;
-    overflow: clip;
-    padding: calc(var(--header) + clamp(1.5rem, 4vw, 4rem)) 0 clamp(4rem, 7vw, 6.5rem);
+    .feature-top__grid > :first-child {
+      position: relative;
+      z-index: 1;
+    }
   }
 
   .feature-body {
@@ -168,6 +180,11 @@
   .feature-body p {
     max-width: 40rem;
     color: var(--muted);
+  }
+
+  .feature-body__severity {
+    max-width: 34rem;
+    margin-top: 2rem;
   }
 
   .feature-body__picture {
@@ -191,7 +208,6 @@
 
   .feature-next {
     padding: clamp(4rem, 8vw, 7rem) 0;
-    background: var(--bg-tint);
   }
 
   .feature-next ul {
@@ -453,11 +469,4 @@
     color: var(--ink);
   }
 
-  .missing__cloth .art,
-  .missing__cloth picture,
-  .missing__cloth img {
-    height: 100%;
-    object-fit: cover;
-    object-position: 100% 50%;
-  }
 }

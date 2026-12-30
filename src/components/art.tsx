@@ -25,7 +25,6 @@ export function Art({
   const version = (files: PictureFiles, theme?: "light" | "dark") => (
     <picture className={theme && `art--${theme}`}>
       <source type="image/avif" srcSet={files.avif} sizes={sizes} />
-      <source type="image/webp" srcSet={files.webp} sizes={sizes} />
       <img
         src={files.src}
         alt={alt}

@@ -1,30 +1,25 @@
-import { Art, PreloadArt } from "@/components/art";
+import { AppPhone } from "@/components/app-phone";
+import { PreloadArt } from "@/components/art";
+import { Cloth } from "@/components/cloth";
+import { LiveCloth } from "@/components/live-cloth";
 import { SectionLink } from "@/components/section-link";
+import { screens } from "@/content/screens";
 import { pictures } from "@/lib/pictures";
 
-/** From this width the hero is one scene, with the text inside it. */
-const WIDE = "(min-width: 68.75rem)";
-const NARROW = "(max-width: 68.74rem)";
-
 const clothSizes = "(min-aspect-ratio: 16/10) 100vw, 160vh";
-const phoneSizes = "clamp(68rem, 160vh, 118rem)";
-const smallSizes = "(min-width: 56rem) 49vw, min(100vw, 46rem)";
+const frontSizes = "clamp(68rem, 160vh, 118rem)";
+const phoneSizes = "(min-width: 68.75rem) min(38vh, 26rem), 20rem";
 
 export function Hero() {
   return (
     <section className="hero">
-      <PreloadArt
-        picture={pictures["hero-phone"]}
-        sizes={phoneSizes}
-        media={WIDE}
-      />
-      <PreloadArt
-        picture={pictures["hero-small"]}
-        sizes={smallSizes}
-        media={NARROW}
-      />
+      <PreloadArt picture={screens.home.picture} sizes={phoneSizes} />
       <div className="hero__cloth" aria-hidden="true">
-        <Art picture={pictures["hero-cloth"]} alt="" sizes={clothSizes} />
+        <LiveCloth
+          picture={pictures["hero-cloth"]}
+          sizes={clothSizes}
+          align={[1, 0.6]}
+        />
       </div>
       <div className="wrap hero__copy">
         <h1 className="display">
@@ -47,19 +42,19 @@ export function Hero() {
           Coming to iPhone and Android in the United States.
         </p>
       </div>
-      <div className="hero__phone">
-        <Art
-          picture={pictures["hero-phone"]}
-          alt="ParkiWell on a phone. Home shows a dose that is ready to record, with shortcuts for symptoms and exercise below it."
+      <div className="hero__scene">
+        <AppPhone
+          pose={{ turn: -21, tilt: 3, sweep: 46 }}
           sizes={phoneSizes}
+          hint
+          className="hero__phone"
         />
-      </div>
-      <div className="hero__small">
-        <Art
-          picture={pictures["hero-small"]}
-          alt="ParkiWell on a phone. Home shows a dose that is ready to record, with shortcuts for symptoms and exercise below it."
-          sizes={smallSizes}
-        />
+        <div className="hero__front" aria-hidden="true">
+          <Cloth picture={pictures["hero-front"]} sizes={frontSizes} />
+        </div>
+        <p className="small hero__hint">
+          Press the buttons on the phone, or drag it to turn it.
+        </p>
       </div>
     </section>
   );

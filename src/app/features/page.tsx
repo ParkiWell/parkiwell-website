@@ -58,14 +58,11 @@ export default function FeaturesPage() {
                       <span>Read more</span>
                     </span>
                   </div>
-                  {/* Motion Coach gets the phone, and the others a close-up. */}
                   <Art
-                    picture={feature.detail ?? feature.picture}
+                    picture={feature.detail}
                     alt=""
                     sizes="(min-width: 48rem) 34rem, 92vw"
-                    className={
-                      feature.detail ? "feature-index__detail cut" : ""
-                    }
+                    className={`feature-index__detail ${feature.detail.radius ? "" : "cut"}`}
                   />
                 </Link>
               </li>
@@ -73,7 +70,7 @@ export default function FeaturesPage() {
           </ul>
         </div>
       </section>
-      <section className="more">
+      <section className="more tinted">
         <div className="wrap">
           <h2 className="title">Also in the app</h2>
           <dl>

@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Art } from "@/components/art";
-import { pictures } from "@/lib/pictures";
+import { TextSize } from "@/components/text-size";
 
 const facts = [
   {
@@ -23,7 +22,7 @@ const facts = [
 
 export function Privacy() {
   return (
-    <section id="privacy" className="privacy" aria-labelledby="privacy-title">
+    <section id="privacy" className="privacy tinted" aria-labelledby="privacy-title">
       <div className="wrap privacy__grid">
         <div>
           <h2 id="privacy-title" className="title">
@@ -57,37 +56,10 @@ export function Access() {
           <p className="lead">
             The app follows your phone’s text size and contrast settings. Its
             buttons are large and well spaced, and it works with screen readers
-            and reduced motion.
+            and reduced motion. Try two of those settings on the phone below.
           </p>
         </div>
-        <div className="access__views">
-          <figure>
-            <Art
-              picture={pictures.dose}
-              alt="A dose that is due, at the standard text size."
-              sizes="(min-width: 48rem) min(43vw, 36rem), 92vw"
-            />
-            <figcaption>Standard text</figcaption>
-          </figure>
-          <figure className="access__large">
-            <Art
-              picture={pictures["text-large"]}
-              alt="The same dose at the largest text size. The words are much larger and wrap onto more lines."
-              sizes="(min-width: 48rem) min(43vw, 36rem), 92vw"
-              className="fade"
-            />
-            <figcaption>Largest text</figcaption>
-          </figure>
-          <figure>
-            <Art
-              picture={pictures.contrast}
-              alt="Three buttons on Home with strong outlines."
-              sizes="(min-width: 48rem) min(43vw, 36rem), 92vw"
-              className="cut"
-            />
-            <figcaption>Increased contrast</figcaption>
-          </figure>
-        </div>
+        <TextSize />
       </div>
     </section>
   );

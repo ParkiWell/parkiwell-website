@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Art } from "@/components/art";
+import { Severity } from "@/components/severity";
 import { pictures } from "@/lib/pictures";
 
 /** Medications, symptoms, practice, and the summary that brings them together. */
@@ -31,12 +32,7 @@ export function Records() {
           </Link>
         </article>
         <article className="record record--symptoms">
-          <Art
-            picture={pictures.severity}
-            alt="Five severity levels drawn as rising bars, from very mild to very severe. Mild is selected."
-            sizes="(min-width: 48rem) min(48vw, 42rem), 92vw"
-            className="cut"
-          />
+          <Severity />
           <h3 className="heading">Symptoms</h3>
           <p>
             Choose a symptom, rate it from very mild to very severe, and add a
@@ -53,7 +49,7 @@ export function Records() {
         <article className="record record--practice">
           <Art
             picture={pictures.calendar}
-            alt="A calendar of the last four weeks with five practice days filled in."
+            alt="A calendar of the last four weeks with the practice days filled in."
             sizes="(min-width: 48rem) min(42vw, 36rem), 92vw"
           />
           <h3 className="heading">Practice</h3>
