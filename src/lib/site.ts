@@ -6,7 +6,11 @@ export const site = {
   description:
     "Track Parkinson's medications and symptoms, practice speech and movement, and exercise with camera feedback. Coming to iPhone and Android.",
   url: "https://parkiwell.com",
-  email: "jcscen@gmail.com",
+  /**
+   * The contact address on every page. The documents in `src/content` and the
+   * app repeat it, so update them together.
+   */
+  email: "support@parkiwell.com",
   locale: "en_US",
 } as const;
 
