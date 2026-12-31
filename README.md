@@ -13,12 +13,12 @@ keeping track of Parkinson's medications, symptoms, and exercise.
 
 <!-- site-shots:start -->
 <p align="center">
-  <img src="docs/site/hero-56510adc.webp" alt="The top of the home page: the headline beside a phone that shows the app's home screen, over sheer blue cloth" width="100%">
+  <img src="docs/site/hero-869bae3a.webp" alt="The top of the home page: the headline beside a phone that shows the app's home screen, in front of sheer blue cloth" width="100%">
 </p>
 <p align="center">
-  <img src="docs/site/motion-coach-c47291e3.webp" alt="The Motion Coach section, with a phone that tracks an instructor during an exercise" width="32%">
-  <img src="docs/site/records-b39f4f53.webp" alt="Medication, symptom, and practice records in the dark theme" width="32%">
-  <img src="docs/site/launch-list-230df391.webp" alt="The launch list form below the ParkiWell mark in the dark theme" width="32%">
+  <img src="docs/site/motion-coach-08d3d869.webp" alt="The Motion Coach section, with a phone that follows an instructor during an exercise and a choice between live feedback and the exercise report" width="32%">
+  <img src="docs/site/records-86037561.webp" alt="Medication, symptom, and practice records in the dark theme" width="32%">
+  <img src="docs/site/launch-list-7f1b7472.webp" alt="The launch list form beside the ParkiWell mark in the dark theme" width="32%">
 </p>
 <!-- site-shots:end -->
 
@@ -46,19 +46,28 @@ medical device and does not provide medical advice, diagnosis, or treatment.
 ### Pages
 
 Pages are React Server Components. The parts that need a script are the header,
-the launch list form, the phones, and the moving cloth.
+the launch list form, the demonstrations, and the moving cloth.
 
-The text of the feature pages is in `src/content/features.ts`. The legal
-documents are Markdown files copied from the app's repository, and
+Each feature page has its own file in `src/app/features`, because the four are
+composed differently. `src/content/features.ts` holds what other pages need to
+know about them: the address, the names used in links, and the description. The
+legal documents are Markdown files copied from the app's repository, and
 `src/lib/legal.ts` turns them into HTML at build time.
+
+`src/lib/site.ts` defines the navigation, the footer, and the title of every tab.
+The root layout adds "ParkiWell" to a page's own title. `src/lib/metadata.ts`
+builds the rest of the metadata.
 
 ### Color and appearance
 
-`src/styles/tokens.css` defines the colors for the light and dark themes. Two
-scopes replace those colors inside a section: `.sky` for Motion Coach and
-`.cobalt` for the closing section. Each scope has a light and a dark version. A
-section also names its scope in a `data-scope` attribute, and the header takes the
-colors of the section behind it.
+`src/styles/tokens.css` defines the colors for the light and dark themes. Most
+sections are flat, on `--page` or on the slightly cooler `--mist`. Three have
+light and cloth of their own: the opening, Motion Coach, and the closing. The
+`.sky` and `.cobalt` scopes replace the colors inside the last two, and each scope
+has a light and a dark version.
+
+The header is a glass capsule whose colors depend only on the theme, so it looks
+the same over every section.
 
 ### The interactive phones
 
@@ -67,29 +76,48 @@ colors of the section behind it.
 the scroll position. It changes only `transform` and `opacity`, so turning a phone
 does not trigger layout.
 
-`src/content/screens.ts` lists the app screens a visitor can reach and the position
-of each button in capture pixels. `app-phone.tsx` places real HTML buttons at those
-positions, so the phone also works with a keyboard and a screen reader. A dose that
-a visitor marks as taken stays taken on the other screens.
+The demonstration has three parts:
+
+- `src/lib/demo.ts` is the state: which pages are open, whether the dose was
+  recorded, and which symptom was logged. A reducer changes it, and `screenOf`
+  picks the capture that shows it. The state has no browser code, so the tests
+  can walk through every combination.
+- `src/content/screens.ts` lists the captures and the position of each button in
+  capture pixels.
+- `app-demo.tsx` places real HTML buttons at those positions, so the phone also
+  works with a keyboard and a screen reader. Buttons below the phone start the
+  most useful tasks, and a line of text says what happened.
 
 `coach-stage.tsx` is the Motion Coach demonstration. Its clips are screen recordings
 of the app as it follows an exercise video in place of a camera.
+
+`layers.tsx` handles pictures that take turns in one place, such as the text sizes
+and the severity levels. It shows a new picture once its file has loaded.
+
+### Links to a section
+
+A link to a section is a plain anchor, which creates a history entry without
+state. Next.js ignores such an entry on Back and would keep the wrong page on
+screen. `anchor-history.tsx` gives these entries a state.
 
 ### Moving cloth and logo
 
 `live-cloth.tsx` and `live-mark.tsx` draw the cloth and the logo with WebGL through a
 small helper in `src/lib/webgl.ts`. The rendered pictures are in the HTML
-underneath, and they stay visible if WebGL is not available.
+underneath, and they stay visible if WebGL is not available. A canvas is set up
+when it comes close to the window.
 
 Drawing stops while the canvas is off screen, when the visitor prefers reduced
-motion, and after a visitor presses "Pause background motion" in the footer.
+motion, and after a visitor presses "Pause background motion". That button also
+pauses the exercise clip.
 
 ### Pictures
 
 The cloth and the ParkiWell mark are rendered in Blender. The screens and the
 close-ups are the app's own screenshots. `scripts/pictures.mjs` encodes them as
 AVIF, with one WebP for older browsers, and writes the manifest in
-`src/lib/pictures.ts`.
+`src/lib/pictures.ts`. `crop.tsx` never shows a close-up larger than it is on a
+phone, so the app's text has one size throughout the site.
 
 Most pictures have a light and a dark version. Both are in the HTML, and CSS
 hides the one that is not in use. Every image is lazy, so browsers do not download
@@ -119,8 +147,8 @@ endpoint does not reveal who has signed up.
 │   ├── components/
 │   │   ├── home/             Sections of the home page, in the order they appear
 │   │   └── ...               Header, footer, pictures, forms, and legal pages
-│   ├── content/              Feature text, the phones' screens, and legal documents
-│   ├── lib/                  Site constants, themes, motion, WebGL, and manifests
+│   ├── content/              Feature index, the phones' screens, and legal documents
+│   ├── lib/                  Navigation, demonstration state, themes, motion, WebGL
 │   └── styles/               One file per concern, imported by app/globals.css
 │
 ├── scripts/
