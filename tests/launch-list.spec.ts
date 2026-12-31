@@ -11,7 +11,9 @@ async function send(page: Page, address: string) {
   // The endpoint ignores a form that is sent within 400 ms of loading.
   await page.waitForTimeout(600);
   await section(page).getByRole("textbox").fill(address);
-  await section(page).getByRole("button").click();
+  await section(page)
+    .getByRole("button", { name: "Notify me at launch" })
+    .click();
 }
 
 const stub = (page: Page, status: number, state: string) =>
@@ -21,12 +23,10 @@ const stub = (page: Page, status: number, state: string) =>
 
 test.describe("the launch list", () => {
   test("is reachable from the header of any page", async ({ page }) => {
-    const mobile = (page.viewportSize()?.width ?? 0) < 600;
     await page.goto("/support", { waitUntil: "networkidle" });
-    if (mobile) await page.getByRole("button", { name: "Open menu" }).click();
     await page
-      .locator(mobile ? "#site-menu" : "header")
-      .getByRole("link", { name: "Join the launch list" })
+      .locator(".site-header__bar")
+      .getByRole("link", { name: "Get notified" })
       .click();
     await expect(page).toHaveURL(/\/#get$/);
     await expect(section(page).getByRole("textbox")).toBeInViewport();
@@ -54,6 +54,21 @@ test.describe("the launch list", () => {
     await expect(trap).toHaveAttribute("aria-hidden", "true");
   });
 
+  // The endpoint drops a form that is sent at once and reports success, so a
+  // wrong clock must not make a visitor look that fast.
+  test("measures its time without the clock of the device", async ({ page }) => {
+    await page.addInitScript(() => {
+      const now = Date.now.bind(Date);
+      Date.now = () => now() + 600_000;
+    });
+    await stub(page, 200, "ok");
+    const request = page.waitForRequest("**/api/launch-list");
+    await send(page, "reader@example.com");
+    const { openFor } = (await request).postDataJSON();
+    expect(openFor).toBeGreaterThan(400);
+    expect(openFor).toBeLessThan(120_000);
+  });
+
   test("explains a mistake and returns to the field", async ({ page }) => {
     await send(page, "not-an-address");
     await expect(section(page).getByRole("alert")).toContainText(
@@ -65,10 +80,31 @@ test.describe("the launch list", () => {
     await expect(field).toHaveValue("not-an-address");
   });
 
+  test("asks for an address when the field is empty", async ({ page }) => {
+    await send(page, "");
+    await expect(section(page).getByRole("alert")).toContainText(
+      "Enter your email address",
+    );
+    await expect(section(page).getByRole("textbox")).toBeFocused();
+  });
+
+  test("keeps the keyboard on the button after a failure", async ({ page }) => {
+    await stub(page, 503, "unavailable");
+    await page.goto("/#get", { waitUntil: "networkidle" });
+    await section(page).getByRole("textbox").fill("reader@example.com");
+    const submit = section(page).getByRole("button", {
+      name: "Notify me at launch",
+    });
+    await submit.focus();
+    await page.keyboard.press("Enter");
+    await expect(section(page).getByRole("alert")).toBeVisible();
+    await expect(submit).toBeFocused();
+  });
+
   test("says so when an address was not saved", async ({ page }) => {
     await stub(page, 503, "unavailable");
     await send(page, "reader@example.com");
-    await expect(section(page).getByRole("alert")).toContainText(/Email .+@.+/);
+    await expect(section(page).getByRole("alert")).toContainText(/email .+@.+/);
     await expect(section(page).getByText("You’re on the list")).toHaveCount(0);
     await expect(section(page).getByRole("textbox")).toHaveValue(
       "reader@example.com",
@@ -88,7 +124,7 @@ test.describe("the launch list", () => {
     await stub(page, 429, "busy");
     await send(page, "reader@example.com");
     await expect(section(page).getByRole("alert")).toContainText(
-      "Wait a minute",
+      "Too many attempts",
     );
   });
 
@@ -96,7 +132,7 @@ test.describe("the launch list", () => {
     await page.route("**/api/launch-list", (route) => route.abort());
     await send(page, "reader@example.com");
     await expect(section(page).getByRole("alert")).toContainText(
-      "couldn’t add your address",
+      "couldn’t connect",
     );
   });
 
@@ -104,7 +140,7 @@ test.describe("the launch list", () => {
     await stub(page, 200, "toString");
     await send(page, "reader@example.com");
     await expect(section(page).getByRole("alert")).toContainText(
-      "couldn’t add your address",
+      "couldn’t sign you up",
     );
   });
 
@@ -136,7 +172,7 @@ test.describe("the launch list endpoint", () => {
   test("rejects text that is not an address", async ({ request }) => {
     const response = await request.post("/api/launch-list", {
       headers,
-      data: { email: "nope", startedAt: 1 },
+      data: { email: "nope", openFor: 60_000 },
     });
     expect(response.status()).toBe(400);
     expect((await response.json()).state).toBe("invalid");
@@ -146,7 +182,7 @@ test.describe("the launch list endpoint", () => {
   test("answers a filled trap like a success", async ({ request }) => {
     const response = await request.post("/api/launch-list", {
       headers,
-      data: { email: "bot@example.com", company: "Acme", startedAt: 1 },
+      data: { email: "bot@example.com", company: "Acme", openFor: 60_000 },
     });
     expect(response.status()).toBe(200);
     expect((await response.json()).state).toBe("ok");
@@ -155,7 +191,7 @@ test.describe("the launch list endpoint", () => {
   test("answers an instant submission like a success", async ({ request }) => {
     const response = await request.post("/api/launch-list", {
       headers,
-      data: { email: "fast@example.com", startedAt: Date.now() },
+      data: { email: "fast@example.com", openFor: 120 },
     });
     expect((await response.json()).state).toBe("ok");
   });
@@ -163,7 +199,7 @@ test.describe("the launch list endpoint", () => {
   test("never reports success without storage", async ({ request }) => {
     const response = await request.post("/api/launch-list", {
       headers,
-      data: { email: "reader@example.com", startedAt: 1 },
+      data: { email: "reader@example.com", openFor: 60_000 },
     });
     // Other tests share the rate limit, so both refusals are possible.
     expect([429, 503]).toContain(response.status());

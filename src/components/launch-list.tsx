@@ -1,14 +1,25 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Alert, Check } from "@/components/icons";
 import { site } from "@/lib/site";
 
 const problems = {
+  empty: "Enter your email address.",
   invalid: "Enter a complete email address, such as name@example.com.",
-  busy: "There were several tries in a row. Wait a minute and try again.",
-  unavailable: `We couldn’t add your address. Email ${site.email} and we’ll add you to the list.`,
+  busy: "Too many attempts. Wait a minute, then try again.",
+  offline: "We couldn’t connect. Check your internet connection, then try again.",
+  unavailable: (
+    <>
+      We couldn’t sign you up. Try again, or email{" "}
+      <a href={`mailto:${site.email}`}>{site.email}</a> and we’ll add you.
+    </>
+  ),
 } as const;
+
+/** The outcomes that the server can name in an address. See `/api/launch-list`. */
+const redirected = ["invalid", "busy", "unavailable"] as const;
 
 type Problem = keyof typeof problems;
 type State = "idle" | "sending" | "done" | Problem;
@@ -18,7 +29,7 @@ const isProblem = (state: string): state is Problem =>
 
 const added = {
   title: "You’re on the list.",
-  text: "We’ll email you when ParkiWell is ready to download.",
+  text: "We’ll email you when ParkiWell is available to download.",
 };
 
 /**
@@ -32,53 +43,58 @@ const added = {
 export function LaunchList() {
   const [state, setState] = useState<State>("idle");
   const fieldId = useId();
-  // When the form appeared. A form sent without a script has no value for
-  // this and skips the timing check.
-  const openedAt = useRef(0);
   const confirmation = useRef<HTMLParagraphElement>(null);
   const field = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    openedAt.current = Date.now();
-  }, []);
 
   // The form is replaced on success, so move focus to what replaced it. After
   // a mistake, return to the field that needs a correction.
   useEffect(() => {
     if (state === "done") confirmation.current?.focus();
-    if (state === "invalid") field.current?.focus();
+    if (state === "invalid" || state === "empty") field.current?.focus();
   }, [state]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (state === "sending") return;
     const data = new FormData(event.currentTarget);
+    const email = String(data.get("email") ?? "").trim();
+    // Leave and come back, so that a repeated mistake is announced again.
+    setState("idle");
+    if (!email) {
+      setTimeout(() => setState("empty"));
+      return;
+    }
     setState("sending");
 
+    let response: Response;
     try {
-      const response = await fetch("/api/launch-list", {
+      response = await fetch("/api/launch-list", {
         method: "POST",
         headers: {
           "content-type": "application/json",
           accept: "application/json",
         },
         body: JSON.stringify({
-          email: String(data.get("email") ?? ""),
+          email,
           company: String(data.get("company") ?? ""),
-          startedAt: openedAt.current,
+          openFor: performance.now(),
         }),
       });
-      const answer = String((await response.json()).state);
-      if (answer === "ok") setState("done");
-      else setState(isProblem(answer) ? answer : "unavailable");
     } catch {
-      // The request failed, or the answer was not JSON.
-      setState("unavailable");
+      setState("offline");
+      return;
     }
+
+    // An answer that isn't JSON comes from something other than the endpoint.
+    const answer = await response.json().catch(() => null);
+    const outcome = String(answer?.state);
+    if (outcome === "ok") setState("done");
+    else setState(isProblem(outcome) ? outcome : "unavailable");
   }
 
   if (state === "done") {
     return (
-      <div className="launch">
+      <div className="launch launch--done">
         <p ref={confirmation} tabIndex={-1} role="status" className="heading">
           <Check />
           {added.title}
@@ -101,14 +117,14 @@ export function LaunchList() {
             </p>
             <p>{added.text}</p>
           </div>
-          {Object.entries(problems).map(([name, message]) => (
+          {redirected.map((name) => (
             <p
               key={name}
               id={`launch-${name}`}
               className="launch__outcome launch__note"
             >
               <Alert />
-              {message}
+              <span>{problems[name]}</span>
             </p>
           ))}
         </>
@@ -129,13 +145,15 @@ export function LaunchList() {
           required
           autoComplete="email"
           placeholder="name@example.com"
-          aria-describedby={problem ? `${fieldId}-note` : undefined}
-          aria-invalid={state === "invalid" || undefined}
+          aria-describedby={
+            problem ? `${fieldId}-note ${fieldId}-use` : `${fieldId}-use`
+          }
+          aria-invalid={state === "invalid" || state === "empty" || undefined}
         />
         {problem && (
           <p id={`${fieldId}-note`} role="alert" className="launch__note">
             <Alert />
-            {problems[problem]}
+            <span>{problems[problem]}</span>
           </p>
         )}
         {/* Hidden from people and screen readers. Only a script fills it in. */}
@@ -147,9 +165,22 @@ export function LaunchList() {
           aria-hidden="true"
           className="launch__trap"
         />
-        <button type="submit" disabled={state === "sending"} className="button">
-          {state === "sending" ? "Adding you" : "Join the launch list"}
+        {/* Disabling the button would take the keyboard away from it. */}
+        <button
+          type="submit"
+          aria-disabled={state === "sending" || undefined}
+          className="button"
+        >
+          {state === "sending" ? "Joining…" : "Notify me at launch"}
         </button>
+        <p id={`${fieldId}-use`} className="small launch__use">
+          We use your address only to tell you about ParkiWell. We delete it
+          when you ask, or within 12 months after launch. See the{" "}
+          <Link href="/privacy" prefetch={false} className="inline-link">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </form>
     </div>
   );
