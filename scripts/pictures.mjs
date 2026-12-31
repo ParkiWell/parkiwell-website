@@ -1,19 +1,19 @@
 // Turns the rendered artwork and the app's captures into the files the site
 // serves, and writes the manifest that components read.
 //
-//   node scripts/pictures.mjs RENDERS_DIR SESSIONS_DIR
+//   node scripts/pictures.mjs RENDERS_DIR SESSION_DIR
 //
-// RENDERS_DIR comes from scripts/art/render.py and SESSIONS_DIR from
-// scripts/art/sessions.sh. The captures are in scripts/art/screens. Every
+// RENDERS_DIR comes from scripts/art/render.py and SESSION_DIR from
+// scripts/art/session.sh. The captures are in scripts/art/screens. Every
 // filename carries a hash of its contents, so the files can be cached forever.
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
-const [renders, sessions] = process.argv.slice(2);
-if (!sessions) {
-  throw new Error("usage: node scripts/pictures.mjs RENDERS_DIR SESSIONS_DIR");
+const [renders, session] = process.argv.slice(2);
+if (!session) {
+  throw new Error("usage: node scripts/pictures.mjs RENDERS_DIR SESSION_DIR");
 }
 const SCREENS = path.join(process.cwd(), "scripts", "art", "screens");
 const OUT = path.join(process.cwd(), "public", "art");
@@ -28,8 +28,7 @@ const art = [
   { name: "mark", widths: [450, 900], quality: 60 },
 ];
 
-// Whole screens for the phones, as [name, capture]. Every one exists in both
-// themes, except the exercise screen, which the app always shows in dark.
+// Whole screens for the phones, as [name, capture].
 const levels = [1, 2, 3, 4, 5];
 const screens = [
   ["home", "home"],
@@ -41,6 +40,7 @@ const screens = [
   ["home-skipped-next", "home-skipped-next"],
   ["home-skipped-saved", "home-skipped-saved"],
   ["dose-sheet", "dose-sheet"],
+  ["health-sheet", "health-sheet"],
   ["health", "health"],
   ["health-taken", "health-taken"],
   ["health-skipped", "health-skipped"],
@@ -60,7 +60,6 @@ const screens = [
     `text-${step}-contrast`,
     `size-${step}-contrast`,
   ]),
-  ...[1, 2, 3].map((part) => [`report-${part}`, `report-${part}`]),
 ];
 
 // Parts of a screen, as [x, y, width, height] in capture pixels. The two
@@ -68,20 +67,28 @@ const screens = [
 // app, so that the site can cut the same shape. `isPage` marks a part of a page
 // that has no card around it.
 const details = {
-  today: { capture: "home-2", box: [12, 406, 1182, 1418], isPage: true },
-  "first-medications": { capture: "first-medications", box: [12, 430, 1182, 1124], isPage: true },
-  "first-symptoms": { capture: "first-symptoms", box: [12, 430, 1182, 1010], isPage: true },
-  "first-speech": { capture: "first-speech", box: [12, 430, 1182, 1124], isPage: true },
-  doses: { capture: "medication", box: [12, 1716, 1182, 716], isPage: true },
-  medication: { capture: "medication-top", box: [12, 440, 1182, 2160], isPage: true },
-  trend: { capture: "health-trends", box: [84, 1325, 1038, 1000] },
+  today: { capture: "home-2", box: [12, 406, 1182, 1104], isPage: true },
+  week: { capture: "home-3", box: [12, 944, 1182, 1180], isPage: true },
+  "first-medications": { capture: "first-medications", box: [12, 396, 1182, 1158], isPage: true },
+  "first-symptoms": { capture: "first-symptoms", box: [12, 396, 1182, 1044], isPage: true },
+  "first-movement": { capture: "first-movement", box: [12, 396, 1182, 1004], isPage: true },
+  "first-speech": { capture: "first-speech", box: [12, 396, 1182, 1158], isPage: true },
+  // Medications: the form, the ways to record a dose, and what was recorded.
+  schedule: { capture: "medication-form", box: [12, 1052, 1182, 1258], isPage: true },
+  record: { capture: "health-sheet", box: [12, 1250, 1182, 1086], isPage: true },
+  statuses: { capture: "dose-history", box: [12, 1177, 1182, 788], isPage: true },
+  doses: { capture: "medication-week", box: [12, 1683, 1182, 810], isPage: true },
+  trend: { capture: "health-trends", box: [84, 1295, 1038, 1030] },
   entries: { capture: "health-symptoms-dose", box: [12, 1266, 1182, 780], isPage: true },
   calendar: { capture: "practice-history", box: [60, 716, 1086, 954], radius: 71 },
-  ways: { capture: "practice", box: [12, 1312, 1182, 980], isPage: true },
-  comparison: { capture: "report-2", box: [60, 723, 1086, 1690], radius: 71 },
+  filters: { capture: "movement-videos", box: [12, 409, 1182, 874], isPage: true },
+  routines: { capture: "routines", box: [12, 1315, 1182, 972], isPage: true },
+  ways: { capture: "practice", box: [12, 1325, 1182, 965], isPage: true },
+  resources: { capture: "resources", box: [12, 376, 1182, 990], isPage: true },
+  account: { capture: "profile", box: [12, 920, 1182, 896], isPage: true },
   include: { capture: "summary-1", box: [60, 1092, 1086, 1004], radius: 71 },
   summary: { capture: "summary-2", box: [84, 674, 1038, 1258] },
-  resources: { capture: "resources", box: [12, 352, 1182, 1486], isPage: true },
+  records: { capture: "summary-2", box: [84, 1462, 1038, 790] },
   // One row of the symptom history, for a severity other than the one in the
   // whole screen. The tops are repeated in src/content/screens.ts.
   ...Object.fromEntries(
@@ -92,13 +99,6 @@ const details = {
         [`entry-${level}-done`, { capture: `entry-${level}-dose`, box: [0, 1404, 1206, 200] }],
       ]),
   ),
-};
-
-// Seconds into each recording at which its poster was taken.
-const starts = {
-  "arm-raises": 12.68,
-  "elbow-bends": 9.6,
-  "forward-reach": 11,
 };
 
 await mkdir(OUT, { recursive: true });
@@ -216,40 +216,29 @@ for (const [name, { capture: source, box, radius, isPage }] of Object.entries(
   manifest[name] = entry;
 }
 
-// The exercise screen is dark in both themes, so these have one version: the
-// camera picture with the guide's ring, and a prompt with the count.
-for (const [name, file, top, height] of [
-  ["live", path.join(sessions, "arm-raises.png"), 160, 1300],
-  ["prompt", path.join(SCREENS, "exercise.webp"), 1490, 1080],
-]) {
-  const width = 1206;
-  const part = await sharp(file)
-    .extract({ left: 0, top, width, height })
-    .png()
-    .toBuffer();
+// The report of the recorded exercise, which is one long page.
+manifest["exercise-report"] = await themed(
+  "exercise-report",
+  (theme) => sharp(capture("exercise-report", theme)),
+  [390, 720, 1080],
+  50,
+);
+
+// The recorded exercise. Its screen is dark in both themes, so each picture has
+// one version. The poster is the first thing in the demo, and the peak is a
+// moment when the ring is full.
+const clips = {};
+for (const name of ["exercise", "comparison"]) {
+  const file = await readFile(path.join(session, `${name}.mp4`));
+  clips[name] = await save(name, "mp4", file);
+}
+for (const name of ["exercise-poster", "exercise-peak"]) {
+  const source = sharp(path.join(session, `${name}.png`));
+  const { width, height } = await source.metadata();
   manifest[name] = {
     width,
     height,
-    light: await encode(name, sharp(part), [402, 804, width], 56),
-  };
-}
-
-const clips = {};
-for (const [name, start] of Object.entries(starts)) {
-  const poster = sharp(path.join(sessions, `${name}.png`));
-  const { width, height } = await poster.metadata();
-  clips[name] = {
-    video: await save(
-      name,
-      "mp4",
-      await readFile(path.join(sessions, `${name}.mp4`)),
-    ),
-    start,
-    poster: {
-      width,
-      height,
-      light: await encode(`${name}-poster`, poster, [390, 720, 1206], 50),
-    },
+    light: await encode(name, source, [390, 720, 1206], 50),
   };
 }
 
@@ -277,10 +266,7 @@ export type Picture = {
 
 export const pictures = ${JSON.stringify(manifest, null, 2)} satisfies Record<string, Picture>;
 
-export const clips = ${JSON.stringify(clips, null, 2)} satisfies Record<
-  string,
-  { video: string; start: number; poster: Picture }
->;
+export const clips = ${JSON.stringify(clips, null, 2)} as const;
 `,
 );
 

@@ -96,13 +96,13 @@ export function step(demo: Demo, act: Act): Demo {
       };
     }
     case "undo-dose":
-      return { ...moved, dose: "due", message: "Dose record undone.", entrance: "fade" };
+      return { ...moved, dose: "due", message: "Dose record cleared.", entrance: "fade" };
     case "rate":
       return {
         ...moved,
         draft: act.level,
         message: demo.draft
-          ? `${severities[act.level - 1]} selected. Press Save symptom to record it.`
+          ? `${severities[act.level - 1]} selected. Select Save symptom to log it.`
           : `Tremor selected. ${CHOOSE_SEVERITY}`,
         entrance: "fade",
       };
@@ -128,7 +128,7 @@ export function step(demo: Demo, act: Act): Demo {
     case "task":
       return begin(demo, act.task);
     case "reset":
-      return { ...act.to, message: "The demo has started over.", entrance: "fade" };
+      return { ...act.to, message: "Demo restarted.", entrance: "fade" };
   }
 }
 
@@ -150,7 +150,7 @@ function begin(demo: Demo, task: Task): Demo {
     path: ["practice", "motion-coach"],
     draft: null,
     notice: null,
-    message: "Press Start exercise to see Motion Coach at work.",
+    message: "Select Start exercise to watch the Motion Coach demo.",
     entrance: "push",
   };
 }
@@ -160,6 +160,7 @@ export type ScreenName =
   | `home-${"saved" | "taken" | "skipped"}`
   | `home-${"taken" | "skipped"}-${"next" | "saved"}`
   | "dose-sheet"
+  | "health-sheet"
   | "health"
   | `health-${"taken" | "skipped"}`
   | `symptoms-${"due" | "done"}${"" | "-saved"}`
@@ -180,6 +181,9 @@ export function screenOf({ path, dose, draft, symptom, notice }: Demo): ScreenNa
         return dose === "due" ? "home-saved" : `home-${dose}-saved`;
       if (dose === "due") return "home";
       return notice === "dose" ? `home-${dose}` : `home-${dose}-next`;
+    case "dose-sheet":
+      // The sheet covers the page that it was opened from.
+      return path.at(-2) === "health" ? "health-sheet" : "dose-sheet";
     case "health":
       return dose === "due" ? "health" : `health-${dose}`;
     case "symptoms":

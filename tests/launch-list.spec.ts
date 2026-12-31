@@ -178,6 +178,18 @@ test.describe("the launch list endpoint", () => {
     expect((await response.json()).state).toBe("invalid");
   });
 
+  // The database accepts no address that ends in a single character.
+  test("rejects an address that the database would refuse", async ({
+    request,
+  }) => {
+    const response = await request.post("/api/launch-list", {
+      headers,
+      data: { email: "name@gmail.c", openFor: 60_000 },
+    });
+    expect(response.status()).toBe(400);
+    expect((await response.json()).state).toBe("invalid");
+  });
+
   // A script that is caught gets the same answer as a person.
   test("answers a filled trap like a success", async ({ request }) => {
     const response = await request.post("/api/launch-list", {

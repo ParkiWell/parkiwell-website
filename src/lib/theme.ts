@@ -19,6 +19,26 @@ export function subscribeToTheme(onChange: () => void) {
   return () => observer.disconnect();
 }
 
+/** Follow the device's appearance until the visitor chooses one here. */
+export function followDevice() {
+  const dark = window.matchMedia("(prefers-color-scheme: dark)");
+  const follow = () => {
+    let chosen: string | null = null;
+    try {
+      chosen = localStorage.getItem("pw-theme");
+    } catch {
+      // Without storage there is no earlier choice to respect.
+    }
+    if (chosen) return;
+    document.documentElement.setAttribute(
+      "data-theme",
+      dark.matches ? "dark" : "light",
+    );
+  };
+  dark.addEventListener("change", follow);
+  return () => dark.removeEventListener("change", follow);
+}
+
 /**
  * Load the other theme's version of every picture that is on screen.
  *

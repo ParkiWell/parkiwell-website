@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Check } from "@/components/icons";
 
 /**
  * A few buttons of which one is chosen.
@@ -18,14 +19,14 @@ export function Choice({
 }: {
   label: string;
   look: "segments" | "rows";
-  options: readonly { name: string; note?: ReactNode; face?: ReactNode }[];
+  options: readonly { name: string; face?: ReactNode }[];
   chosen: number;
   onChoose: (index: number) => void;
   className?: string;
 }) {
   return (
     <div role="group" aria-label={label} className={`${look} ${className}`}>
-      {options.map(({ name, note, face }, index) => (
+      {options.map(({ name, face }, index) => (
         <button
           key={name}
           type="button"
@@ -34,7 +35,7 @@ export function Choice({
           onClick={() => onChoose(index)}
         >
           {face ?? <span>{name}</span>}
-          {note}
+          {look === "rows" && <Check />}
         </button>
       ))}
     </div>

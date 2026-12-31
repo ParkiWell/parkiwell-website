@@ -171,6 +171,18 @@ export const pictures = {
       "src": "/art/app-dose-sheet-dark-720-30c18b69.webp"
     }
   },
+  "app-health-sheet": {
+    "width": 1206,
+    "height": 2622,
+    "light": {
+      "avif": "/art/app-health-sheet-light-390-608ce1f3.avif 390w, /art/app-health-sheet-light-720-67610697.avif 720w, /art/app-health-sheet-light-1206-844c610a.avif 1206w",
+      "src": "/art/app-health-sheet-light-720-b9e251b9.webp"
+    },
+    "dark": {
+      "avif": "/art/app-health-sheet-dark-390-af792a82.avif 390w, /art/app-health-sheet-dark-720-2bfa5765.avif 720w, /art/app-health-sheet-dark-1206-6f76b300.avif 1206w",
+      "src": "/art/app-health-sheet-dark-720-bd9fa747.webp"
+    }
+  },
   "app-health": {
     "width": 1206,
     "height": 2622,
@@ -495,130 +507,146 @@ export const pictures = {
       "src": "/art/app-text-4-contrast-dark-720-cf6bd5bb.webp"
     }
   },
-  "app-report-1": {
-    "width": 1206,
-    "height": 2622,
-    "light": {
-      "avif": "/art/app-report-1-light-390-271c88ba.avif 390w, /art/app-report-1-light-720-c5c380a8.avif 720w, /art/app-report-1-light-1206-4c207f0d.avif 1206w",
-      "src": "/art/app-report-1-light-720-8c5c7cd8.webp"
-    },
-    "dark": {
-      "avif": "/art/app-report-1-dark-390-a184874c.avif 390w, /art/app-report-1-dark-720-e37dafdb.avif 720w, /art/app-report-1-dark-1206-fb460adf.avif 1206w",
-      "src": "/art/app-report-1-dark-720-1bc3652f.webp"
-    }
-  },
-  "app-report-2": {
-    "width": 1206,
-    "height": 2622,
-    "light": {
-      "avif": "/art/app-report-2-light-390-97a7e1ea.avif 390w, /art/app-report-2-light-720-cfe9cc87.avif 720w, /art/app-report-2-light-1206-78ec00e9.avif 1206w",
-      "src": "/art/app-report-2-light-720-da30aa2a.webp"
-    },
-    "dark": {
-      "avif": "/art/app-report-2-dark-390-36936c13.avif 390w, /art/app-report-2-dark-720-a1447c83.avif 720w, /art/app-report-2-dark-1206-2ec934b0.avif 1206w",
-      "src": "/art/app-report-2-dark-720-b8bda1a8.webp"
-    }
-  },
-  "app-report-3": {
-    "width": 1206,
-    "height": 2622,
-    "light": {
-      "avif": "/art/app-report-3-light-390-871f0871.avif 390w, /art/app-report-3-light-720-9bb4bfa7.avif 720w, /art/app-report-3-light-1206-260fd27a.avif 1206w",
-      "src": "/art/app-report-3-light-720-47bdfeda.webp"
-    },
-    "dark": {
-      "avif": "/art/app-report-3-dark-390-49efb379.avif 390w, /art/app-report-3-dark-720-d9b4b071.avif 720w, /art/app-report-3-dark-1206-a32ce922.avif 1206w",
-      "src": "/art/app-report-3-dark-720-ca66b012.webp"
-    }
-  },
   "today": {
     "width": 1182,
-    "height": 1418,
+    "height": 1104,
     "light": {
-      "avif": "/art/today-light-394-8e46601c.avif 394w, /art/today-light-788-4eee9b8e.avif 788w, /art/today-light-1182-75777791.avif 1182w",
-      "src": "/art/today-light-788-12715825.webp"
+      "avif": "/art/today-light-394-c3423804.avif 394w, /art/today-light-788-aff0abaf.avif 788w, /art/today-light-1182-cade7e12.avif 1182w",
+      "src": "/art/today-light-788-5b6c393d.webp"
     },
     "dark": {
-      "avif": "/art/today-dark-394-9f911106.avif 394w, /art/today-dark-788-2f02eca7.avif 788w, /art/today-dark-1182-5969fd15.avif 1182w",
-      "src": "/art/today-dark-788-e2c5dca9.webp"
+      "avif": "/art/today-dark-394-eae2c1b4.avif 394w, /art/today-dark-788-e3bc320f.avif 788w, /art/today-dark-1182-cf898652.avif 1182w",
+      "src": "/art/today-dark-788-e24d1467.webp"
+    },
+    "isPage": true
+  },
+  "week": {
+    "width": 1182,
+    "height": 1180,
+    "light": {
+      "avif": "/art/week-light-394-4b6850a2.avif 394w, /art/week-light-788-ce1cc0e0.avif 788w, /art/week-light-1182-54a24c7a.avif 1182w",
+      "src": "/art/week-light-788-fe8a6c75.webp"
+    },
+    "dark": {
+      "avif": "/art/week-dark-394-26e07983.avif 394w, /art/week-dark-788-8dd3edd5.avif 788w, /art/week-dark-1182-9f235d6d.avif 1182w",
+      "src": "/art/week-dark-788-94c43f6d.webp"
     },
     "isPage": true
   },
   "first-medications": {
     "width": 1182,
-    "height": 1124,
+    "height": 1158,
     "light": {
-      "avif": "/art/first-medications-light-394-e33ebdef.avif 394w, /art/first-medications-light-788-7c2ba67b.avif 788w, /art/first-medications-light-1182-a6206c11.avif 1182w",
-      "src": "/art/first-medications-light-788-3db9523a.webp"
+      "avif": "/art/first-medications-light-394-a8d52ada.avif 394w, /art/first-medications-light-788-3d499e00.avif 788w, /art/first-medications-light-1182-d76e6211.avif 1182w",
+      "src": "/art/first-medications-light-788-4b206b8f.webp"
     },
     "dark": {
-      "avif": "/art/first-medications-dark-394-7ae03a84.avif 394w, /art/first-medications-dark-788-47bbeb00.avif 788w, /art/first-medications-dark-1182-52c62305.avif 1182w",
-      "src": "/art/first-medications-dark-788-631bf363.webp"
+      "avif": "/art/first-medications-dark-394-c6ea0c1d.avif 394w, /art/first-medications-dark-788-8af85d79.avif 788w, /art/first-medications-dark-1182-88bb7749.avif 1182w",
+      "src": "/art/first-medications-dark-788-3723f971.webp"
     },
     "isPage": true
   },
   "first-symptoms": {
     "width": 1182,
-    "height": 1010,
+    "height": 1044,
     "light": {
-      "avif": "/art/first-symptoms-light-394-a22e2f51.avif 394w, /art/first-symptoms-light-788-dae74d8b.avif 788w, /art/first-symptoms-light-1182-821b254f.avif 1182w",
-      "src": "/art/first-symptoms-light-788-75c628b0.webp"
+      "avif": "/art/first-symptoms-light-394-ffe2c840.avif 394w, /art/first-symptoms-light-788-50734eae.avif 788w, /art/first-symptoms-light-1182-d38c1657.avif 1182w",
+      "src": "/art/first-symptoms-light-788-0d2d9e13.webp"
     },
     "dark": {
-      "avif": "/art/first-symptoms-dark-394-eb2d8c0d.avif 394w, /art/first-symptoms-dark-788-1dd1d0dc.avif 788w, /art/first-symptoms-dark-1182-dba10390.avif 1182w",
-      "src": "/art/first-symptoms-dark-788-c04ecd28.webp"
+      "avif": "/art/first-symptoms-dark-394-b4f4b48f.avif 394w, /art/first-symptoms-dark-788-f5d1f16e.avif 788w, /art/first-symptoms-dark-1182-c7b90bd6.avif 1182w",
+      "src": "/art/first-symptoms-dark-788-a411675e.webp"
+    },
+    "isPage": true
+  },
+  "first-movement": {
+    "width": 1182,
+    "height": 1004,
+    "light": {
+      "avif": "/art/first-movement-light-394-8951d9ec.avif 394w, /art/first-movement-light-788-aa927a8d.avif 788w, /art/first-movement-light-1182-7ea88980.avif 1182w",
+      "src": "/art/first-movement-light-788-150eb365.webp"
+    },
+    "dark": {
+      "avif": "/art/first-movement-dark-394-9be7ca09.avif 394w, /art/first-movement-dark-788-b869a7ea.avif 788w, /art/first-movement-dark-1182-47f7312c.avif 1182w",
+      "src": "/art/first-movement-dark-788-ba71c352.webp"
     },
     "isPage": true
   },
   "first-speech": {
     "width": 1182,
-    "height": 1124,
+    "height": 1158,
     "light": {
-      "avif": "/art/first-speech-light-394-aa5b702b.avif 394w, /art/first-speech-light-788-61571bf4.avif 788w, /art/first-speech-light-1182-d7287438.avif 1182w",
-      "src": "/art/first-speech-light-788-03e0b1cb.webp"
+      "avif": "/art/first-speech-light-394-0bada1ce.avif 394w, /art/first-speech-light-788-79750069.avif 788w, /art/first-speech-light-1182-ef68ee02.avif 1182w",
+      "src": "/art/first-speech-light-788-e66cb54a.webp"
     },
     "dark": {
-      "avif": "/art/first-speech-dark-394-34cc34a5.avif 394w, /art/first-speech-dark-788-48c3ece1.avif 788w, /art/first-speech-dark-1182-eaa1b033.avif 1182w",
-      "src": "/art/first-speech-dark-788-62c2d68b.webp"
+      "avif": "/art/first-speech-dark-394-3659dee3.avif 394w, /art/first-speech-dark-788-eb738c6f.avif 788w, /art/first-speech-dark-1182-1c994aa3.avif 1182w",
+      "src": "/art/first-speech-dark-788-2c601cc4.webp"
+    },
+    "isPage": true
+  },
+  "schedule": {
+    "width": 1182,
+    "height": 1258,
+    "light": {
+      "avif": "/art/schedule-light-394-5a56d7b7.avif 394w, /art/schedule-light-788-fe06d9ca.avif 788w, /art/schedule-light-1182-bb2c6fc4.avif 1182w",
+      "src": "/art/schedule-light-788-2ca76d66.webp"
+    },
+    "dark": {
+      "avif": "/art/schedule-dark-394-b8525083.avif 394w, /art/schedule-dark-788-122d7672.avif 788w, /art/schedule-dark-1182-92b549ee.avif 1182w",
+      "src": "/art/schedule-dark-788-888836f2.webp"
+    },
+    "isPage": true
+  },
+  "record": {
+    "width": 1182,
+    "height": 1086,
+    "light": {
+      "avif": "/art/record-light-394-f66bcf69.avif 394w, /art/record-light-788-186a1cdd.avif 788w, /art/record-light-1182-488d544f.avif 1182w",
+      "src": "/art/record-light-788-4035bdc7.webp"
+    },
+    "dark": {
+      "avif": "/art/record-dark-394-76911c3c.avif 394w, /art/record-dark-788-1e6ebb5a.avif 788w, /art/record-dark-1182-d476872c.avif 1182w",
+      "src": "/art/record-dark-788-f208de01.webp"
+    },
+    "isPage": true
+  },
+  "statuses": {
+    "width": 1182,
+    "height": 788,
+    "light": {
+      "avif": "/art/statuses-light-394-cf7a8f2a.avif 394w, /art/statuses-light-788-153d3f40.avif 788w, /art/statuses-light-1182-549a0fb6.avif 1182w",
+      "src": "/art/statuses-light-788-ee75bea6.webp"
+    },
+    "dark": {
+      "avif": "/art/statuses-dark-394-d06adb73.avif 394w, /art/statuses-dark-788-f4da45af.avif 788w, /art/statuses-dark-1182-d3b93b74.avif 1182w",
+      "src": "/art/statuses-dark-788-25a8aed4.webp"
     },
     "isPage": true
   },
   "doses": {
     "width": 1182,
-    "height": 716,
+    "height": 810,
     "light": {
-      "avif": "/art/doses-light-394-78680779.avif 394w, /art/doses-light-788-1759eb7b.avif 788w, /art/doses-light-1182-a7381f71.avif 1182w",
-      "src": "/art/doses-light-788-4412e566.webp"
+      "avif": "/art/doses-light-394-01ef3763.avif 394w, /art/doses-light-788-87d2036e.avif 788w, /art/doses-light-1182-bc8a120f.avif 1182w",
+      "src": "/art/doses-light-788-06d42441.webp"
     },
     "dark": {
-      "avif": "/art/doses-dark-394-caf18a62.avif 394w, /art/doses-dark-788-3397da3c.avif 788w, /art/doses-dark-1182-1d72c492.avif 1182w",
-      "src": "/art/doses-dark-788-83dfd3e7.webp"
-    },
-    "isPage": true
-  },
-  "medication": {
-    "width": 1182,
-    "height": 2160,
-    "light": {
-      "avif": "/art/medication-light-394-d6733082.avif 394w, /art/medication-light-788-f734bf49.avif 788w, /art/medication-light-1182-c79e81de.avif 1182w",
-      "src": "/art/medication-light-788-2f99c770.webp"
-    },
-    "dark": {
-      "avif": "/art/medication-dark-394-431af308.avif 394w, /art/medication-dark-788-c2f1391c.avif 788w, /art/medication-dark-1182-3b2abcd6.avif 1182w",
-      "src": "/art/medication-dark-788-7e4e037b.webp"
+      "avif": "/art/doses-dark-394-13ef740b.avif 394w, /art/doses-dark-788-81e6a9e0.avif 788w, /art/doses-dark-1182-3415720b.avif 1182w",
+      "src": "/art/doses-dark-788-bdb3693d.webp"
     },
     "isPage": true
   },
   "trend": {
     "width": 1038,
-    "height": 1000,
+    "height": 1030,
     "light": {
-      "avif": "/art/trend-light-346-1553e2b1.avif 346w, /art/trend-light-692-f6447154.avif 692w, /art/trend-light-1038-c45618b5.avif 1038w",
-      "src": "/art/trend-light-692-b2a08673.webp"
+      "avif": "/art/trend-light-346-124ea84c.avif 346w, /art/trend-light-692-2ed47e72.avif 692w, /art/trend-light-1038-5226c597.avif 1038w",
+      "src": "/art/trend-light-692-52a9b405.webp"
     },
     "dark": {
-      "avif": "/art/trend-dark-346-14a54b06.avif 346w, /art/trend-dark-692-321407b4.avif 692w, /art/trend-dark-1038-06e16f49.avif 1038w",
-      "src": "/art/trend-dark-692-fd0f2663.webp"
+      "avif": "/art/trend-dark-346-ec42ffd6.avif 346w, /art/trend-dark-692-1a432616.avif 692w, /art/trend-dark-1038-2561c251.avif 1038w",
+      "src": "/art/trend-dark-692-16495917.webp"
     }
   },
   "entries": {
@@ -647,31 +675,70 @@ export const pictures = {
     },
     "radius": "6.54% / 7.44%"
   },
-  "ways": {
+  "filters": {
     "width": 1182,
-    "height": 980,
+    "height": 874,
     "light": {
-      "avif": "/art/ways-light-394-60d0cfd8.avif 394w, /art/ways-light-788-9a81499d.avif 788w, /art/ways-light-1182-cc9c1d8a.avif 1182w",
-      "src": "/art/ways-light-788-619a4bde.webp"
+      "avif": "/art/filters-light-394-37eee61d.avif 394w, /art/filters-light-788-cee38878.avif 788w, /art/filters-light-1182-7d6a7daf.avif 1182w",
+      "src": "/art/filters-light-788-2494177e.webp"
     },
     "dark": {
-      "avif": "/art/ways-dark-394-3c63a0ad.avif 394w, /art/ways-dark-788-fab022cc.avif 788w, /art/ways-dark-1182-f719a5ce.avif 1182w",
-      "src": "/art/ways-dark-788-f2d6e2bf.webp"
+      "avif": "/art/filters-dark-394-ddf9d676.avif 394w, /art/filters-dark-788-220f622c.avif 788w, /art/filters-dark-1182-95d8877b.avif 1182w",
+      "src": "/art/filters-dark-788-4b1b3363.webp"
     },
     "isPage": true
   },
-  "comparison": {
-    "width": 1086,
-    "height": 1690,
+  "routines": {
+    "width": 1182,
+    "height": 972,
     "light": {
-      "avif": "/art/comparison-light-362-e0ca05b2.avif 362w, /art/comparison-light-724-dc213ddf.avif 724w, /art/comparison-light-1086-21b83919.avif 1086w",
-      "src": "/art/comparison-light-724-50884817.webp"
+      "avif": "/art/routines-light-394-38f2958f.avif 394w, /art/routines-light-788-0e7644f0.avif 788w, /art/routines-light-1182-f3d02427.avif 1182w",
+      "src": "/art/routines-light-788-66bbb1f4.webp"
     },
     "dark": {
-      "avif": "/art/comparison-dark-362-d982d976.avif 362w, /art/comparison-dark-724-f64d46ed.avif 724w, /art/comparison-dark-1086-e991d172.avif 1086w",
-      "src": "/art/comparison-dark-724-fe59d792.webp"
+      "avif": "/art/routines-dark-394-a1ab4bbf.avif 394w, /art/routines-dark-788-1099ed30.avif 788w, /art/routines-dark-1182-875d73de.avif 1182w",
+      "src": "/art/routines-dark-788-45336d71.webp"
     },
-    "radius": "6.54% / 4.20%"
+    "isPage": true
+  },
+  "ways": {
+    "width": 1182,
+    "height": 965,
+    "light": {
+      "avif": "/art/ways-light-394-d23edbd9.avif 394w, /art/ways-light-788-fceb9f28.avif 788w, /art/ways-light-1182-953566eb.avif 1182w",
+      "src": "/art/ways-light-788-da608407.webp"
+    },
+    "dark": {
+      "avif": "/art/ways-dark-394-01ea76a6.avif 394w, /art/ways-dark-788-b8712c5a.avif 788w, /art/ways-dark-1182-9c596a3e.avif 1182w",
+      "src": "/art/ways-dark-788-9661530d.webp"
+    },
+    "isPage": true
+  },
+  "resources": {
+    "width": 1182,
+    "height": 990,
+    "light": {
+      "avif": "/art/resources-light-394-be24588a.avif 394w, /art/resources-light-788-8f5c35f9.avif 788w, /art/resources-light-1182-b848328a.avif 1182w",
+      "src": "/art/resources-light-788-c0a21349.webp"
+    },
+    "dark": {
+      "avif": "/art/resources-dark-394-55c905d7.avif 394w, /art/resources-dark-788-e55894f8.avif 788w, /art/resources-dark-1182-494cc370.avif 1182w",
+      "src": "/art/resources-dark-788-e37c4a26.webp"
+    },
+    "isPage": true
+  },
+  "account": {
+    "width": 1182,
+    "height": 896,
+    "light": {
+      "avif": "/art/account-light-394-3a9ce478.avif 394w, /art/account-light-788-452eee48.avif 788w, /art/account-light-1182-e2a4f2b7.avif 1182w",
+      "src": "/art/account-light-788-af8f5428.webp"
+    },
+    "dark": {
+      "avif": "/art/account-dark-394-2245a1d4.avif 394w, /art/account-dark-788-6e72610f.avif 788w, /art/account-dark-1182-6e4d079e.avif 1182w",
+      "src": "/art/account-dark-788-9c94766b.webp"
+    },
+    "isPage": true
   },
   "include": {
     "width": 1086,
@@ -698,18 +765,17 @@ export const pictures = {
       "src": "/art/summary-dark-692-faa31b4f.webp"
     }
   },
-  "resources": {
-    "width": 1182,
-    "height": 1486,
+  "records": {
+    "width": 1038,
+    "height": 790,
     "light": {
-      "avif": "/art/resources-light-394-a4bf9a60.avif 394w, /art/resources-light-788-596ec7eb.avif 788w, /art/resources-light-1182-4e7f2b05.avif 1182w",
-      "src": "/art/resources-light-788-1e384564.webp"
+      "avif": "/art/records-light-346-369b992a.avif 346w, /art/records-light-692-691188f8.avif 692w, /art/records-light-1038-2de01ccf.avif 1038w",
+      "src": "/art/records-light-692-f9a7a4a6.webp"
     },
     "dark": {
-      "avif": "/art/resources-dark-394-29f7f964.avif 394w, /art/resources-dark-788-1a41c851.avif 788w, /art/resources-dark-1182-39b5d4f8.avif 1182w",
-      "src": "/art/resources-dark-788-1db1df06.webp"
-    },
-    "isPage": true
+      "avif": "/art/records-dark-346-99eb3e99.avif 346w, /art/records-dark-692-df1cdc48.avif 692w, /art/records-dark-1038-14bcefb3.avif 1038w",
+      "src": "/art/records-dark-692-9667a7ea.webp"
+    }
   },
   "entry-1-due": {
     "width": 1206,
@@ -807,62 +873,37 @@ export const pictures = {
       "src": "/art/entry-5-done-dark-804-5bd68885.webp"
     }
   },
-  "live": {
+  "exercise-report": {
     "width": 1206,
-    "height": 1300,
+    "height": 9613,
     "light": {
-      "avif": "/art/live-402-8384dd2a.avif 402w, /art/live-804-64931586.avif 804w, /art/live-1206-182c1f23.avif 1206w",
-      "src": "/art/live-804-9fc59a0b.webp"
+      "avif": "/art/exercise-report-light-390-b6e9db6c.avif 390w, /art/exercise-report-light-720-5f7024ac.avif 720w, /art/exercise-report-light-1080-87852e5a.avif 1080w",
+      "src": "/art/exercise-report-light-720-b7a83693.webp"
+    },
+    "dark": {
+      "avif": "/art/exercise-report-dark-390-28b50afa.avif 390w, /art/exercise-report-dark-720-4ddcf227.avif 720w, /art/exercise-report-dark-1080-be26a24c.avif 1080w",
+      "src": "/art/exercise-report-dark-720-bab2f6d6.webp"
     }
   },
-  "prompt": {
+  "exercise-poster": {
     "width": 1206,
-    "height": 1080,
+    "height": 2622,
     "light": {
-      "avif": "/art/prompt-402-06079cb7.avif 402w, /art/prompt-804-e1f94e48.avif 804w, /art/prompt-1206-c295f0b7.avif 1206w",
-      "src": "/art/prompt-804-24d3c994.webp"
+      "avif": "/art/exercise-poster-390-dcc5a077.avif 390w, /art/exercise-poster-720-2067809e.avif 720w, /art/exercise-poster-1206-ab4ebec2.avif 1206w",
+      "src": "/art/exercise-poster-720-3b62efa3.webp"
+    }
+  },
+  "exercise-peak": {
+    "width": 1206,
+    "height": 2622,
+    "light": {
+      "avif": "/art/exercise-peak-390-caab50c4.avif 390w, /art/exercise-peak-720-91f17eb7.avif 720w, /art/exercise-peak-1206-003fb473.avif 1206w",
+      "src": "/art/exercise-peak-720-690dc4a4.webp"
     }
   }
 } satisfies Record<string, Picture>;
 
 export const clips = {
-  "arm-raises": {
-    "video": "/art/arm-raises-73ade60c.mp4",
-    "start": 12.68,
-    "poster": {
-      "width": 1206,
-      "height": 2622,
-      "light": {
-        "avif": "/art/arm-raises-poster-390-b4d585c7.avif 390w, /art/arm-raises-poster-720-53182539.avif 720w, /art/arm-raises-poster-1206-82089846.avif 1206w",
-        "src": "/art/arm-raises-poster-720-8bedd85a.webp"
-      }
-    }
-  },
-  "elbow-bends": {
-    "video": "/art/elbow-bends-ad4137dc.mp4",
-    "start": 9.6,
-    "poster": {
-      "width": 1206,
-      "height": 2622,
-      "light": {
-        "avif": "/art/elbow-bends-poster-390-eaa99d36.avif 390w, /art/elbow-bends-poster-720-e6abd713.avif 720w, /art/elbow-bends-poster-1206-32ab8eb8.avif 1206w",
-        "src": "/art/elbow-bends-poster-720-e6d55adc.webp"
-      }
-    }
-  },
-  "forward-reach": {
-    "video": "/art/forward-reach-3ac1b82e.mp4",
-    "start": 11,
-    "poster": {
-      "width": 1206,
-      "height": 2622,
-      "light": {
-        "avif": "/art/forward-reach-poster-390-ed82aa02.avif 390w, /art/forward-reach-poster-720-91f857fc.avif 720w, /art/forward-reach-poster-1206-7896ad65.avif 1206w",
-        "src": "/art/forward-reach-poster-720-791e28c7.webp"
-      }
-    }
-  }
-} satisfies Record<
-  string,
-  { video: string; start: number; poster: Picture }
->;
+  "exercise": "/art/exercise-bd917a4e.mp4",
+  "comparison": "/art/comparison-e5139334.mp4"
+} as const;

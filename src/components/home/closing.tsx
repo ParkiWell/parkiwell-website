@@ -9,17 +9,12 @@ const questions = [
   {
     question: "When can I download ParkiWell?",
     answer:
-      "ParkiWell isn’t available to download yet. Sign up to get notified, and we’ll email you when it’s ready. It will be available for iPhone and Android in the United States.",
+      "ParkiWell isn’t available yet. Leave your email below, and we’ll let you know when you can download it. It’s coming to iPhone and Android in the United States.",
   },
   {
     question: "How much does ParkiWell cost?",
     answer:
       "ParkiWell is free and has no ads of its own. Practice videos play from YouTube, which may show ads.",
-  },
-  {
-    question: "Do I need an account?",
-    answer:
-      "No. You can track medications and symptoms, practice, and use Motion Coach without one. An account adds online backup, community posts, and optional AI summaries of Motion Coach routines.",
   },
   {
     question: "Can I use ParkiWell for someone I care for?",
@@ -29,12 +24,12 @@ const questions = [
   {
     question: "Does ParkiWell work without an internet connection?",
     answer:
-      "Yes. You can record doses, log symptoms, look back at your history, and exercise with Motion Coach while you’re offline. Practice videos, online backup, and the community need a connection. If you have an account, your changes are backed up when you reconnect.",
+      "Mostly, yes. You can record doses, log symptoms, look back at your history, and exercise with Motion Coach while you’re offline. Practice videos, online backup, AI summaries, and the community need a connection. If you have an account, your changes are backed up when you reconnect.",
   },
   {
     question: "Does Motion Coach record me?",
     answer:
-      "When you do a single exercise, your phone records it so you can watch it with your report. ParkiWell deletes the recording when you close the report, so save a copy first if you want to keep it. Routines aren’t recorded, and ParkiWell never uploads the video.",
+      "Yes, for a single exercise. Your phone records it so you can watch it with your report, and ParkiWell deletes the recording when you close the report. Save a copy first if you’d like to keep it. Routines aren’t recorded, and ParkiWell never uploads your video.",
   },
   {
     question: "Is ParkiWell a medical device?",
@@ -46,7 +41,7 @@ const questions = [
 export function Faq() {
   return (
     <section id="questions" className="faq" aria-labelledby="faq-title">
-      <div className="wrap">
+      <div className="wrap split">
         <div>
           <h2 id="faq-title" className="title">
             Frequently asked questions
@@ -65,9 +60,7 @@ export function Closing() {
   return (
     <section className="cobalt closing" aria-labelledby="closing-title">
       <div className="closing__cloth" aria-hidden="true">
-        <LiveCloth
-          picture={pictures["closing-cloth"]}
-        />
+        <LiveCloth picture={pictures["closing-cloth"]} />
       </div>
       <div className="wrap closing__grid">
         <div id="get" className="closing__copy">

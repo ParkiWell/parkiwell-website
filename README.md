@@ -13,12 +13,12 @@ keeping track of Parkinson's medications, symptoms, and exercise.
 
 <!-- site-shots:start -->
 <p align="center">
-  <img src="docs/site/hero-869bae3a.webp" alt="The top of the home page: the headline beside a phone that shows the app's home screen, in front of sheer blue cloth" width="100%">
+  <img src="docs/site/hero-66b82198.webp" alt="The top of the home page: the headline beside an upright phone that shows the app's home screen, in front of sheer blue cloth" width="100%">
 </p>
 <p align="center">
-  <img src="docs/site/motion-coach-08d3d869.webp" alt="The Motion Coach section, with a phone that follows an instructor during an exercise and a choice between live feedback and the exercise report" width="32%">
-  <img src="docs/site/records-86037561.webp" alt="Medication, symptom, and practice records in the dark theme" width="32%">
-  <img src="docs/site/launch-list-7f1b7472.webp" alt="The launch list form beside the ParkiWell mark in the dark theme" width="32%">
+  <img src="docs/site/motion-coach-db7d6e15.webp" alt="The Motion Coach section: a phone that plays a recorded exercise, with a switch to the session report above it and the steps of the exercise beside it" width="32%">
+  <img src="docs/site/display-9e5eae0e.webp" alt="The choice of text size and contrast beside a phone that shows the result, in the dark theme" width="32%">
+  <img src="docs/site/launch-list-9884d7d0.webp" alt="The launch list form beside the ParkiWell mark in the dark theme" width="32%">
 </p>
 <!-- site-shots:end -->
 
@@ -34,7 +34,9 @@ released yet, so there are no download links.
   Content Security Policy blocks everything else.
 - The site has no analytics and sets no cookies. A visitor's choice of light or
   dark appearance is kept in the browser's local storage.
-- The phones can be pressed and turned. They show the app's own screens.
+- The phones show the app's own screens. Two of them, at the top of the home page and
+  of the Medications page, can be used like the app. The Motion Coach demonstration
+  plays recorded exercises and opens the report of each one.
 - Visitors who prefer reduced motion get the finished page without animation, and
   the page is readable without JavaScript.
 
@@ -58,6 +60,17 @@ legal documents are Markdown files copied from the app's repository, and
 The root layout adds "ParkiWell" to a page's own title. `src/lib/metadata.ts`
 builds the rest of the metadata.
 
+### Layout
+
+`src/styles/layout.css` has the layouts that every page is put together from. A
+section with two sides uses `.split`, whose columns have the ratio 5 to 7, so the
+right side starts at the same place throughout the site. `--between` in
+`tokens.css` is the space between the two sides, and `--section` is the space above
+and below a section.
+
+A rule contains its own media queries. A media query in a separate place can be
+undone by a base rule further down, because both have the same specificity.
+
 ### Color and appearance
 
 `src/styles/tokens.css` defines the colors for the light and dark themes. Most
@@ -69,14 +82,27 @@ has a light and a dark version.
 The header is a glass capsule whose colors depend only on the theme, so it looks
 the same over every section.
 
-### The interactive phones
+### The phones
 
-`src/components/phone.tsx` builds a phone from flat HTML layers that CSS places in
-3D space. `use-turn.ts` turns it with a spring that follows the pointer, a drag, and
-the scroll position. It changes only `transform` and `opacity`, so turning a phone
-does not trigger layout.
+`src/components/phone.tsx` draws every phone on the site, always upright and in the
+same size. The metal sides are HTML elements that CSS places in 3D space, seen
+from slightly to the right. The front is an ordinary element on top of them, so
+its text stays sharp.
 
-The demonstration has three parts:
+There are three ways to show the app:
+
+| Component | Use it for |
+| -- | -- |
+| `Phone` | A phone that stands still, also when a control next to it changes its screen |
+| `TurningPhone` | The phone in the opening. It turns slightly toward the mouse or with a drag, and always returns to upright |
+| `Crop` | A detail of a screen, without a phone around it |
+
+`use-turn.ts` moves the turning phone with a damped spring. It changes only
+`transform` and `opacity`, so it does not trigger layout. A phone does not follow a
+finger unless it is dragged, and it does not follow the mouse when the visitor
+prefers reduced motion.
+
+The demonstration in the opening has three parts:
 
 - `src/lib/demo.ts` is the state: which pages are open, whether the dose was
   recorded, and which symptom was logged. A reducer changes it, and `screenOf`
@@ -88,17 +114,48 @@ The demonstration has three parts:
   works with a keyboard and a screen reader. Buttons below the phone start the
   most useful tasks, and a line of text says what happened.
 
-`coach-stage.tsx` is the Motion Coach demonstration. Its clips are screen recordings
-of the app as it follows an exercise video in place of a camera.
+Buttons that are small in the picture have a larger area to press. New buttons
+appear only when the picture of their screen has loaded.
 
 `layers.tsx` handles pictures that take turns in one place, such as the text sizes
-and the severity levels. It shows a new picture once its file has loaded.
+and the severity levels. It shows a new picture once its file has loaded. The others
+are loaded when the visitor reaches the controls.
 
-### Links to a section
+### The Motion Coach demonstration
 
-A link to a section is a plain anchor, which creates a history entry without
-state. Next.js ignores such an entry on Back and would keep the wrong page on
-screen. `anchor-history.tsx` gives these entries a state.
+`coach-demo.tsx` shows an exercise and its report on one phone, on the home page and
+on the Motion Coach page. A switch above the phone changes the screen and the steps
+beside it together. The other stage keeps its place in the layout, so the phone and
+the page never move.
+
+There are two ways to control it:
+
+- The buttons on the phone are the app's own: pause, Finish, the buttons of the
+  video comparison, and Practice again. `coach-demo.tsx` places real HTML buttons
+  over their picture.
+- The steps beside the phone explain what it shows. They follow the recording, and
+  a press on a step goes to its part. On a small screen the phone is out of view by
+  then, so the steps are text.
+
+The recording is a real session in the app, which follows an instructor's video in
+place of a camera. It has four parts: a clip of the exercise, a clip of the video
+comparison, the report as one long picture, and `src/content/session.ts`. That file
+has the moments and positions that connect them, such as the second at which each
+step begins. All results come from the app.
+
+`use-clip.ts` runs a recording. The file is downloaded when it first has to play, and
+playback stops when the phone is off screen or the other stage is chosen. With
+reduced motion, or if the browser saves data, the recording waits for a press.
+
+### Links to a section or an answer
+
+A link with a fragment, such as `/#get` or `/support#move`, is a plain anchor. It
+creates a history entry without state, which Next.js ignores on Back, so the wrong
+page would stay on screen. `anchor-history.tsx` gives these entries a state.
+
+Questions on the Support page that other pages link to have an `id`.
+`open-answer.tsx` opens the question that the address names, also when the same link
+is followed twice. Without JavaScript the link still leads to the question.
 
 ### Moving cloth and logo
 
@@ -109,7 +166,7 @@ when it comes close to the window.
 
 Drawing stops while the canvas is off screen, when the visitor prefers reduced
 motion, and after a visitor presses "Pause background motion". That button also
-pauses the exercise clip.
+pauses the exercise recording.
 
 ### Pictures
 
@@ -257,11 +314,15 @@ the app with `tool/demo_app.dart`, in its own repository, fills it with sample
 records. Take every screenshot at the same time of day, because the screens show
 the time of each dose.
 
+The Motion Coach report is a series of screenshots, joined to one long picture. The
+report, the two clips, and the moments in `src/content/session.ts` belong to one
+session, so replace them together.
+
 Render the artwork and prepare the clips first. The setup is described at the top
-of `scripts/art/render.py` and `scripts/art/sessions.sh`. Then run:
+of `scripts/art/render.py` and `scripts/art/session.sh`. Then run:
 
 ```bash
-node scripts/pictures.mjs RENDERS_DIR SESSIONS_DIR
+node scripts/pictures.mjs RENDERS_DIR SESSION_DIR
 npm run build && npm run start -- --port 3210
 
 # In a second terminal, while that server runs:

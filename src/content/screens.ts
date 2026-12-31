@@ -70,6 +70,12 @@ const take = (y: number): Spot => ({
   act: { type: "take" },
 });
 
+const otherWays = (y: number): Spot => ({
+  label: "Taken earlier or skipped",
+  at: [603, y, 966, 150],
+  act: { type: "open", page: "dose-sheet" },
+});
+
 const undoDose: Spot = {
   label: "Undo",
   at: [603, 793, 966, 168],
@@ -78,7 +84,7 @@ const undoDose: Spot = {
 
 /** The message above the tab bar after a symptom was saved. */
 const undoSymptom: Spot = {
-  label: "Undo the symptom",
+  label: "Undo symptom entry",
   at: [1021, 2181, 200, 130],
   act: { type: "undo-symptom" },
 };
@@ -86,11 +92,7 @@ const undoSymptom: Spot = {
 /** Home while a dose is due, and Home once it has been recorded. */
 const dueSpots: Spot[] = [
   take(951),
-  {
-    label: "Taken earlier or skipped",
-    at: [603, 1132, 966, 150],
-    act: { type: "open", page: "dose-sheet" },
-  },
+  otherWays(1132),
   exercise(1703),
   logSymptom(2050),
   ...tabs("Home"),
@@ -127,15 +129,24 @@ export const severities = [
   "Very severe",
 ] as const;
 
+/** What the app says below the list about each level. */
+export const meanings = [
+  "Barely noticeable.",
+  "Noticeable but easy to ignore.",
+  "Hard to ignore.",
+  "Disruptive to daily activities.",
+  "Severe enough to prevent daily activities.",
+] as const;
+
 export const CHOOSE_SEVERITY =
-  "Choose how severe the tremor is, then press Save symptom.";
-const TREMOR_ONLY = "This demo logs a tremor. Choose Tremor to continue.";
+  "Choose how severe the tremor is, then select Save symptom.";
+const TREMOR_ONLY = "This demo only includes tremor. Choose Tremor to continue.";
 
 /** The severity list, once a symptom has been chosen. */
 const severity = (level: Level): Screen => ({
   title: "Log a symptom",
   picture: pictures[`app-log-${level}`],
-  alt: `The Log a symptom screen. Five severity levels run from very mild to very severe, and ${severities[level - 1].toLowerCase()} is selected.`,
+  alt: `The Log a symptom screen. Five severity levels run from very mild to very severe, and ${severities[level - 1].toLowerCase()} is selected: ${meanings[level - 1]}`,
   spots: [
     back,
     ...severities.map(
@@ -153,6 +164,18 @@ const severity = (level: Level): Screen => ({
     },
   ],
   hint: CHOOSE_SEVERITY,
+});
+
+/** The sheet has the same buttons wherever it opens. */
+const doseSheet = (picture: Screen["picture"]): Screen => ({
+  title: "Ways to record a dose",
+  picture,
+  alt: "A sheet with three ways to record the dose: mark as taken, taken at another time, and mark as skipped.",
+  spots: [
+    { label: "Close", at: [1072, 1378, 170, 170], act: { type: "back" } },
+    { label: "Mark as taken", at: [603, 1786, 1086, 168], act: { type: "take" } },
+    { label: "Mark as skipped", at: [603, 2195, 1086, 168], act: { type: "skip" } },
+  ],
 });
 
 export const screens: Record<ScreenName, Screen> = {
@@ -204,21 +227,13 @@ export const screens: Record<ScreenName, Screen> = {
     alt: "Home after a dose was skipped and a symptom was saved. A message says “Tremor logged” and offers Undo.",
     spots: [undoSymptom, ...doneSpots],
   },
-  "dose-sheet": {
-    title: "Ways to record a dose",
-    picture: pictures["app-dose-sheet"],
-    alt: "A sheet with three ways to record the dose: mark as taken, taken at another time, and mark as skipped.",
-    spots: [
-      { label: "Close", at: [1072, 1378, 170, 170], act: { type: "back" } },
-      { label: "Mark as taken", at: [603, 1786, 1086, 168], act: { type: "take" } },
-      { label: "Mark as skipped", at: [603, 2195, 1086, 168], act: { type: "skip" } },
-    ],
-  },
+  "dose-sheet": doseSheet(pictures["app-dose-sheet"]),
+  "health-sheet": doseSheet(pictures["app-health-sheet"]),
   health: {
     title: "Health, medications",
     picture: pictures["app-health"],
-    alt: "The Health tab. The dose that is due is at the top, and today’s medications are listed below it with the times they were taken.",
-    spots: [symptoms, take(1215), ...tabs("Health")],
+    alt: "The Health tab. The dose to record is at the top, and today’s medications are listed below it with the times they were taken.",
+    spots: [symptoms, take(1215), otherWays(1396), ...tabs("Health")],
   },
   "health-taken": {
     title: "Health, dose recorded",
@@ -235,7 +250,7 @@ export const screens: Record<ScreenName, Screen> = {
   "symptoms-due": {
     title: "Health, symptoms",
     picture: pictures["app-symptoms-due"],
-    alt: "The Symptoms view of the Health tab, with a reminder of the dose to record, buttons to log a symptom, and the most recent entries.",
+    alt: "The Symptoms view of the Health tab, with the dose to record at the top, buttons to log a symptom, and the most recent entries.",
     spots: symptomsView(1228),
   },
   "symptoms-due-saved": {

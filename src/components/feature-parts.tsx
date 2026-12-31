@@ -32,39 +32,44 @@ export function FeatureIntro({
       <SectionLink href="#get" className="button">
         {launchLabel}
       </SectionLink>
-      <p className="small">
-        ParkiWell is coming to iPhone and Android in the United States.
-      </p>
     </div>
   );
 }
 
-/** Where to go next, with the reason for each link. */
+/** The one feature that belongs to this one, and help with it. */
 export function Related({
-  items,
+  feature,
+  reason,
+  help,
 }: {
-  items: readonly { feature: FeatureName; reason: string }[];
+  feature: FeatureName;
+  /** Why a reader of this page would go there. */
+  reason: string;
+  /** A question that the Support page answers. */
+  help: { id: string; question: string };
 }) {
   return (
     <nav className="related" aria-labelledby="related-title">
-      <div className="wrap">
+      <div className="wrap split">
         <h2 id="related-title" className="heading">
-          More ways to use ParkiWell
+          Where to go next
         </h2>
         <ul>
-          {items.map(({ feature, reason }) => (
-            <li key={feature}>
-              <Link href={features[feature].path} prefetch={false} className="link">
-                <span>{features[feature].link}</span>
-              </Link>
-              <p>{reason}</p>
-            </li>
-          ))}
           <li>
-            <Link href="/features" className="link">
-              <span>See all features</span>
+            <Link
+              href={features[feature].path}
+              prefetch={false}
+              className="link"
+            >
+              <span>{features[feature].link}</span>
             </Link>
-            <p>Including resources, the community, and backup.</p>
+            <p>{reason}</p>
+          </li>
+          <li>
+            <SectionLink href={`/support#${help.id}`} className="link">
+              <span>{help.question}</span>
+            </SectionLink>
+            <p>Find the answer in Support.</p>
           </li>
         </ul>
       </div>

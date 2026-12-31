@@ -5,13 +5,15 @@ import {
   useReducer,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
 import { Art } from "@/components/art";
 import { Restart } from "@/components/icons";
-import { Phone, type Pose } from "@/components/phone";
-import { CAPTURE, entryRow, screens } from "@/content/screens";
+import { Phone, phoneWidth } from "@/components/phone";
+import { TurningPhone } from "@/components/turning-phone";
+import { CAPTURE, entryRow, screens, type Spot } from "@/content/screens";
 import {
   beginAt,
   screenOf,
@@ -25,10 +27,36 @@ import {
 
 const share = (value: number, whole: number) => `${(100 * value) / whole}%`;
 
+/**
+ * Where a button is, and how far it can reach up and down. A button that is
+ * small in the picture grows, and it ends halfway to the one above or below it.
+ */
+function placeOf(spot: Spot, spots: readonly Spot[]) {
+  const [x, y, width, height] = spot.at;
+  const top = y - height / 2;
+  const bottom = y + height / 2;
+  let highest = 0;
+  let lowest: number = CAPTURE.height;
+  for (const { at } of spots) {
+    const isBeside = Math.abs(at[0] - x) >= (width + at[2]) / 2;
+    if (isBeside) continue;
+    if (at[1] < y) highest = Math.max(highest, (at[1] + at[3] / 2 + top) / 2);
+    if (at[1] > y) lowest = Math.min(lowest, (at[1] - at[3] / 2 + bottom) / 2);
+  }
+  return {
+    left: share(x, CAPTURE.width),
+    "--drawn-wide": share(width, CAPTURE.width),
+    "--drawn-tall": share(height, CAPTURE.height),
+    "--middle": share(y, CAPTURE.height),
+    "--highest": share(highest, CAPTURE.height),
+    "--lowest": share(lowest, CAPTURE.height),
+  } as CSSProperties;
+}
+
 const tasks = {
   dose: "Record a dose",
   symptom: "Log a symptom",
-  coach: "Try an exercise",
+  coach: "See Motion Coach",
 } as const satisfies Record<Task, string>;
 
 const LEFT_OUT = "That part of the app isn’t included in this demo.";
@@ -54,7 +82,7 @@ function advance({ demo, previous }: View, act: Act): View {
 }
 
 /**
- * The app on a 3D phone, with a few things to try beside it.
+ * The app on a phone, with a few things to try beside it.
  *
  * Each screen is a capture, with real buttons placed over the ones in the
  * picture. A few of the next screens load once the page is quiet, and the rest
@@ -64,8 +92,7 @@ export function AppDemo({
   start = ["home"],
   offers = ["dose", "symptom", "coach"],
   coachHref,
-  pose,
-  sizes,
+  turns = false,
   className = "",
 }: {
   /** The pages that are open at first, from the tab to the one on the screen. */
@@ -74,10 +101,12 @@ export function AppDemo({
   offers?: readonly Task[];
   /** Where “Start exercise” leads. */
   coachHref: string;
-  pose: Pose;
-  sizes: string;
+  /** Whether the phone turns toward the pointer. Otherwise it stands still. */
+  turns?: boolean;
   className?: string;
 }) {
+  const Device = turns ? TurningPhone : Phone;
+  const sizes = phoneWidth;
   const [initial] = useState(() => beginAt(...start));
   const [{ demo, previous }, act] = useReducer(advance, {
     demo: initial,
@@ -92,6 +121,16 @@ export function AppDemo({
   const [rowReady, setRowReady] = useState<Level | null>(null);
   const current = screenOf(demo);
   const { title, spots, hint } = screens[current];
+  /** The screens whose pictures have arrived. */
+  const [arrived, setArrived] = useState<readonly ScreenName[]>([current]);
+  /** The one on the phone, which stays until the next one has arrived. */
+  const [shown, setShown] = useState(current);
+  const isReady = arrived.includes(current);
+  if (isReady && shown !== current) setShown(current);
+
+  /** A picture that failed counts as well, because its text is useful. */
+  const arrive = (name: ScreenName) =>
+    setArrived((before) => (before.includes(name) ? before : [...before, name]));
 
   const send = (next: Act, { timeStamp }: { timeStamp: number }) => {
     if (next.type !== "outside") changedAt.current = timeStamp;
@@ -135,22 +174,37 @@ export function AppDemo({
     } as FocusOptions);
   };
 
-  // Keep the screens that one more press can reach, and drop the rest.
-  const reachable = spots
-    .flatMap((spot) => (spot.act ? [screenOf(step(demo, spot.act))] : []))
-    .slice(0, ahead);
-  const kept = [...new Set([...reachable, ...(previous ? [previous] : []), current])];
+  // Keep the screens that one more press can reach, and drop the rest. The
+  // tasks beside the phone come first, because most visitors start with one.
+  const next: Act[] = [
+    ...offers.map((task): Act => ({ type: "task", task })),
+    ...spots.flatMap((spot) => (spot.act ? [spot.act] : [])),
+  ];
+  const reachable = [
+    ...new Set(next.map((press) => screenOf(step(demo, press)))),
+  ].slice(0, ahead);
+  const kept = [
+    ...new Set([
+      ...reachable,
+      ...(previous ? [previous] : []),
+      shown,
+      current,
+    ]),
+  ];
 
   // The capture of the symptom list says "Mild". A row for another severity
   // covers it, and loads while that severity is being chosen.
   const level = demo.draft ?? demo.symptom;
   const row = level && level !== 2 && entryRow(level, demo.dose === "due");
   const isRowShown =
-    demo.path.at(-1) === "symptoms" && demo.symptom && rowReady === level;
+    isReady &&
+    demo.path.at(-1) === "symptoms" &&
+    demo.symptom &&
+    rowReady === level;
 
   return (
     <div className={`demo ${className}`}>
-      <Phone pose={pose}>
+      <Device>
         <div
           ref={app}
           className="app"
@@ -171,7 +225,7 @@ export function AppDemo({
           }}
         >
           {kept.map((name) => {
-            const isCurrent = name === current;
+            const isCurrent = name === shown;
             return (
               <div
                 key={name}
@@ -180,6 +234,8 @@ export function AppDemo({
                 data-below={name === previous || undefined}
                 data-enter={(isCurrent && demo.entrance) || undefined}
                 aria-hidden={!isCurrent}
+                onLoadCapture={() => arrive(name)}
+                onErrorCapture={() => arrive(name)}
               >
                 <Art
                   picture={screens[name].picture}
@@ -200,15 +256,10 @@ export function AppDemo({
               <Art picture={row.picture} alt="" sizes={sizes} />
             </div>
           )}
+          {/* The buttons belong to the picture, so they wait for it too. */}
           <div className="app-spots">
-            {spots.map((spot) => {
-              const [x, y, width, height] = spot.at;
-              const place = {
-                left: share(x, CAPTURE.width),
-                top: share(y, CAPTURE.height),
-                width: share(width, CAPTURE.width),
-                height: share(height, CAPTURE.height),
-              };
+            {(isReady ? spots : []).map((spot) => {
+              const place = placeOf(spot, spots);
               const key = `${current}-${spot.label}`;
               return spot.leadsTo ? (
                 <a
@@ -237,10 +288,10 @@ export function AppDemo({
             })}
           </div>
         </div>
-      </Phone>
+      </Device>
 
       <div className="demo__panel">
-        <div className="demo__tasks" role="group" aria-label="Try the demo">
+        <div className="demo__tasks" role="group" aria-label="Things to try">
           {offers.map((task) => (
             <button
               key={task}
@@ -253,9 +304,12 @@ export function AppDemo({
         </div>
         <div className="demo__line">
           <p role="status">
-            {demo.message ?? (touched && <span className="sr-only">{title}</span>)}
+            {isReady
+              ? (demo.message ??
+                (touched && <span className="sr-only">{title}</span>))
+              : <span className="demo__wait">Loading the next screen…</span>}
           </p>
-          {!demo.message && <p>Sample information. Nothing you select is saved.</p>}
+          {isReady && !demo.message && <p>This demo uses sample information. Nothing is saved.</p>}
           {touched && (
             <button
               type="button"

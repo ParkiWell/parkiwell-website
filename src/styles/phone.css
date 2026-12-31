@@ -1,102 +1,125 @@
 /*
- * The 3D phone. `--phone` is its width, and the pieces are multiples of it.
- * use-turn.ts turns it with transforms and opacity only, so everything here is
- * painted once.
+ * The phone. `--phone` is its width, and everything on it is a multiple of
+ * that. A page never changes the size, the drawing, the shadow, or the angle.
  */
 @layer components {
   .phone {
-    --phone: 20rem;
-    --height: 2.086;
+    --phone: min(17rem, 85vw);
     --round: 0.1822;
     --depth: 0.118;
     --bezel: 0.034;
-    --metal-low: #7288b0;
-    --metal: #c9d7ee;
+    --rim: 0.0135;
+    --metal-low: #7f8fb0;
+    --metal: #c6d1e5;
     --metal-high: #ffffff;
-    --shade: rgb(34 66 140 / 0.34);
+    --metal-deep: #55637f;
+    --shade: 22 44 104;
+    --shade-near: 0.2;
+    --shade-far: 0.3;
     position: relative;
+    flex: none;
     width: var(--phone);
-    height: calc(var(--phone) * var(--height));
-    perspective: calc(var(--phone) * 4.6);
-    cursor: grab;
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
+    aspect-ratio: 1 / 2.086;
+    border-radius: calc(var(--phone) * var(--round));
+    /* The viewpoint, to the right of the phone and five widths away. */
+    --view: translateX(calc(var(--phone) * 1.22)) perspective(calc(var(--phone) * 5)) translateX(calc(var(--phone) * -1.22));
+
+    @media (min-width: 64rem) {
+      --phone: clamp(17rem, 34svh, 21rem);
+    }
   }
 
   [data-theme="dark"] .phone {
-    --metal-low: #0f1830;
-    --metal: #425a8c;
-    --metal-high: #c4dcff;
-    --shade: rgb(0 0 0 / 0.62);
+    --metal-low: #2b3957;
+    --metal: #5a6f98;
+    --metal-high: #d3e3ff;
+    --metal-deep: #141d33;
+    --shade: 0 0 0;
+    --shade-near: 0.5;
+    --shade-far: 0.62;
   }
 
-  .phone[data-held] {
-    cursor: grabbing;
+  /* The shadow stays inside of what holds the phone. */
+  :has(> .phone) {
+    isolation: isolate;
   }
 
-  .phone__body {
+  /*
+   * The light comes from above and slightly from the left. A box shadow leaves
+   * the area of its own box empty, so the box is smaller than the phone and
+   * stays covered while the phone turns.
+   */
+  .phone__shadow {
+    --inside: calc(var(--phone) * 0.12);
+    position: absolute;
+    /* Below the controls that follow the phone, which it would darken. */
+    z-index: -1;
+    inset: var(--inside);
+    border-radius: calc(var(--phone) * (var(--round) - 0.12));
+    box-shadow:
+      0 calc(var(--phone) * 0.02) calc(var(--phone) * 0.05) var(--inside) rgb(var(--shade) / var(--shade-near)),
+      calc(var(--phone) * 0.04) calc(var(--phone) * 0.17) calc(var(--phone) * 0.28) calc(var(--phone) * 0.08) rgb(var(--shade) / var(--shade-far));
+    pointer-events: none;
+  }
+
+  /* The sides are behind the front, and the right one is in view. */
+  .phone__frame {
     position: absolute;
     inset: 0;
+    transform: var(--view) translateZ(calc(var(--phone) * var(--depth) / -2));
     transform-style: preserve-3d;
   }
 
-  .phone__body > * {
+  .phone__frame > * {
     position: absolute;
     backface-visibility: hidden;
   }
 
-  /* A gradient, because blurring a layer that moves is slow. */
-  .phone__shadow {
-    position: absolute;
-    inset: 0 -22% -9%;
-    background: radial-gradient(closest-side, var(--shade) 34%, color-mix(in srgb, var(--shade) 58%, transparent) 62%, color-mix(in srgb, var(--shade) 16%, transparent) 84%, transparent);
-    pointer-events: none;
-  }
-
-  .phone__strip {
-    --lit: calc(56% + 30% * cos(var(--facing) * 2 + 24deg) - 18% * sin(var(--facing)));
-    top: calc(50% - var(--phone) * var(--length) / 2);
-    left: calc(50% - var(--phone) * var(--depth) / 2);
-    width: calc(var(--phone) * var(--depth));
-    height: calc(var(--phone) * var(--length));
-    background:
-      linear-gradient(
-        90deg,
-        rgb(0 8 32 / 0.5),
-        transparent 8%,
-        color-mix(in srgb, var(--metal-high) 62%, transparent) 15%,
-        transparent 30%,
-        rgb(0 8 32 / 0.12) 58%,
-        transparent 74%,
-        color-mix(in srgb, var(--metal-high) 50%, transparent) 86%,
-        rgb(0 8 32 / 0.42)
-      ),
-      color-mix(in oklab, var(--metal) var(--lit), var(--metal-low));
-    transform: translate3d(calc(var(--phone) * var(--x)), calc(var(--phone) * var(--y)), 0) rotateZ(var(--facing))
-      translateX(calc(var(--phone) * var(--out))) rotateY(90deg);
-  }
-
-  .phone__key {
-    top: calc(50% + var(--phone) * var(--y));
-    left: calc(50% - var(--phone) * 0.018);
-    width: calc(var(--phone) * 0.036);
-    height: calc(var(--phone) * var(--length));
-    border-radius: 99px;
-    background: linear-gradient(90deg, var(--metal-low), var(--metal-high) 45%, var(--metal-low));
-    box-shadow: 0 0 0 1px rgb(0 8 32 / 0.3);
-    transform: translateX(calc(var(--phone) * 0.507 * var(--side))) rotateY(calc(90deg * var(--side)));
-  }
-
+  /*
+   * The front has no transform at rest, so its text is as sharp as the rest of
+   * the page. It gets one only while the phone turns.
+   */
   .phone__face {
+    position: absolute;
     inset: 0;
     padding: calc(var(--phone) * var(--bezel));
     border-radius: calc(var(--phone) * var(--round));
     background: #04060c;
+  }
+
+  /*
+   * The metal edge curves away from the front, so it catches the light along
+   * the top and the left and is dark where it meets the glass.
+   */
+  .phone__edge {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .phone__edge::before,
+  .phone__edge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .phone__edge::before {
+    padding: calc(var(--phone) * var(--rim));
+    background:
+      linear-gradient(135deg, var(--metal-high), transparent 20%, transparent 72%, color-mix(in srgb, var(--metal-high) 45%, transparent)),
+      linear-gradient(var(--metal-high), var(--metal) 6%, var(--metal-low) 28%, var(--metal) 50%, var(--metal-low) 78%, var(--metal-deep) 98%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+
+  .phone__edge::after {
     box-shadow:
-      inset 0 0 0 calc(var(--phone) * 0.0075) var(--metal),
-      inset 0 0 0 calc(var(--phone) * 0.0098) rgb(0 0 0 / 0.55);
-    transform: translateZ(calc(var(--phone) * var(--depth) / 2));
+      inset 0 0 0 0.5px rgb(8 18 44 / 0.24),
+      inset 0 0 calc(var(--phone) * 0.007) rgb(8 18 44 / 0.38);
   }
 
   .phone__screen {
@@ -131,20 +154,57 @@
     pointer-events: none;
   }
 
-  /* A soft window in the glass, on the side that the phone turns to. */
-  .phone__glare {
+  /* A soft reflection at the top left, and the thin bright line of the glass. */
+  .phone__glass {
     position: absolute;
     inset: calc(var(--phone) * var(--bezel));
     border-radius: calc(var(--phone) * (var(--round) - var(--bezel)));
+    background: linear-gradient(118deg, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.05) 15%, transparent 29%);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.16);
     pointer-events: none;
   }
 
-  .phone__glare--left {
-    background: linear-gradient(110deg, transparent 4%, rgb(255 255 255 / 0.14) 17%, rgb(255 255 255 / 0.03) 36%, transparent 36.5%);
+  /* The sides of the frame */
+
+  .phone__strip {
+    --lit: calc(56% + 30% * cos(var(--facing) * 2 + 24deg) - 18% * sin(var(--facing)));
+    top: calc(50% - var(--phone) * var(--length) / 2);
+    left: calc(50% - var(--phone) * var(--depth) / 2);
+    width: calc(var(--phone) * var(--depth));
+    height: calc(var(--phone) * var(--length));
+    background:
+      linear-gradient(
+        90deg,
+        rgb(0 8 32 / 0.3),
+        transparent 26%,
+        color-mix(in srgb, var(--metal-high) 45%, transparent) 48%,
+        transparent 72%,
+        rgb(0 8 32 / 0.26)
+      ),
+      color-mix(in oklab, var(--metal) var(--lit), var(--metal-low));
+    transform: translate3d(calc(var(--phone) * var(--x)), calc(var(--phone) * var(--y)), 0) rotateZ(var(--facing))
+      translateX(calc(var(--phone) * var(--out))) rotateY(90deg);
   }
 
-  .phone__glare--right {
-    background: linear-gradient(110deg, transparent 58%, rgb(255 255 255 / 0.03) 58.5%, rgb(255 255 255 / 0.15) 80%, transparent 96%);
+  .phone__key {
+    top: calc(50% + var(--phone) * var(--y));
+    left: calc(50% - var(--phone) * 0.018);
+    width: calc(var(--phone) * 0.036);
+    height: calc(var(--phone) * var(--length));
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--metal-deep), var(--metal) 40%, var(--metal-low));
+    transform: translateX(calc(var(--phone) * 0.507 * var(--side))) rotateY(calc(90deg * var(--side)));
+  }
+
+  .phone--turning {
+    cursor: grab;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .phone--turning[data-held] {
+    cursor: grabbing;
   }
 
   /* The app on the screen */
@@ -228,11 +288,25 @@
    */
   .app-spot {
     position: absolute;
-    min-height: 2.75rem;
     border-radius: 0.875rem;
     transform: translate(-50%, -50%);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /*
+   * One that is small in the picture is made larger. If its neighbor is close
+   * on one side, it grows toward the other side.
+   */
+  .app-spots .app-spot {
+    --size: max(var(--drawn-tall), 2.75rem);
+    --from: max(var(--middle) - var(--size) / 2, var(--highest));
+    --to: min(var(--from) + var(--size), var(--lowest));
+    --start: max(var(--to) - var(--size), var(--highest));
+    top: var(--start);
+    width: max(var(--drawn-wide), 2.75rem);
+    height: calc(var(--to) - var(--start));
+    transform: translateX(-50%);
   }
 
   .app-spot:focus-visible {

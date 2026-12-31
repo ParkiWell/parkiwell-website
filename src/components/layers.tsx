@@ -10,11 +10,14 @@ import { useState, type ReactNode, type SyntheticEvent } from "react";
  */
 export function Layers({
   current,
+  ahead,
   picture,
   className = "",
 }: {
   /** The picture to show. With null, what is behind the layers appears. */
   current: string | null;
+  /** Pictures that the visitor is about to choose from, to load early. */
+  ahead?: readonly string[];
   picture: (name: string) => ReactNode;
   className?: string;
 }) {
@@ -25,7 +28,10 @@ export function Layers({
 
   const isReady = current === null || loaded.includes(current);
   const shown = isReady ? current : last;
-  if (current !== null && !kept.includes(current)) setKept([...kept, current]);
+  const missing = [...(ahead ?? []), ...first].filter(
+    (name) => !kept.includes(name),
+  );
+  if (missing.length) setKept([...kept, ...new Set(missing)]);
   if (last !== shown) setLast(shown);
 
   /** A picture that failed appears as well, because its text is useful. */

@@ -10,7 +10,7 @@ const titles: Record<(typeof routes)[number], string> = {
   "/features/motion-coach": "Motion Coach - ParkiWell",
   "/features/medication-reminders": "Medication Reminders - ParkiWell",
   "/features/symptom-tracking": "Symptom Tracking - ParkiWell",
-  "/features/speech-movement-practice": "Speech and Movement - ParkiWell",
+  "/features/speech-movement-practice": "Movement and Speech - ParkiWell",
   "/support": "Support - ParkiWell",
   "/privacy": "Privacy Policy - ParkiWell",
   "/privacy/washington": "Washington Privacy Policy - ParkiWell",
@@ -112,7 +112,7 @@ test("questions and answers are in the HTML and open without JavaScript", async 
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto(`${baseURL}/`);
-  await expect(page.locator("#questions details")).toHaveCount(7);
+  await expect(page.locator("#questions details")).toHaveCount(6);
   await expect(page.locator("#questions details").nth(1)).toContainText(
     "ParkiWell is free and has no ads of its own.",
   );

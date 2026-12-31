@@ -1,7 +1,11 @@
 import { Mark } from "@/components/mark";
 import { MotionButton } from "@/components/motion-button";
 import { PageLink } from "@/components/page-link";
+import { SectionLink } from "@/components/section-link";
 import { footerGroups, legalNotice, site } from "@/lib/site";
+
+const hasFragment = (href: string): href is `${string}#${string}` =>
+  href.includes("#");
 
 export function SiteFooter() {
   return (
@@ -22,9 +26,13 @@ export function SiteFooter() {
               <ul>
                 {links.map(({ href, label }) => (
                   <li key={href}>
-                    <PageLink href={href} prefetch={false}>
-                      {label}
-                    </PageLink>
+                    {hasFragment(href) ? (
+                      <SectionLink href={href}>{label}</SectionLink>
+                    ) : (
+                      <PageLink href={href} prefetch={false}>
+                        {label}
+                      </PageLink>
+                    )}
                   </li>
                 ))}
                 {title === "Help" && (

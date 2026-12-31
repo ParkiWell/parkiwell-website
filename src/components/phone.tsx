@@ -1,13 +1,19 @@
-"use client";
-
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { pieces, useTurn } from "@/components/use-turn";
+import type { CSSProperties, ReactNode, Ref } from "react";
 
 /*
- * A phone built from flat pieces in 3D space, so that it can turn while its
- * screen stays part of the page. Every length is a multiple of its width, and
- * the proportions are those of an iPhone 17 Pro.
+ * The phone. Every phone on the site is this one, so they all have the same
+ * shape, metal, glass, and shadow. It stands upright, and the visitor sees it
+ * from slightly to the right, where the metal side shows its thickness.
+ * `turning-phone.tsx` lets one of them follow the pointer.
+ *
+ * Every length is a multiple of its width, and the proportions are those of an
+ * iPhone 17 Pro. phone.css has the drawing and the size.
  */
+
+/** The width of a phone, for the `sizes` attribute of its pictures. */
+export const phoneWidth =
+  "(min-width: 64rem) clamp(17rem, 34vh, 21rem), 17rem";
+
 const HEIGHT = 2.086;
 const RADIUS = 0.1822;
 /** Flat strips in each rounded corner of the frame. */
@@ -23,7 +29,7 @@ type Strip = {
   length: number;
 };
 
-/** The metal frame: four sides, and corners made of narrow strips. */
+/** The metal sides: four long ones, and corners made of narrow strips. */
 const frame: Strip[] = [
   { facing: 0, x: 0, y: 0, out: 0.5, length: HEIGHT - 2 * RADIUS },
   { facing: 180, x: 0, y: 0, out: 0.5, length: HEIGHT - 2 * RADIUS },
@@ -51,6 +57,19 @@ const frame: Strip[] = [
   ),
 ];
 
+/** Where the visitor looks from, to the right of the middle. */
+const VIEW = 1.22;
+
+/** Whether a side is in view while the phone stands upright. */
+const isInView = ({ facing, x, y, out }: Strip) => {
+  const angle = (facing * Math.PI) / 180;
+  const across = Math.cos(angle);
+  const down = Math.sin(angle);
+  return (VIEW - x - out * across) * across - (y + out * down) * down > 0;
+};
+
+const sidesInView = frame.filter(isInView);
+
 /** The buttons on the sides, as [side, distance from the middle, length]. */
 const keys = [
   [1, -0.292, 0.21],
@@ -62,38 +81,26 @@ const keys = [
 const css = (values: Record<`--${string}`, string | number>) =>
   values as CSSProperties;
 
-export type Pose = {
-  /** Degrees around the vertical axis. Positive turns the left side forward. */
-  turn: number;
-  /** Degrees around the horizontal axis. */
-  tilt?: number;
-  /** Degrees that scrolling through the page adds, half on each side. */
-  sweep?: number;
-  /** How strongly the phone looks toward the pointer. The usual amount is 1. */
-  lean?: number;
-};
-
+/** A phone that stands still, whatever happens on its screen. */
 export function Phone({
-  pose,
   children,
   className = "",
+  hasAllSides = false,
+  ref,
 }: {
-  pose: Pose;
   children: ReactNode;
   className?: string;
+  /** Whether to draw the sides that only a phone that turns can show. */
+  hasAllSides?: boolean;
+  ref?: Ref<HTMLDivElement>;
 }) {
-  const root = useRef<HTMLDivElement>(null);
-  useTurn(root, pose);
-  // Only the first pose is rendered. After that, `useTurn` moves the phone.
-  const [first] = useState(() => pieces(pose.turn, pose.tilt ?? 0));
-
   return (
-    <div ref={root} className={`phone ${className}`}>
-      <div className="phone__shadow" style={{ transform: first.shadow }} />
-      <div className="phone__body" style={{ transform: first.body }}>
-        {frame.map(({ facing, x, y, out, length }) => (
+    <div ref={ref} className={`phone ${className}`}>
+      <i className="phone__shadow" />
+      <div className="phone__frame">
+        {(hasAllSides ? frame : sidesInView).map(({ facing, x, y, out, length }) => (
           <i
-            key={`${facing}`}
+            key={facing}
             className="phone__strip"
             style={css({
               "--facing": `${facing}deg`,
@@ -104,25 +111,21 @@ export function Phone({
             })}
           />
         ))}
-        {keys.map(([side, y, length]) => (
-          <i
-            key={`${side}${y}`}
-            className="phone__key"
-            style={css({ "--side": side, "--y": y, "--length": length })}
-          />
-        ))}
-        <div className="phone__face">
-          <div className="phone__screen">{children}</div>
-          <i className="phone__camera" />
-          <i
-            className="phone__glare phone__glare--left"
-            style={{ opacity: first.left }}
-          />
-          <i
-            className="phone__glare phone__glare--right"
-            style={{ opacity: first.right }}
-          />
-        </div>
+        {keys
+          .filter(([side]) => hasAllSides || side > 0)
+          .map(([side, y, length]) => (
+            <i
+              key={`${side}${y}`}
+              className="phone__key"
+              style={css({ "--side": side, "--y": y, "--length": length })}
+            />
+          ))}
+      </div>
+      <div className="phone__face">
+        <div className="phone__screen">{children}</div>
+        <i className="phone__camera" />
+        <i className="phone__glass" />
+        <i className="phone__edge" />
       </div>
     </div>
   );

@@ -22,9 +22,14 @@
   /* The current item of a menu or a choice. */
   --drop: #dfeafe;
   --drop-ink: #163f9f;
+  /* The chosen one of a few options, which has to stand out from the others. */
+  --pick: #2356d8;
+  --pick-ink: #ffffff;
   --focus: #1940b8;
   --error: #b3261e;
   --select: #a9dcf6;
+  /* The app's color for a dose that was taken. */
+  --taken: #0f7a6c;
   /* The background of a page in the app, behind a picture cut from it. */
   --app: #f1f5ff;
   /* The light in the opening. */
@@ -54,9 +59,12 @@
   --on-action: #ffffff;
   --drop: rgb(155 190 255 / 0.2);
   --drop-ink: #dbe8ff;
+  --pick: #d6e4ff;
+  --pick-ink: #0b1a3d;
   --focus: #a9e6f5;
   --error: #ffb4ab;
   --select: #2b5fae;
+  --taken: #1d9283;
   --app: #111b31;
   --light: #14357f;
   --light-far: #0f2354;
@@ -81,8 +89,12 @@
   --action-hover: #14358f;
   --drop: #ffffff;
   --drop-ink: #0d1730;
-  --well: rgb(255 255 255 / 0.36);
-  --strands: 0.3;
+  --pick: #17409f;
+  --well: rgb(255 255 255 / 0.42);
+  --sheen: rgb(255 255 255 / 0.7);
+  /* The light behind the phone, and how much of the cloth shows. */
+  --pool: rgb(255 255 255 / 0.62);
+  --strands: 0.42;
 }
 
 [data-theme="dark"] .sky {
@@ -97,8 +109,11 @@
   --action-hover: #2453cc;
   --drop: rgb(200 220 255 / 0.24);
   --drop-ink: #f1f5fd;
+  --pick: #dce8ff;
   --well: rgb(160 195 255 / 0.1);
-  --strands: 0.16;
+  --sheen: rgb(200 220 255 / 0.14);
+  --pool: rgb(74 132 255 / 0.4);
+  --strands: 0.3;
 }
 
 /* The closing, and the footer that continues it. */
@@ -152,6 +167,8 @@ body:has(.closing) .site-footer {
   /* Space above and below a flat section, and a lit one. */
   --section: clamp(4.5rem, 8vw, 8rem);
   --room: clamp(6rem, 10vw, 9.5rem);
+  /* Space between the two sides of a section. */
+  --between: clamp(3rem, 6vw, 6rem);
   --settle: cubic-bezier(0.16, 1, 0.3, 1);
   --glide: cubic-bezier(0.4, 0, 0.2, 1);
 }

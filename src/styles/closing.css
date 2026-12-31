@@ -1,20 +1,7 @@
 /* The questions, and the closing in the app's own blue. */
 @layer components {
-  .faq .wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-  }
-
-  .faq .link {
-    margin-top: 0.5rem;
-  }
-
-  @media (min-width: 64rem) {
-    .faq .wrap {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
-      gap: clamp(3rem, 6vw, 6rem);
-    }
+  .faq {
+    padding-top: calc(var(--section) * 0.25);
   }
 
   .closing {
@@ -111,7 +98,7 @@
     aspect-ratio: 1;
     border-radius: 50%;
     cursor: grab;
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
   }
 
   .live-mark:active {
@@ -157,9 +144,8 @@
 
   @media (min-width: 64rem) {
     .signup .wrap {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
-      align-items: center;
-      gap: clamp(3rem, 6vw, 6rem);
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--between);
     }
   }
 }

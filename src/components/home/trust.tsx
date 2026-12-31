@@ -1,73 +1,83 @@
 import Link from "next/link";
+import { Facts } from "@/components/facts";
+import { Camera, Cloud, Device, Film, Page, Share } from "@/components/icons";
 import { TextSize } from "@/components/text-size";
 
-const facts = [
+/** Where information goes, from the device outward. */
+const places = [
   {
-    title: "Stored on your device",
-    text: "Your health records are encrypted on your device and available without an internet connection.",
+    icon: Device,
+    name: "Records are kept on your device",
+    text: "They’re encrypted there, and you can export or delete them at any time.",
   },
   {
-    title: "Optional online backup",
-    text: "If you create an account, ParkiWell asks for your consent before it stores your health records online. You can withdraw it in the app, which also deletes your account.",
+    icon: Cloud,
+    name: "Online backup is optional",
+    text: "It needs an account and your consent. Supabase stores the records.",
   },
   {
-    title: "You choose what to share",
-    text: "A health summary contains only the records you select, and you decide who receives it.",
+    icon: Camera,
+    name: "Camera images are never uploaded",
+    text: "Google MediaPipe works on your device and sends Google only technical data.",
   },
   {
-    title: "Export or delete",
-    text: "Save a backup file, delete individual records, or erase everything. Exported files aren’t encrypted, so keep them somewhere safe.",
+    icon: Film,
+    name: "Videos come from YouTube",
+    text: "YouTube receives technical information and may show ads.",
   },
   {
-    title: "What other companies receive",
-    text: "Practice videos load from YouTube, which may show ads, and Motion Coach’s body tracking software sends technical data to Google. Neither receives your health records or camera images. If you create an account, Supabase stores your backed-up records for us. If you turn on AI summaries, Anthropic receives your routine scores. ParkiWell shows no ads of its own and doesn’t sell your personal information.",
+    icon: Share,
+    name: "You choose what to share",
+    text: "A health summary contains only the records you select.",
   },
-];
+  {
+    icon: Page,
+    name: "AI summaries are off until you turn them on",
+    text: "Anthropic then receives scores and counts, but not your name or video.",
+  },
+] as const;
 
-/** Privacy and accessibility, which answer the same question: is it for me? */
+/** Accessibility and privacy, which answer the same question: is it for me? */
 export function Trust() {
   return (
     <div className="trust">
+      <section id="accessibility" aria-labelledby="access-title">
+        <div className="wrap">
+          <TextSize>
+            <h2 id="access-title" className="title">
+              A display that adapts to you.
+            </h2>
+            <p className="lead">
+              ParkiWell follows the text size set on your phone, and its layout
+              changes to make room for larger text. It also supports screen
+              readers and reduced motion.
+            </p>
+            <p className="invite">
+              Try a larger text size or higher contrast.
+            </p>
+          </TextSize>
+        </div>
+      </section>
       <section id="privacy" aria-labelledby="privacy-title">
-        <div className="wrap privacy">
+        <div className="wrap split">
           <div>
             <h2 id="privacy-title" className="title">
               Use ParkiWell without an account.
             </h2>
             <p className="lead">
               Medications, symptoms, practice, and Motion Coach all work without
-              one. You can create an account later if you want online backup or
-              the community.
+              one. Create an account later if you want online backup or the
+              community.
+            </p>
+            <p className="trust__promise">
+              ParkiWell shows no ads of its own and doesn’t sell your personal
+              information.
             </p>
             <Link href="/privacy" className="link">
               <span>Read the Privacy Policy</span>
             </Link>
           </div>
-          <dl>
-            {facts.map((fact) => (
-              <div key={fact.title}>
-                <dt className="heading">{fact.title}</dt>
-                <dd>{fact.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-      <section id="accessibility" aria-labelledby="access-title">
-        <div className="wrap">
-          <TextSize>
-            <h2 id="access-title" className="title">
-              Readable at the size you prefer.
-            </h2>
-            <p className="lead">
-              ParkiWell follows the text size set on your phone, and its layout
-              changes to make room for larger text. Buttons are large, and the
-              app supports screen readers and reduced motion.
-            </p>
-            <p className="invite">
-              Change the settings to see how Home adapts.
-            </p>
-          </TextSize>
+          <Facts items={places} />
         </div>
       </section>
     </div>
@@ -77,7 +87,7 @@ export function Trust() {
 export function Origin() {
   return (
     <section className="origin" aria-labelledby="origin-title">
-      <div className="wrap">
+      <div className="wrap split">
         <h2 id="origin-title" className="title">
           Why I made ParkiWell
         </h2>

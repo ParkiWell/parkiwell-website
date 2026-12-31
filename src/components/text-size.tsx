@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Art } from "@/components/art";
 import { Choice } from "@/components/choice";
 import { Layers } from "@/components/layers";
-import { Phone } from "@/components/phone";
+import { Phone, phoneWidth } from "@/components/phone";
 import { pictures } from "@/lib/pictures";
 
 /** The iPhone's text sizes that the captures were taken at. */
@@ -16,6 +16,15 @@ const sizes = [
   "Largest",
 ] as const;
 
+/** What fits on the screen at each size. */
+const visible = [
+  "A dose, Motion Coach, and three shortcuts fit on the screen.",
+  "A dose and Motion Coach fit on the screen, and the shortcuts are a list.",
+  "The dose and Motion Coach fill the screen.",
+  "The name of the medication and the Mark as taken button fill most of the screen.",
+  "The name of the medication and the Mark as taken button fill the screen.",
+] as const;
+
 const pictureOf = (size: number, contrast: boolean) =>
   size === 0 && !contrast
     ? pictures["app-home"]
@@ -23,20 +32,35 @@ const pictureOf = (size: number, contrast: boolean) =>
         `app-text-${size}${contrast ? "-contrast" : ""}` as "app-text-1"
       ];
 
-/** Home at the text size and contrast that the visitor chooses. */
+const nameOf = (size: number, contrast: boolean) => `${size}-${contrast}`;
+
+/**
+ * Home at the text size and contrast that the visitor chooses.
+ *
+ * The controls come right before the phone, so that the two are on the screen
+ * together on a small device too. The phone keeps its size and stands still.
+ */
 export function TextSize({ children }: { children: ReactNode }) {
   const [size, setSize] = useState(0);
   const [contrast, setContrast] = useState(false);
+  /** Whether the visitor has come to the controls. */
+  const [near, setNear] = useState(false);
 
   return (
     <div className="try">
-      <div className="try__copy">
-        {children}
+      <div className="try__copy">{children}</div>
+      <div
+        className="try__controls"
+        role="group"
+        aria-label="Settings for the phone in the picture"
+        onPointerEnter={() => setNear(true)}
+        onFocus={() => setNear(true)}
+      >
         <p className="try__label" role="status">
           Text size: <span>{sizes[size]}</span>
         </p>
         <Choice
-          label="Text size on the phone"
+          label="Text size"
           look="segments"
           options={sizes.map((name, index) => ({
             name,
@@ -56,20 +80,22 @@ export function TextSize({ children }: { children: ReactNode }) {
           type="button"
           role="switch"
           aria-checked={contrast}
+          aria-describedby="try-note"
           className="switch"
           onClick={() => setContrast(!contrast)}
         >
           <span>Increase Contrast</span>
           <i aria-hidden="true" />
         </button>
-        <p className="small">
-          On iPhone, ParkiWell also follows this setting. It adds stronger
-          outlines and solid surfaces.
-        </p>
       </div>
-      <Phone pose={{ turn: -10, tilt: 2, sweep: 12, lean: 0.5 }} className="try__phone">
+      <Phone className="try__phone">
         <Layers
-          current={`${size}-${contrast}`}
+          current={nameOf(size, contrast)}
+          ahead={
+            near
+              ? [...sizes.map((_, index) => nameOf(index, contrast)), nameOf(size, !contrast)]
+              : undefined
+          }
           picture={(name) => {
             const [step, strong] = name.split("-");
             const index = Number(step);
@@ -77,13 +103,17 @@ export function TextSize({ children }: { children: ReactNode }) {
             return (
               <Art
                 picture={pictureOf(index, hasContrast)}
-                alt={`Home with ${sizes[index].toLowerCase()} text${hasContrast ? " and increased contrast" : ""}. ${index > 1 ? "The name of the medication and the Mark as taken button fill most of the screen." : "A dose, Motion Coach, and three shortcuts fit on the screen."}`}
-                sizes="18rem"
+                alt={`Home with ${sizes[index].toLowerCase()} text${hasContrast ? " and increased contrast" : ""}. ${visible[index]}`}
+                sizes={phoneWidth}
               />
             );
           }}
         />
       </Phone>
+      <p id="try-note" className="small try__note">
+        On iPhone, ParkiWell follows your Increase Contrast setting, making
+        outlines and surfaces easier to distinguish.
+      </p>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 @import "../styles/tokens.css";
 @import "../styles/base.css";
 @import "../styles/type.css";
+@import "../styles/layout.css";
 @import "../styles/controls.css";
 @import "../styles/chrome.css";
 @import "../styles/phone.css";

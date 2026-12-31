@@ -37,7 +37,7 @@ await page.addStyleTag({
     .site-header__bar { padding: 0 64px }
     .brand { font-size: 34px }
     .brand svg { width: 46px; height: 46px }
-    .hero__grid { height: 630px; min-height: 0; padding: 0 84px 0 64px }
+    .hero__grid { grid-template-columns: 560px 1fr; column-gap: 40px; height: 630px; min-height: 0; padding: 0 84px 0 64px }
     .hero__copy { padding-top: 60px }
     .hero__copy h1 { font-size: 76px }
     .hero__copy .lead { max-width: 480px; font-size: 27px; line-height: 1.4 }

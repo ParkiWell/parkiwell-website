@@ -9,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: `${site.url}/`,
-      images: [pictures["app-home"], pictures.live].map(
+      images: [pictures["app-home"], pictures["exercise-peak"]].map(
         (picture) => `${site.url}${picture.light.src}`,
       ),
     },

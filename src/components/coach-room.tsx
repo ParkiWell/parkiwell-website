@@ -1,23 +1,19 @@
 import type { ReactNode } from "react";
 import { PreloadArt } from "@/components/art";
 import { Cloth } from "@/components/cloth";
-import { CoachStage } from "@/components/coach-stage";
-import { clips, pictures } from "@/lib/pictures";
-
-/** The width of the phone, from coach.css. */
-const phoneSizes = "(min-width: 76rem) min(36vh, 20rem), 17rem";
+import { phoneWidth } from "@/components/phone";
+import { session } from "@/content/session";
+import { pictures } from "@/lib/pictures";
 
 /** The blue room around the Motion Coach demonstration. */
 export function CoachRoom({
   id,
   labelledBy,
-  heading,
   isTop = false,
   children,
 }: {
   id?: string;
   labelledBy: string;
-  heading: "h2" | "h3";
   /** Whether the room is the first thing on its page. */
   isTop?: boolean;
   children: ReactNode;
@@ -29,17 +25,12 @@ export function CoachRoom({
       aria-labelledby={labelledBy}
     >
       {isTop && (
-        <PreloadArt picture={clips["arm-raises"].poster} sizes={phoneSizes} />
+        <PreloadArt picture={session.exercise.poster} sizes={phoneWidth} />
       )}
       <div className="coach__cloth" aria-hidden="true">
-        <Cloth
-          picture={pictures["coach-cloth"]}
-          align={[1, 0.3]}
-        />
+        <Cloth picture={pictures["coach-cloth"]} align={[1, 0.3]} />
       </div>
-      <div className="wrap">
-        <CoachStage heading={heading} sizes={phoneSizes}>{children}</CoachStage>
-      </div>
+      <div className="wrap">{children}</div>
     </section>
   );
 }

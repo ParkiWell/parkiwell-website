@@ -171,11 +171,11 @@ export function LaunchList() {
           aria-disabled={state === "sending" || undefined}
           className="button"
         >
-          {state === "sending" ? "Joining…" : "Notify me at launch"}
+          {state === "sending" ? "Signing up…" : "Notify me at launch"}
         </button>
         <p id={`${fieldId}-use`} className="small launch__use">
-          We use your address only to tell you about ParkiWell. We delete it
-          when you ask, or within 12 months after launch. See the{" "}
+          We’ll use your address only to tell you about ParkiWell, and we’ll
+          delete it when you ask or within 12 months after launch. See the{" "}
           <Link href="/privacy" prefetch={false} className="inline-link">
             Privacy Policy
           </Link>

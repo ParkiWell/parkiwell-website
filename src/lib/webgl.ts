@@ -77,6 +77,10 @@ export function startDrawing(
   canvas.addEventListener("webglcontextlost", lost);
 
   return {
+    /**
+     * Hand over a picture. WebKit can fail to read one that is already decoded,
+     * and the result says whether it arrived.
+     */
     setImage(name: string, image: TexImageSource) {
       select(name);
       // The page expects colors that are already multiplied by alpha. This
@@ -91,6 +95,7 @@ export function startDrawing(
         image,
       );
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      return gl.getError() === gl.NO_ERROR;
     },
     /** Two numbers for each point of a grid. */
     setData(name: string, data: Float32Array, width: number, height: number) {

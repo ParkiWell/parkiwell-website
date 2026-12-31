@@ -22,23 +22,25 @@ const shots = [
     theme: "light",
     at: "main",
     width: 1280,
-    alt: "The top of the home page: the headline beside a phone that shows the app's home screen, in front of sheer blue cloth",
+    alt: "The top of the home page: the headline beside an upright phone that shows the app's home screen, in front of sheer blue cloth",
   },
   {
     name: "motion-coach",
     theme: "light",
-    at: ".stage",
-    below: -130,
+    at: ".coach .mode",
+    below: -100,
+    // The picture before the recording plays, where the ring is full.
+    isStill: true,
     width: 900,
-    alt: "The Motion Coach section, with a phone that follows an instructor during an exercise and a choice between live feedback and the exercise report",
+    alt: "The Motion Coach section: a phone that plays a recorded exercise, with a switch to the session report above it and the steps of the exercise beside it",
   },
   {
-    name: "records",
+    name: "display",
     theme: "dark",
-    at: ".records",
-    below: -40,
+    at: ".try",
+    below: -110,
     width: 900,
-    alt: "Medication, symptom, and practice records in the dark theme",
+    alt: "The choice of text size and contrast beside a phone that shows the result, in the dark theme",
   },
   {
     name: "launch-list",
@@ -59,6 +61,7 @@ const built = await Promise.all(
       viewport: { width: 1440, height: 900 },
       colorScheme: shot.theme,
       deviceScaleFactor: 2,
+      reducedMotion: shot.isStill ? "reduce" : "no-preference",
     });
     await page.goto(BASE, { waitUntil: "networkidle" });
     await page.evaluate(({ at, below = 0 }) => {

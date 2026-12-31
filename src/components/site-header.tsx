@@ -6,8 +6,19 @@ import { Close, Menu, Moon, Sun } from "@/components/icons";
 import { Mark } from "@/components/mark";
 import { PageLink } from "@/components/page-link";
 import { SectionLink } from "@/components/section-link";
-import { currentIn, launchLabel, nav, signupHref, subpages } from "@/lib/site";
-import { readTheme, subscribeToTheme, switchTheme } from "@/lib/theme";
+import {
+  currentIn,
+  featurePages,
+  launchLabel,
+  nav,
+  signupHref,
+} from "@/lib/site";
+import {
+  followDevice,
+  readTheme,
+  subscribeToTheme,
+  switchTheme,
+} from "@/lib/theme";
 
 function ThemeButton({ labelled = false }: { labelled?: boolean }) {
   const theme = useSyncExternalStore(
@@ -53,10 +64,14 @@ export function SiteHeader() {
   const signup = signupHref(pathname);
   const close = () => setOpen(false);
 
+  useEffect(followDevice, []);
+
   useEffect(() => {
     if (!open) return;
     // Keep the keyboard and screen readers out of the page behind the menu.
-    const behind = document.querySelectorAll("main, footer");
+    const behind = document.querySelectorAll(
+      ".skip-link, main, footer",
+    );
     behind.forEach((element) => element.setAttribute("inert", ""));
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -131,18 +146,21 @@ export function SiteHeader() {
           className="site-menu"
         >
           <ul>
-            {nav.map((item) => (
-              <li key={item.href}>
-                {link(item)}
-                {item.href === "/features" && (
-                  <ul>
-                    {subpages.map((subpage) => (
-                      <li key={subpage.href}>{link(subpage)}</li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
+            {/* There is room here to list every feature under Features. */}
+            {nav
+              .filter(({ href }) => !href.startsWith("/features/"))
+              .map((item) => (
+                <li key={item.href}>
+                  {link(item)}
+                  {item.href === "/features" && (
+                    <ul>
+                      {featurePages.map((page) => (
+                        <li key={page.href}>{link(page)}</li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
           </ul>
           <ThemeButton labelled />
           <SectionLink href={signup} className="button" onClick={close}>

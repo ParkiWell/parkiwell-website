@@ -21,8 +21,11 @@ const ENDPOINT = "/rest/v1/launch_list";
  * Deliberately loose. The job is to catch a typo and a paste of something that
  * is plainly not an address, not to adjudicate RFC 5322: every clever address
  * regex on the internet rejects somebody's real email.
+ *
+ * The last part needs two characters, because the insert policy in
+ * `supabase/launch_list.sql` requires them.
  */
-const PLAUSIBLE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+const PLAUSIBLE = /^[^\s@]+@([^\s@.]+\.)+[^\s@.]{2,}$/;
 
 export function normalise(email: string) {
   return email.trim().toLowerCase();

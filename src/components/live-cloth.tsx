@@ -102,8 +102,8 @@ export function LiveCloth({
       await image.decode();
       // The theme may have changed again while this picture was loading.
       if (!drawing || image !== imageOf(readTheme())) return;
-      drawing.setImage("picture", image);
-      ready = true;
+      ready = drawing.setImage("picture", image);
+      if (!ready) box.removeAttribute("data-live");
       drawnAt = 0;
       loop.wake();
     };

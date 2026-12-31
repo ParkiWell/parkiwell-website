@@ -4,18 +4,9 @@ import { pictures } from "@/lib/pictures";
 
 /** What each part of the timeline is, in the order of its rows. */
 const rows = [
-  {
-    title: "Logged this morning",
-    text: "A symptom and its severity.",
-  },
-  {
-    title: "Due now",
-    text: "Mark the dose as taken or skipped.",
-  },
-  {
-    title: "Later today",
-    text: "The doses that are still to come.",
-  },
+  { title: "What you’ve logged" },
+  { title: "A dose to record", text: "Mark it as taken or skipped." },
+  { title: "Upcoming doses" },
 ];
 
 /** How ParkiWell fits into a day, and how Home adapts to a person. */
@@ -29,28 +20,28 @@ export function Day() {
               Your day at a glance.
             </h2>
             <p className="lead">
-              Home brings your medications, symptoms, and practice into one
-              list, so you can see what you’ve recorded and what comes next.
+              The app’s Home screen lists today’s doses, symptoms, and practice
+              in order, so you can see what you’ve recorded and what comes next.
             </p>
           </div>
           <Crop
             picture={pictures.today}
-            alt="A day on Home. A mild tremor is logged at 9:19 AM, a dose is scheduled for 11:00 AM, and two more follow at 3:00 PM and 7:00 PM."
+            alt="A day on Home. A mild tremor is logged at 9:19 AM, a dose is scheduled for 11:00 AM, and another one follows at 3:00 PM."
             className="day__list"
           />
           <ul className="day__notes">
             {rows.map(({ title, text }) => (
               <li key={title}>
                 <h3 className="heading">{title}</h3>
-                <p>{text}</p>
+                {text && <p>{text}</p>}
               </li>
             ))}
           </ul>
         </div>
         <Priorities>
-          <h3 className="title">Choose what Home shows first.</h3>
+          <h3 className="subtitle">Choose what appears first on Home.</h3>
           <p className="lead">
-            Choose medications, symptoms, movement, or speech, and Home starts with it. Doses you need to record always stay at the top, and nothing is hidden.
+            Your next dose stays at the top, and the area you choose comes right after it. Everything else stays available further down.
           </p>
         </Priorities>
       </div>

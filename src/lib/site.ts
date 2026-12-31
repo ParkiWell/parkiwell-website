@@ -4,7 +4,7 @@ export const site = {
   title: "ParkiWell - Daily Support for Parkinson's",
   titleTemplate: "%s - ParkiWell",
   description:
-    "Track Parkinson's medications and symptoms, practice speech and movement, and exercise with camera feedback. Coming to iPhone and Android.",
+    "Keep track of Parkinson's medications and symptoms, practice movement and speech, and exercise with live feedback. Coming to iPhone and Android.",
   url: "https://parkiwell.com",
   /**
    * The contact address on every page. The documents in `src/content` and the
@@ -25,16 +25,23 @@ export const nav = [
   { href: "/support", label: "Support" },
 ] as const;
 
-/** Pages under Features that the header has no room for. */
-export const subpages = [
+/** The pages under Features. The header has room for the first one only. */
+export const featurePages = [
+  { href: "/features/motion-coach", label: "Motion Coach" },
   { href: "/features/medication-reminders", label: "Medications" },
   { href: "/features/symptom-tracking", label: "Symptoms" },
   { href: "/features/speech-movement-practice", label: "Practice" },
 ] as const;
 
 export const footerGroups = [
-  { title: "Product", links: [...nav.slice(0, 2), ...subpages] },
-  { title: "Help", links: [{ href: "/support", label: "Support" }] },
+  { title: "Product", links: [nav[0], ...featurePages] },
+  {
+    title: "Help",
+    links: [
+      { href: "/support", label: "Support" },
+      { href: "/support#delete-account", label: "Delete your account" },
+    ],
+  },
   {
     title: "Privacy and legal",
     links: [
@@ -54,13 +61,13 @@ export const footerGroups = [
 
 /**
  * Whether a link in the header leads to the open page, or to the group that
- * the open page belongs to.
+ * the open page belongs to. Motion Coach is a feature with an item of its own,
+ * so only that item is marked there.
  */
 export function currentIn(href: string, pathname: string) {
   if (href === pathname) return "page" as const;
-  // Motion Coach is a feature with an item of its own.
-  const isOwnItem = nav.some((item) => item.href === pathname);
-  return !isOwnItem && pathname.startsWith(`${href}/`) ? true : undefined;
+  const hasOwnItem = nav.some((item) => item.href === pathname);
+  return !hasOwnItem && pathname.startsWith(`${href}/`) ? true : undefined;
 }
 
 /** The sign-up form on the open page, or the one on the home page. */

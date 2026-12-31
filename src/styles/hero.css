@@ -76,10 +76,6 @@
     padding-block: calc(var(--header) + 1.75rem) 3rem;
   }
 
-  .hero .lead {
-    margin-top: 1rem;
-  }
-
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
@@ -96,21 +92,16 @@
     .hero {
       background:
         linear-gradient(transparent calc(100% - 10rem), var(--page)),
-        radial-gradient(62rem 46rem at 80% 34%, var(--light), var(--light-far) 42%, transparent 78%);
+        radial-gradient(62rem 46rem at calc(50% + 24rem) 38%, var(--light), var(--light-far) 42%, transparent 78%);
     }
 
     .hero__grid {
       position: relative;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 27.25rem);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       align-items: center;
-      gap: 3rem;
+      gap: var(--between);
       min-height: clamp(44rem, 100svh, 62rem);
       padding-block: calc(var(--header) + 1.5rem) 1.5rem;
-    }
-
-    .hero .lead {
-      max-width: 30rem;
-      margin-top: 1.5rem;
     }
 
     .hero__actions {
@@ -141,12 +132,6 @@
     }
   }
 
-  @media (min-width: 80rem) {
-    .hero__grid {
-      padding-right: calc(var(--gutter) + 4vw);
-    }
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     .hero__cloth {
       animation: appear 0.7s var(--glide) backwards;
@@ -169,17 +154,13 @@
     }
   }
 
-  /* The interactive phone, with what to try below it */
+  /* The phone that visitors can use, with what to try below it */
 
   .demo {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 1.25rem;
-  }
-
-  .demo .phone {
-    --phone: min(17rem, 85vw);
   }
 
   .demo__panel {
@@ -234,6 +215,11 @@
     font-weight: 600;
   }
 
+  /* Most screens arrive at once, so this appears only after a moment. */
+  .demo__wait {
+    animation: app-fade 0.2s 0.5s backwards;
+  }
+
   .demo__line p:empty,
   .demo__line p:has(> .sr-only) {
     padding: 0;
@@ -277,12 +263,6 @@
 
     .demo__tasks button {
       min-height: 3rem;
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .hero__demo .phone {
-      --phone: clamp(17rem, 34svh, 21.5rem);
     }
   }
 }

@@ -3,43 +3,49 @@
 import { useState } from "react";
 import { Art } from "@/components/art";
 import { Layers } from "@/components/layers";
-import { screens } from "@/content/screens";
+import { meanings, screens, severities } from "@/content/screens";
+import type { Level } from "@/lib/demo";
 
-/** The five levels, as captures of the same screen with each one selected. */
-const levels = [
-  { name: "Very mild", screen: screens["log-1"] },
-  { name: "Mild", screen: screens["log-2"] },
-  { name: "Moderate", screen: screens["log-3"] },
-  { name: "Severe", screen: screens["log-4"] },
-  { name: "Very severe", screen: screens["log-5"] },
-] as const;
+const all = severities.map((_, index) => String(index));
 
-/** The app's severity list, cut from its screen, for visitors to try. */
+/**
+ * The app's severity list, cut from its screen, for visitors to try. The app
+ * shows the meaning of a level below the list, and here it comes first.
+ */
 export function Severity() {
   const [level, setLevel] = useState(1);
+  /** Whether the visitor has come to the list. */
+  const [near, setNear] = useState(false);
 
   return (
-    <div className="rate">
-      <p className="invite">
-        Select a level to see how the app describes it.
+    <div
+      className="rate"
+      onPointerEnter={() => setNear(true)}
+      onFocus={() => setNear(true)}
+    >
+      <p className="invite">Choose a level to see what it means.</p>
+      <p className="rate__meaning" role="status">
+        {meanings[level]}
       </p>
       <div className="severity" role="group" aria-label="Severity">
         <Layers
           current={String(level)}
+          ahead={near ? all : undefined}
           className="severity__level"
           picture={(index) => {
-            const { name, screen } = levels[Number(index)];
+            const name = severities[Number(index)].toLowerCase();
+            const chosen = (Number(index) + 1) as Level;
             return (
               <Art
-                picture={screen.picture}
-                alt={`The severity list in the app, with ${name.toLowerCase()} selected.`}
+                picture={screens[`log-${chosen}`].picture}
+                alt={`The severity list in the app, with ${name} selected.`}
                 sizes="25.25rem"
               />
             );
           }}
         />
         <div className="severity__spots">
-          {levels.map(({ name }, index) => (
+          {severities.map((name, index) => (
             <button
               key={name}
               type="button"

@@ -1,6 +1,19 @@
+import Link from "next/link";
+import { CoachDemo } from "@/components/coach-demo";
 import { CoachRoom } from "@/components/coach-room";
 import { Crop } from "@/components/crop";
+import { Facts } from "@/components/facts";
 import { FeatureIntro, Related } from "@/components/feature-parts";
+import {
+  Bars,
+  Body,
+  Camera,
+  Cloud,
+  Film,
+  Page,
+  Similar,
+  Voice,
+} from "@/components/icons";
 import { Signup } from "@/components/signup";
 import { features } from "@/content/features";
 import { pageMetadata } from "@/lib/metadata";
@@ -8,64 +21,109 @@ import { pictures } from "@/lib/pictures";
 
 export const metadata = pageMetadata(features.coach);
 
-const steps = [
+const setup = [
   {
     title: "Choose an exercise",
-    text: "Pick a seated or standing exercise. Motion Coach checks that the camera can see you before you begin.",
+    text: "Pick a seated or standing one. A short tutorial with an instructor covers the basics.",
   },
   {
-    title: "Follow the guide",
-    text: "A ring fills as you reach the guide’s range, and a repetition counts when you return to the start.",
+    title: "Place your phone",
+    text: "Stand it upright in a well-lit room. Motion Coach checks that the camera can see you.",
   },
   {
-    title: "Review your report",
-    text: "See how the exercise went, or go on to another one.",
+    title: "Start when you’re ready",
+    text: "Move along with the guide, stop when you like, and look through your report.",
   },
 ];
+
+/** What Motion Coach says about a movement, and what it can’t say. */
+const feedback = [
+  {
+    icon: Voice,
+    name: "Short suggestions while you move",
+    text: "You see one or two large words, such as “Higher”. A voice can say more.",
+  },
+  {
+    icon: Page,
+    name: "A comparison in your report",
+    text: "It covers range, pace, and smoothness, with one thing to focus on at most.",
+  },
+  {
+    icon: Camera,
+    name: "Repetitions that the camera can’t see clearly",
+    text: "They still count, and the report says that they couldn’t be measured.",
+  },
+  {
+    icon: Similar,
+    name: "A match score for some exercises",
+    text: "It compares you with the reference. It isn’t a measure of your health.",
+  },
+] as const;
+
+const safety = [
+  {
+    title: "Ask first",
+    text: "Ask your doctor or physical therapist which exercises suit you, especially if you have fallen, experience freezing of gait, become dizzy, or have a heart, bone, or joint condition.",
+  },
+  {
+    title: "Make some room",
+    text: "Practice in a clear, well-lit space with a stable chair or support. Have someone with you if you might fall.",
+  },
+  {
+    title: "Know when to stop",
+    text: "Stop if you feel pain, dizziness, chest discomfort, or shortness of breath.",
+  },
+];
+
+/** What happens to everything that an exercise creates. */
+const data = [
+  {
+    icon: Camera,
+    name: "Camera images are never uploaded",
+    text: "Motion Coach processes them on your device, then discards them.",
+  },
+  {
+    icon: Film,
+    name: "Recordings are only for your report",
+    text: "A recording is deleted when you close the report. You can save a copy first.",
+  },
+  {
+    icon: Body,
+    name: "Google MediaPipe runs on your device",
+    text: "It finds your body position and sends Google only technical data.",
+  },
+  {
+    icon: Bars,
+    name: "Results are stored on your device",
+    text: "If you have an account, they’re also backed up unless you turn that off.",
+  },
+  {
+    icon: Cloud,
+    name: "AI summaries of routines are off until you turn them on",
+    text: "Anthropic then receives scores and counts, but not your name or video.",
+  },
+] as const;
 
 export default function MotionCoachPage() {
   return (
     <article>
-      <CoachRoom isTop labelledBy="feature-title" heading="h2">
-        <FeatureIntro
-          feature="coach"
-          heading={
-            <>
-              Exercise with{" "}
-              <span className="whitespace-nowrap">real-time</span> movement
-              feedback.
-            </>
-          }
+      <CoachRoom isTop labelledBy="feature-title">
+        <CoachDemo
+          foot={<p>Camera footage stays on your device unless you share it.</p>}
         >
-          Position your phone so the camera can see you, then follow the guide on
-          screen. Motion Coach counts your repetitions and offers short
-          suggestions as you move.
-        </FeatureIntro>
+          <FeatureIntro feature="coach" heading="See how you move.">
+            Stand your phone where the camera can see you, and follow the guide.
+            Motion Coach counts your repetitions, suggests small adjustments,
+            and shows you afterward how the exercise went.
+          </FeatureIntro>
+        </CoachDemo>
       </CoachRoom>
-
-      <section className="band">
-        <div className="wrap split">
-          <h2 className="title">Before you begin</h2>
-          <div className="prose">
-            <p>
-              Ask your doctor or physical therapist which exercises suit you,
-              especially if you have fallen, experience freezing of gait, become
-              dizzy, or have a heart, bone, or joint condition.
-            </p>
-            <p>
-              Practice in a clear, well-lit space with a stable chair or
-              support, and have someone with you if you might fall. Stop if you
-              feel pain, dizziness, chest discomfort, or shortness of breath.
-            </p>
-          </div>
-        </div>
-      </section>
 
       <section className="passage">
         <div className="wrap">
-          <h2 className="title">How a session works</h2>
+          <h2 className="title">Set up your first exercise</h2>
           <ol className="columns">
-            {steps.map(({ title, text }) => (
+            {setup.map(({ title, text }) => (
               <li key={title}>
                 <h3 className="heading">{title}</h3>
                 <p>{text}</p>
@@ -73,116 +131,95 @@ export default function MotionCoachPage() {
             ))}
           </ol>
           <p className="aside">
-            A short tutorial with an instructor covers the basics. You can do
-            every exercise without the camera too. Motion Coach won’t count
-            repetitions then, but the session still goes in your practice
-            history when you mark it as complete.
+            You can also do any single exercise without the camera. Motion Coach
+            won’t count repetitions then, but you can mark the exercise as
+            complete to keep it in your practice history.
           </p>
+        </div>
+      </section>
+
+      <section className="passage">
+        <div className="wrap split">
+          <div>
+            <h2 className="title">
+              What Motion <br />
+              Coach tells you
+            </h2>
+            <p className="lead">
+              Follow a suggestion only if it’s comfortable. Motion Coach
+              isn’t a clinical assessment and doesn’t replace physical therapy.
+            </p>
+          </div>
+          <Facts items={feedback} />
         </div>
       </section>
 
       <section className="passage">
         <div className="wrap split split--picture">
           <div className="prose">
-            <h2 className="title">Feedback while you move</h2>
+            <h2 className="title">One exercise or a routine</h2>
+            <h3 className="heading">A single exercise</h3>
             <p>
-              Prompts are one or two large words, such as “Higher” or “Slower”,
-              so you can read them from a few steps away. They’re also spoken
-              aloud, and you can turn the voice off.
+              Your phone records it, so the full report can show your movement
+              beside the reference.
             </p>
+            <h3 className="heading">A routine</h3>
             <p>
-              Follow a suggestion only if it’s comfortable. If you pause after a suggestion about your position, a picture compares it with the guide’s.
+              Do several exercises with rests in between, in about 3 to 5
+              minutes. A routine needs the camera but isn’t recorded, so you get
+              results for each exercise without a video.
             </p>
+            <Link
+              href={features.practice.path}
+              prefetch={false}
+              className="link"
+            >
+              <span>{features.practice.link}</span>
+            </Link>
           </div>
           <Crop
-            picture={pictures.prompt}
-            alt="The lower half of the exercise screen. A large prompt reads “Higher”, with “Raise your arms a little higher” and “Only if comfortable” below it."
+            picture={pictures.routines}
+            alt="Four routines: Seated foundation and Seated mobility, about 5 minutes each and seated, and Full body, about 4 minutes, and Supported standing, about 3 minutes, which include standing."
           />
         </div>
       </section>
 
-      <section className="passage">
-        <div className="wrap split split--picture split--turned">
-          <div className="prose">
-            <h2 className="title">Review your session</h2>
-            <p>
-              The report for an exercise starts with your repetitions and time.
-              It compares your range of motion, pace, and smoothness with a
-              reference movement, and it may suggest one thing to focus on next
-              time. Your recording plays beside the reference, which is an instructor’s video or a moving figure.
-            </p>
-            <p>
-              The movement match score shows how closely your movement matched
-              the reference. It isn’t a measure of health, a clinical
-              assessment, or physical therapy. Most exercises don’t have a score, because their reference movement is an estimate.
-            </p>
-          </div>
-          <Crop
-            picture={pictures.comparison}
-            alt="The video comparison in a report. The recording and the reference video are side by side, above a timeline of three repetitions and controls to play them."
-          />
-        </div>
-      </section>
-
-      <section className="passage">
+      <section id="before-you-begin" className="band">
         <div className="wrap">
-          <h2 className="title">Video, results, and AI summaries</h2>
-          <div className="pairs">
-            <div>
-              <h3 className="heading">Your video and results</h3>
-              <p>
-                Camera images and body positions are processed on your phone and
-                then discarded. A single exercise is recorded on your phone for
-                its report. ParkiWell deletes the recording when you close the
-                report, so save a copy first if you want to keep it.
-              </p>
-              <p>
-                The body tracking software is Google MediaPipe. It sends Google
-                technical data about its use, and never your images, video, or
-                body positions. Motion Coach asks for your agreement before you use it for the first time.
-              </p>
-              <p>
-                Your results, such as scores and joint angles, are stored on your
-                phone. If you have an account, they’re also backed up unless you
-                turn that off.
-              </p>
-            </div>
-            <div>
-              <h3 className="heading">Exercises and routines</h3>
-              <p>
-                Do one exercise at a time, or choose a routine that combines
-                several with rests in between. Routines take about 3 to 5
-                minutes. They end with results for each exercise and have no
-                video comparison, because ParkiWell doesn’t record them.
-              </p>
-            </div>
-            <div>
-              <h3 className="heading">Optional AI summaries</h3>
-              <p>
-                If you have an account, you can turn on short AI summaries of
-                your routines. They’re off until you allow them. ParkiWell then
-                sends the AI company Anthropic your scores, the number of
-                exercises and repetitions, your previous score for the same
-                routine, and the fact that ParkiWell is for people with
-                Parkinson’s. Your name, images, and video aren’t sent. AI can
-                make mistakes, and a summary isn’t medical advice.
-              </p>
-            </div>
+          <h2 className="title">Before you begin</h2>
+          <ul className="columns">
+            {safety.map(({ title, text }) => (
+              <li key={title}>
+                <h3 className="heading">{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="camera" className="passage">
+        <div className="wrap split">
+          <div>
+            <h2 className="title">Your camera and your results</h2>
+            <p className="lead">
+              Motion Coach asks for your agreement before it uses the camera.
+            </p>
+            <Link href="/privacy" className="link">
+              <span>Read the Privacy Policy</span>
+            </Link>
           </div>
+          <Facts items={data} />
         </div>
       </section>
 
       <Related
-        items={[
-          {
-            feature: "practice",
-            reason: "Follow movement and speech videos without the camera.",
-          },
-          {
-            feature: "symptoms",
-            reason: "Keep a record of how you feel from day to day.",
-          },
-        ]}
+        feature="practice"
+        reason="See how exercises and routines differ from guided videos."
+        help={{
+          id: "not-detected",
+          question: "What to do if Motion Coach can’t detect you",
+        }}
       />
       <Signup />
     </article>

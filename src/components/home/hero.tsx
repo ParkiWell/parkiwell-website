@@ -3,21 +3,17 @@ import { PreloadArt } from "@/components/art";
 import { LiveCloth } from "@/components/live-cloth";
 import { MotionButton } from "@/components/motion-button";
 import { SectionLink } from "@/components/section-link";
+import { phoneWidth } from "@/components/phone";
 import { screens } from "@/content/screens";
 import { launchLabel } from "@/lib/site";
 import { pictures } from "@/lib/pictures";
 
-const phoneSizes = "(min-width: 64rem) min(34vh, 21.5rem), 17rem";
-
 export function Hero() {
   return (
     <section className="hero">
-      <PreloadArt picture={screens.home.picture} sizes={phoneSizes} />
+      <PreloadArt picture={screens.home.picture} sizes={phoneWidth} />
       <div className="hero__cloth" aria-hidden="true">
-        <LiveCloth
-          picture={pictures["hero-cloth"]}
-          align={[1, 0.6]}
-        />
+        <LiveCloth picture={pictures["hero-cloth"]} align={[1, 0.6]} />
       </div>
       <div className="wrap hero__grid">
         <div className="hero__copy">
@@ -27,8 +23,8 @@ export function Hero() {
             Parkinson’s care.
           </h1>
           <p className="lead">
-            ParkiWell brings medication reminders, symptom tracking, and guided
-            practice together in one app for people living with Parkinson’s.
+            Keep track of medications and symptoms, follow guided exercises, and
+            review your records in one place.
           </p>
           <div className="hero__actions">
             <SectionLink href="/#get" className="button">
@@ -39,13 +35,12 @@ export function Hero() {
             </SectionLink>
           </div>
           <p className="small">
-            Coming to iPhone and Android in the United States.
+            Free, and coming to iPhone and Android in the United States.
           </p>
         </div>
         <AppDemo
+          turns
           coachHref="/#motion-coach"
-          pose={{ turn: -13, tilt: 2, sweep: 16, lean: 0.6 }}
-          sizes={phoneSizes}
           className="hero__demo"
         />
         <MotionButton className="hero__motion" />

@@ -77,13 +77,6 @@
 }
 
 @layer components {
-  .wrap {
-    width: 100%;
-    max-width: calc(var(--width) + 2 * var(--gutter));
-    margin-inline: auto;
-    padding-inline: var(--gutter);
-  }
-
   /*
    * Both versions of a themed picture are in the page. A picture that is not
    * displayed has no layout box, and browsers never request a lazy image
