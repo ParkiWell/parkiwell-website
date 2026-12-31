@@ -1,15 +1,6 @@
 /*
- * The hero is one lit scene in three layers: the cloth, the phone, and a strip
- * of cloth in front of it. The two pieces of cloth were rendered for a phone
- * in this place, so their size and position follow from `--scene`, the height
- * of that picture. See scripts/art/render.py.
+ * The cloth, on every page that has it, and the opening of the home page.
  */
-@property --unroll {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 170%;
-}
-
 @layer components {
   .cloth,
   .cloth > canvas,
@@ -27,10 +18,18 @@
   /*
    * The edges fade by these amounts. live-cloth.tsx reads the same names for
    * its canvas, because masking a canvas again on every frame is slow.
+   *
+   * `--rise` is where the top is fully visible, `--side` is the strength at the
+   * left edge, and `--side-from` and `--side-to` are where the left side starts
+   * and stops fading.
    */
   .cloth .art {
-    -webkit-mask-image: linear-gradient(#000 var(--fall-from, 100%), rgb(0 0 0 / var(--fall-part, 1)) var(--fall-middle, 100%), transparent var(--fall-to, 101%)), linear-gradient(90deg, rgb(0 0 0 / var(--side, 1)) 8%, #000 52%);
-    mask-image: linear-gradient(#000 var(--fall-from, 100%), rgb(0 0 0 / var(--fall-part, 1)) var(--fall-middle, 100%), transparent var(--fall-to, 101%)), linear-gradient(90deg, rgb(0 0 0 / var(--side, 1)) 8%, #000 52%);
+    -webkit-mask-image:
+      linear-gradient(rgb(0 0 0 / var(--crown, 1)), #000 var(--rise, 0%), #000 var(--fall-from, 100%), rgb(0 0 0 / var(--fall-part, 1)) var(--fall-middle, 100%), transparent var(--fall-to, 101%)),
+      linear-gradient(90deg, rgb(0 0 0 / var(--side, 1)) var(--side-from, 8%), #000 var(--side-to, 52%));
+    mask-image:
+      linear-gradient(rgb(0 0 0 / var(--crown, 1)), #000 var(--rise, 0%), #000 var(--fall-from, 100%), rgb(0 0 0 / var(--fall-part, 1)) var(--fall-middle, 100%), transparent var(--fall-to, 101%)),
+      linear-gradient(90deg, rgb(0 0 0 / var(--side, 1)) var(--side-from, 8%), #000 var(--side-to, 52%));
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
   }
@@ -47,263 +46,243 @@
     visibility: hidden;
   }
 
+  /* Opening. The light falls behind the phone and never on the text. */
   .hero {
-    --phone: min(74vw, 20rem);
-    --scene: calc(var(--phone) / 0.388);
     position: relative;
+    isolation: isolate;
     overflow: clip;
+    background:
+      linear-gradient(transparent calc(100% - 10rem), var(--page)),
+      radial-gradient(40rem 40rem at 60% 72%, var(--light), var(--light-far) 42%, transparent 78%);
   }
 
-  .hero .phone {
-    --phone: inherit;
+  .hero__cloth {
+    position: absolute;
+    z-index: -1;
+    inset: 36rem 0 auto -20%;
+    height: 44rem;
+    --crown: 0;
+    --rise: 14%;
+    --fall-from: 70%;
+    --fall-middle: 86%;
+    --fall-part: 0.4;
+    --fall-to: 100%;
   }
 
-  .hero__copy {
-    position: relative;
-    z-index: 2;
-    padding-top: calc(var(--header) + clamp(2.25rem, 8vw, 4.5rem));
-    text-align: center;
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-block: calc(var(--header) + 1.75rem) 3rem;
   }
 
-  .hero__copy h1 {
-    max-width: 9em;
-    margin-inline: auto;
-  }
-
-  .hero__copy .lead {
-    max-width: 33rem;
-    margin: 1.5rem auto 0;
+  .hero .lead {
+    margin-top: 1rem;
   }
 
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 0.75rem 1.75rem;
-    margin: 2rem 0 1rem;
+    gap: 0.25rem 1.5rem;
+    margin: 1.5rem 0 0.5rem;
   }
 
-  /* Links and small text can cross the cloth, so they use the darkest color. */
-  .hero .link,
-  .hero .small {
-    color: var(--ink);
+  .hero__motion {
+    display: none;
   }
 
-  .hero__cloth {
-    position: absolute;
-    bottom: 0;
-    left: calc(50% - 1.1824 * var(--scene));
-    width: calc(1.6 * var(--scene));
-    height: var(--scene);
-    --fall-from: 78%;
-    --fall-middle: 89%;
-    --fall-part: 0.5;
-    --fall-to: 100%;
-  }
-
-  .hero__scene {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    margin-top: 2.5rem;
-    padding-bottom: 3.5rem;
-  }
-
-  .hero__front {
-    position: absolute;
-    top: calc(var(--phone) * 1.043 - 0.51 * var(--scene));
-    left: calc(50% - 1.1824 * var(--scene));
-    z-index: 1;
-    width: calc(1.6 * var(--scene));
-    height: var(--scene);
-    --fall-from: 84%;
-    --fall-middle: 92%;
-    --fall-part: 0.5;
-    --fall-to: 100%;
-    pointer-events: none;
-  }
-
-  .hero__hint {
-    position: relative;
-    z-index: 2;
-    max-width: 22rem;
-    margin-top: 2.25rem;
-    padding-inline: 1rem;
-    text-align: center;
-  }
-
-  /* Between phones and laptops, the cloth ends inside the window. */
-  @media (min-width: 46rem) and (max-width: 68.74rem) {
-    .hero__cloth,
-    .hero__front {
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 80%, transparent);
-      mask-image: linear-gradient(90deg, transparent, #000 14%, #000 80%, transparent);
-    }
-  }
-
-  /* Small laptops: the text beside the phone. */
-  @media (min-width: 56rem) and (max-width: 68.74rem) {
+  @media (min-width: 64rem) {
     .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      background:
+        linear-gradient(transparent calc(100% - 10rem), var(--page)),
+        radial-gradient(62rem 46rem at 80% 34%, var(--light), var(--light-far) 42%, transparent 78%);
+    }
+
+    .hero__grid {
+      position: relative;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 27.25rem);
       align-items: center;
-      padding-top: var(--header);
+      gap: 3rem;
+      min-height: clamp(44rem, 100svh, 62rem);
+      padding-block: calc(var(--header) + 1.5rem) 1.5rem;
     }
 
-    .hero__cloth {
-      left: calc(75% - 1.1824 * var(--scene));
-    }
-
-    .hero__copy {
-      padding-block: 2rem;
-      padding-right: 0;
-      text-align: left;
-    }
-
-    .hero__copy h1,
-    .hero__copy .lead {
-      margin-inline: 0;
-    }
-
-    .hero__copy h1 {
-      font-size: clamp(3.25rem, 6.3vw, 4.25rem);
+    .hero .lead {
+      max-width: 30rem;
+      margin-top: 1.5rem;
     }
 
     .hero__actions {
-      justify-content: flex-start;
-    }
-  }
-
-  @media (min-width: 68.75rem) {
-    .hero {
-      --scene: clamp(42.5rem, 100svh, 73.75rem);
-      --phone: calc(var(--scene) * 0.388);
-      display: flex;
-      align-items: center;
-      height: var(--scene);
+      gap: 0.75rem 1.75rem;
+      margin: 2rem 0 0.75rem;
     }
 
-    /* Only the text and the phone take the pointer. */
-    .hero__copy {
-      padding-top: calc(var(--header) * 0.72);
-      padding-bottom: 1rem;
-      pointer-events: none;
-      text-align: left;
-    }
-
-    .hero__copy > * {
-      pointer-events: auto;
-    }
-
-    .hero__copy h1 {
-      max-width: 7.6em;
-      margin-inline: 0;
-    }
-
-    .hero__copy .lead {
-      max-width: 29rem;
-      margin-inline: 0;
-      margin-top: 1.875rem;
-    }
-
-    .hero__actions {
-      justify-content: flex-start;
-      margin-top: 2.25rem;
-    }
-
-    /* The cloth fills the section, and is fainter behind the text. */
+    /* The strands start beside the text and pass behind the phone. */
     .hero__cloth {
-      inset: 0;
-      width: auto;
+      inset: 0 0 0 38%;
       height: auto;
-      --side: 0.5;
+      --side: 0;
+      --side-from: 2%;
+      --side-to: 40%;
     }
 
-    .hero__scene {
+    .hero__motion.motion-button {
       position: absolute;
-      inset: 0;
-      display: block;
-      margin: 0;
-      padding: 0;
-      pointer-events: none;
+      bottom: 1.25rem;
+      left: var(--gutter);
+      display: inline-flex;
     }
 
-    .hero__phone {
-      position: absolute;
-      top: 51%;
-      right: calc(0.4176 * var(--scene));
-      margin: calc(var(--phone) * -1.043) calc(var(--phone) / -2) 0 0;
-      pointer-events: auto;
-    }
-
-    .hero__front {
-      top: 0;
-      right: 0;
-      left: auto;
-    }
-
-    .hero__hint {
-      position: absolute;
-      right: calc(0.4176 * var(--scene));
-      bottom: 1.5rem;
-      width: max-content;
-      max-width: none;
-      margin: 0;
-      padding: 0;
-      transform: translateX(50%);
-    }
-  }
-
-  /* Taller windows than the picture leave the phone near the text. */
-  @media (min-width: 68.75rem) and (max-aspect-ratio: 13/9) {
-    .hero {
-      --scene: clamp(42.5rem, 69vw, 73.75rem);
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .hero__cloth .cloth {
-      animation: unroll 2.1s 0.1s var(--glide) backwards;
-    }
-
-    .hero__phone > * {
-      animation: rise 1.5s var(--settle) both;
-    }
-
-    /* The text leaves a little sooner than the scene as the page scrolls. */
-    @supports (animation-timeline: scroll()) {
-      .hero__copy {
-        animation: drift-up linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 100vh;
+    @media (prefers-reduced-motion: reduce), (scripting: none) {
+      .hero__motion.motion-button {
+        display: none;
       }
     }
   }
 
-  /* The mask exists only while the cloth unrolls. */
-  @keyframes unroll {
-    from {
-      --unroll: 30%;
-      -webkit-mask-image: linear-gradient(76deg, #000 calc(var(--unroll) - 45%), transparent var(--unroll));
-      mask-image: linear-gradient(76deg, #000 calc(var(--unroll) - 45%), transparent var(--unroll));
+  @media (min-width: 80rem) {
+    .hero__grid {
+      padding-right: calc(var(--gutter) + 4vw);
     }
-    to {
-      --unroll: 170%;
-      -webkit-mask-image: linear-gradient(76deg, #000 calc(var(--unroll) - 45%), transparent var(--unroll));
-      mask-image: linear-gradient(76deg, #000 calc(var(--unroll) - 45%), transparent var(--unroll));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__cloth {
+      animation: appear 0.7s var(--glide) backwards;
+    }
+
+    .hero__demo .phone > * {
+      animation: rise 1.2s var(--settle) both;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
     }
   }
 
   @keyframes rise {
     from {
-      translate: 0 2.5rem;
+      translate: 0 1.75rem;
     }
   }
 
-  @keyframes drift-up {
-    to {
-      transform: translateY(-3.5rem);
+  /* The interactive phone, with what to try below it */
+
+  .demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1.25rem;
+  }
+
+  .demo .phone {
+    --phone: min(17rem, 85vw);
+  }
+
+  .demo__panel {
+    width: 100%;
+    max-width: 29rem;
+  }
+
+  .demo__tasks {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .demo__tasks button {
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border-radius: 99px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--edge);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.25s var(--glide);
+  }
+
+  .demo__tasks button:hover {
+    background: var(--drop);
+    color: var(--drop-ink);
+  }
+
+  /* One line for the result, with room for two so that nothing jumps. */
+  .demo__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    align-items: center;
+    justify-content: center;
+    gap: 0 0.75rem;
+    min-height: 5.5rem;
+    margin-top: 0.375rem;
+    color: var(--ink);
+    font-size: 1rem;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .demo__line p {
+    padding-block: 0.6875rem;
+  }
+
+  .demo__line p[role="status"] {
+    font-weight: 600;
+  }
+
+  .demo__line p:empty,
+  .demo__line p:has(> .sr-only) {
+    padding: 0;
+  }
+
+  .demo__reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    color: var(--link);
+    font-weight: 600;
+  }
+
+  .demo__reset svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .demo__reset:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (max-width: 27.49rem) {
+    .demo__tasks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+    }
+
+    .demo__tasks :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 22.49rem) {
+    .demo__tasks {
+      grid-template-columns: 1fr;
+    }
+
+    .demo__tasks button {
+      min-height: 3rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .hero__demo .phone {
+      --phone: clamp(17rem, 34svh, 21.5rem);
     }
   }
 }

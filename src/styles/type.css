@@ -1,50 +1,66 @@
 /*
  * One family at a few sizes. Large text is medium weight, so size carries the
  * hierarchy and bold is left for controls and labels.
+ *
+ * The limit of 14vw applies only when a visitor has set a very large text size,
+ * where a long word would otherwise be wider than a phone.
  */
 @layer components {
+  /* The headline of the home page. */
   .display {
-    font-size: clamp(min(2.875rem, 12.2vw), 1.25rem + 5.1vw, 6rem);
-    font-weight: 500;
-    line-height: 0.99;
-    letter-spacing: -0.04em;
-  }
-
-  .title-large {
-    font-size: clamp(min(2.625rem, 11.6vw), 1.5rem + 3.7vw, 5rem);
+    font-size: min(14vw, clamp(2.25rem, 1.75rem + 3.05vw, 4.75rem));
     font-weight: 500;
     line-height: 1.02;
-    letter-spacing: -0.038em;
+    letter-spacing: -0.036em;
+  }
+
+  /* The heading at the top of any other page. */
+  .page-title {
+    font-size: min(14vw, clamp(2.125rem, 1.7rem + 1.9vw, 3.75rem));
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: -0.034em;
   }
 
   .title {
-    font-size: clamp(2.125rem, 1.5rem + 1.95vw, 3.375rem);
+    font-size: min(14vw, clamp(1.875rem, 1.55rem + 1.4vw, 3rem));
     font-weight: 500;
-    line-height: 1.07;
-    letter-spacing: -0.032em;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  /* The name of a legal document, which can be long. */
+  .doc-title {
+    font-size: min(14vw, clamp(1.75rem, 1.55rem + 0.85vw, 2.5rem));
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.026em;
   }
 
   .heading {
-    font-size: clamp(1.4375rem, 1.3rem + 0.5vw, 1.75rem);
+    font-size: clamp(1.25rem, 1.18rem + 0.3vw, 1.5rem);
     font-weight: 550;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    line-height: 1.25;
+    letter-spacing: -0.018em;
+  }
+
+  .story {
+    font-size: clamp(1.25rem, 1.12rem + 0.6vw, 1.625rem);
+    font-weight: 450;
+    line-height: 1.45;
+    letter-spacing: -0.014em;
   }
 
   .lead {
-    font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
-    line-height: 1.5;
-    letter-spacing: -0.008em;
+    max-width: 31rem;
     color: var(--muted);
-  }
-
-  .body {
-    color: var(--muted);
+    font-size: clamp(1.125rem, 1.07rem + 0.25vw, 1.3125rem);
+    line-height: 1.52;
   }
 
   .small {
+    color: var(--muted);
     font-size: 1rem;
     line-height: 1.5;
-    color: var(--muted);
   }
 }

@@ -58,6 +58,12 @@ export const Moon = (props: IconProps) => (
   </Base>
 );
 
+export const Restart = (props: IconProps) => (
+  <Base {...props}>
+    <path d="M5 12a7 7 0 1 0 2.2-5.1M5 4.5V8.4h3.9" />
+  </Base>
+);
+
 export const Play = (props: IconProps) => (
   <Base fill="currentColor" {...props}>
     <path d="M8.5 6v12l9.5-6-9.5-6Z" />

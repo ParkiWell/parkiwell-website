@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Art } from "@/components/art";
+import { Layers } from "@/components/layers";
 import { screens } from "@/content/screens";
 
 /** The five levels, as captures of the same screen with each one selected. */
@@ -13,43 +14,42 @@ const levels = [
   { name: "Very severe", screen: screens["log-5"] },
 ] as const;
 
-/** The app's severity list, cut from its screen, with buttons that work. */
+/** The app's severity list, cut from its screen, for visitors to try. */
 export function Severity() {
   const [level, setLevel] = useState(1);
-  const [seen, setSeen] = useState([1]);
 
   return (
-    <div className="severity" role="group" aria-label="Severity of a symptom">
-      {seen.map((index) => (
-        <div
-          key={index}
+    <div className="rate">
+      <p className="invite">
+        Select a level to see how the app describes it.
+      </p>
+      <div className="severity" role="group" aria-label="Severity">
+        <Layers
+          current={String(level)}
           className="severity__level"
-          data-shown={index === level || undefined}
-          aria-hidden={index !== level}
-        >
-          <Art
-            picture={levels[index].screen.picture}
-            alt={`The severity list in the app, with ${levels[index].name.toLowerCase()} selected.`}
-            sizes="(min-width: 48rem) min(52vw, 46rem), 104vw"
-          />
+          picture={(index) => {
+            const { name, screen } = levels[Number(index)];
+            return (
+              <Art
+                picture={screen.picture}
+                alt={`The severity list in the app, with ${name.toLowerCase()} selected.`}
+                sizes="25.25rem"
+              />
+            );
+          }}
+        />
+        <div className="severity__spots">
+          {levels.map(({ name }, index) => (
+            <button
+              key={name}
+              type="button"
+              className="app-spot"
+              aria-label={name}
+              aria-pressed={index === level}
+              onClick={() => setLevel(index)}
+            />
+          ))}
         </div>
-      ))}
-      <div className="severity__spots">
-        {levels.map(({ name }, index) => (
-          <button
-            key={name}
-            type="button"
-            className="app-spot"
-            aria-label={name}
-            aria-pressed={index === level}
-            onClick={() => {
-              setLevel(index);
-              setSeen((before) =>
-                before.includes(index) ? before : [...before, index],
-              );
-            }}
-          />
-        ))}
       </div>
     </div>
   );

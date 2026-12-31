@@ -7,6 +7,8 @@ export type Picture = {
   height: number;
   /** The corners of the card in the picture, as a CSS value. */
   radius?: string;
+  /** Whether it is a part of a page in the app, without a card around it. */
+  isPage?: boolean;
   light: PictureFiles;
   /** Missing when the picture is the same in both themes. */
   dark?: PictureFiles;
@@ -23,18 +25,6 @@ export const pictures = {
     "dark": {
       "avif": "/art/hero-cloth-dark-1200-a85acaf1.avif 1200w, /art/hero-cloth-dark-1800-ae9a5c8c.avif 1800w, /art/hero-cloth-dark-2400-541b27bf.avif 2400w",
       "src": "/art/hero-cloth-dark-1800-313cfcef.webp"
-    }
-  },
-  "hero-front": {
-    "width": 2400,
-    "height": 1500,
-    "light": {
-      "avif": "/art/hero-front-light-1200-7b2e0d03.avif 1200w, /art/hero-front-light-1800-cae62d91.avif 1800w",
-      "src": "/art/hero-front-light-1200-468a4b51.webp"
-    },
-    "dark": {
-      "avif": "/art/hero-front-dark-1200-23ffcba7.avif 1200w, /art/hero-front-dark-1800-96d101fc.avif 1800w",
-      "src": "/art/hero-front-dark-1200-03acabdd.webp"
     }
   },
   "coach-cloth": {
@@ -61,18 +51,6 @@ export const pictures = {
       "src": "/art/closing-cloth-dark-1800-2b56b7d1.webp"
     }
   },
-  "page-cloth": {
-    "width": 2000,
-    "height": 1500,
-    "light": {
-      "avif": "/art/page-cloth-light-900-f9cdf806.avif 900w, /art/page-cloth-light-1400-5ae1f525.avif 1400w",
-      "src": "/art/page-cloth-light-900-0bb828f9.webp"
-    },
-    "dark": {
-      "avif": "/art/page-cloth-dark-900-66a73c8a.avif 900w, /art/page-cloth-dark-1400-258617af.avif 1400w",
-      "src": "/art/page-cloth-dark-900-ce9f0978.webp"
-    }
-  },
   "mark": {
     "width": 900,
     "height": 900,
@@ -97,6 +75,18 @@ export const pictures = {
       "src": "/art/app-home-dark-720-2c139e61.webp"
     }
   },
+  "app-home-saved": {
+    "width": 1206,
+    "height": 2622,
+    "light": {
+      "avif": "/art/app-home-saved-light-390-82cbe342.avif 390w, /art/app-home-saved-light-720-660e7fe3.avif 720w, /art/app-home-saved-light-1206-18a03064.avif 1206w",
+      "src": "/art/app-home-saved-light-720-d084f342.webp"
+    },
+    "dark": {
+      "avif": "/art/app-home-saved-dark-390-ce384b8c.avif 390w, /art/app-home-saved-dark-720-ae7ee118.avif 720w, /art/app-home-saved-dark-1206-135d8468.avif 1206w",
+      "src": "/art/app-home-saved-dark-720-336a86f6.webp"
+    }
+  },
   "app-home-taken": {
     "width": 1206,
     "height": 2622,
@@ -109,16 +99,64 @@ export const pictures = {
       "src": "/art/app-home-taken-dark-720-52f80e63.webp"
     }
   },
-  "app-home-saved": {
+  "app-home-taken-next": {
     "width": 1206,
     "height": 2622,
     "light": {
-      "avif": "/art/app-home-saved-light-390-82cbe342.avif 390w, /art/app-home-saved-light-720-660e7fe3.avif 720w, /art/app-home-saved-light-1206-18a03064.avif 1206w",
-      "src": "/art/app-home-saved-light-720-d084f342.webp"
+      "avif": "/art/app-home-taken-next-light-390-fd975502.avif 390w, /art/app-home-taken-next-light-720-6e8e1cea.avif 720w, /art/app-home-taken-next-light-1206-108c5301.avif 1206w",
+      "src": "/art/app-home-taken-next-light-720-de525f68.webp"
     },
     "dark": {
-      "avif": "/art/app-home-saved-dark-390-ce384b8c.avif 390w, /art/app-home-saved-dark-720-ae7ee118.avif 720w, /art/app-home-saved-dark-1206-135d8468.avif 1206w",
-      "src": "/art/app-home-saved-dark-720-336a86f6.webp"
+      "avif": "/art/app-home-taken-next-dark-390-0759a2f3.avif 390w, /art/app-home-taken-next-dark-720-dc31664d.avif 720w, /art/app-home-taken-next-dark-1206-c88609a7.avif 1206w",
+      "src": "/art/app-home-taken-next-dark-720-3f3b9347.webp"
+    }
+  },
+  "app-home-taken-saved": {
+    "width": 1206,
+    "height": 2622,
+    "light": {
+      "avif": "/art/app-home-taken-saved-light-390-f65ef726.avif 390w, /art/app-home-taken-saved-light-720-aba881c4.avif 720w, /art/app-home-taken-saved-light-1206-3bb0c6de.avif 1206w",
+      "src": "/art/app-home-taken-saved-light-720-bffd109c.webp"
+    },
+    "dark": {
+      "avif": "/art/app-home-taken-saved-dark-390-d9483e9f.avif 390w, /art/app-home-taken-saved-dark-720-44d37f4f.avif 720w, /art/app-home-taken-saved-dark-1206-0a4f2a00.avif 1206w",
+      "src": "/art/app-home-taken-saved-dark-720-bc59046f.webp"
+    }
+  },
+  "app-home-skipped": {
+    "width": 1206,
+    "height": 2622,
+    "light": {
+      "avif": "/art/app-home-skipped-light-390-7ead29f9.avif 390w, /art/app-home-skipped-light-720-d8d5e9bc.avif 720w, /art/app-home-skipped-light-1206-faf3899a.avif 1206w",
+      "src": "/art/app-home-skipped-light-720-cbfdfc6d.webp"
+    },
+    "dark": {
+      "avif": "/art/app-home-skipped-dark-390-cc86a472.avif 390w, /art/app-home-skipped-dark-720-661acf23.avif 720w, /art/app-home-skipped-dark-1206-fa6ee4bc.avif 1206w",
+      "src": "/art/app-home-skipped-dark-720-75b1f1ef.webp"
+    }
+  },
+  "app-home-skipped-next": {
+    "width": 1206,
+    "height": 2622,
+    "light": {
+      "avif": "/art/app-home-skipped-next-light-390-344cfe56.avif 390w, /art/app-home-skipped-next-light-720-8437c336.avif 720w, /art/app-home-skipped-next-light-1206-e0038544.avif 1206w",
+      "src": "/art/app-home-skipped-next-light-720-691d0cc3.webp"
+    },
+    "dark": {
+      "avif": "/art/app-home-skipped-next-dark-390-b633cdfb.avif 390w, /art/app-home-skipped-next-dark-720-4bd4266b.avif 720w, /art/app-home-skipped-next-dark-1206-46611e44.avif 1206w",
+      "src": "/art/app-home-skipped-next-dark-720-826beb5e.webp"
+    }
+  },
+  "app-home-skipped-saved": {
+    "width": 1206,
+    "height": 2622,
+    "light": {
+      "avif": "/art/app-home-skipped-saved-light-390-465035c0.avif 390w, /art/app-home-skipped-saved-light-720-6052d74f.avif 720w, /art/app-home-skipped-saved-light-1206-ef4e16bf.avif 1206w",
+      "src": "/art/app-home-skipped-saved-light-720-6655c57d.webp"
+    },
+    "dark": {
+      "avif": "/art/app-home-skipped-saved-dark-390-7509e7b0.avif 390w, /art/app-home-skipped-saved-dark-720-40851417.avif 720w, /art/app-home-skipped-saved-dark-1206-6ac90af8.avif 1206w",
+      "src": "/art/app-home-skipped-saved-dark-720-5954f3a5.webp"
     }
   },
   "app-dose-sheet": {
@@ -157,28 +195,64 @@ export const pictures = {
       "src": "/art/app-health-taken-dark-720-bdc94867.webp"
     }
   },
-  "app-health-symptoms": {
+  "app-health-skipped": {
     "width": 1206,
     "height": 2622,
     "light": {
-      "avif": "/art/app-health-symptoms-light-390-b9be4761.avif 390w, /art/app-health-symptoms-light-720-9a942906.avif 720w, /art/app-health-symptoms-light-1206-38b33c36.avif 1206w",
-      "src": "/art/app-health-symptoms-light-720-a2942499.webp"
+      "avif": "/art/app-health-skipped-light-390-27f1a796.avif 390w, /art/app-health-skipped-light-720-250500bb.avif 720w, /art/app-health-skipped-light-1206-a1bc5f79.avif 1206w",
+      "src": "/art/app-health-skipped-light-720-9dc74eee.webp"
     },
     "dark": {
-      "avif": "/art/app-health-symptoms-dark-390-ee8f3060.avif 390w, /art/app-health-symptoms-dark-720-16475632.avif 720w, /art/app-health-symptoms-dark-1206-66eeb65e.avif 1206w",
-      "src": "/art/app-health-symptoms-dark-720-d36cf352.webp"
+      "avif": "/art/app-health-skipped-dark-390-5def7695.avif 390w, /art/app-health-skipped-dark-720-c3008fe9.avif 720w, /art/app-health-skipped-dark-1206-21d72362.avif 1206w",
+      "src": "/art/app-health-skipped-dark-720-4a23b81a.webp"
     }
   },
-  "app-health-symptoms-taken": {
+  "app-symptoms-due": {
     "width": 1206,
     "height": 2622,
     "light": {
-      "avif": "/art/app-health-symptoms-taken-light-390-0070b268.avif 390w, /art/app-health-symptoms-taken-light-720-4f1a60f0.avif 720w, /art/app-health-symptoms-taken-light-1206-8baa74b4.avif 1206w",
-      "src": "/art/app-health-symptoms-taken-light-720-fa8991b5.webp"
+      "avif": "/art/app-symptoms-due-light-390-b9be4761.avif 390w, /art/app-symptoms-due-light-720-9a942906.avif 720w, /art/app-symptoms-due-light-1206-38b33c36.avif 1206w",
+      "src": "/art/app-symptoms-due-light-720-a2942499.webp"
     },
     "dark": {
-      "avif": "/art/app-health-symptoms-taken-dark-390-a66c0d7c.avif 390w, /art/app-health-symptoms-taken-dark-720-74feda24.avif 720w, /art/app-health-symptoms-taken-dark-1206-ac3ec4ae.avif 1206w",
-      "src": "/art/app-health-symptoms-taken-dark-720-16487d57.webp"
+      "avif": "/art/app-symptoms-due-dark-390-ee8f3060.avif 390w, /art/app-symptoms-due-dark-720-16475632.avif 720w, /art/app-symptoms-due-dark-1206-66eeb65e.avif 1206w",
+      "src": "/art/app-symptoms-due-dark-720-d36cf352.webp"
+    }
+  },
+  "app-symptoms-due-saved": {
+    "width": 1206,
+    "height": 2622,
+    "light": {
+      "avif": "/art/app-symptoms-due-saved-light-390-4418ef8c.avif 390w, /art/app-symptoms-due-saved-light-720-e6dcb349.avif 720w, /art/app-symptoms-due-saved-light-1206-a8f29652.avif 1206w",
+      "src": "/art/app-symptoms-due-saved-light-720-29941a15.webp"
+    },
+    "dark": {
+      "avif": "/art/app-symptoms-due-saved-dark-390-826d27d9.avif 390w, /art/app-symptoms-due-saved-dark-720-794800d3.avif 720w, /art/app-symptoms-due-saved-dark-1206-934989ee.avif 1206w",
+      "src": "/art/app-symptoms-due-saved-dark-720-8bd4d425.webp"
+    }
+  },
+  "app-symptoms-done": {
+    "width": 1206,
+    "height": 2622,
+    "light": {
+      "avif": "/art/app-symptoms-done-light-390-a7680f90.avif 390w, /art/app-symptoms-done-light-720-049ead00.avif 720w, /art/app-symptoms-done-light-1206-71261e9a.avif 1206w",
+      "src": "/art/app-symptoms-done-light-720-f103a8cd.webp"
+    },
+    "dark": {
+      "avif": "/art/app-symptoms-done-dark-390-60d066bb.avif 390w, /art/app-symptoms-done-dark-720-f27c40fb.avif 720w, /art/app-symptoms-done-dark-1206-1b3c9784.avif 1206w",
+      "src": "/art/app-symptoms-done-dark-720-aa6d8319.webp"
+    }
+  },
+  "app-symptoms-done-saved": {
+    "width": 1206,
+    "height": 2622,
+    "light": {
+      "avif": "/art/app-symptoms-done-saved-light-390-0070b268.avif 390w, /art/app-symptoms-done-saved-light-720-4f1a60f0.avif 720w, /art/app-symptoms-done-saved-light-1206-8baa74b4.avif 1206w",
+      "src": "/art/app-symptoms-done-saved-light-720-fa8991b5.webp"
+    },
+    "dark": {
+      "avif": "/art/app-symptoms-done-saved-dark-390-a66c0d7c.avif 390w, /art/app-symptoms-done-saved-dark-720-74feda24.avif 720w, /art/app-symptoms-done-saved-dark-1206-ac3ec4ae.avif 1206w",
+      "src": "/art/app-symptoms-done-saved-dark-720-16487d57.webp"
     }
   },
   "app-log": {
@@ -457,137 +531,296 @@ export const pictures = {
       "src": "/art/app-report-3-dark-720-ca66b012.webp"
     }
   },
-  "dose": {
-    "width": 1086,
-    "height": 800,
-    "light": {
-      "avif": "/art/dose-light-480-a09574c1.avif 480w, /art/dose-light-1086-b4f864c9.avif 1086w",
-      "src": "/art/dose-light-480-72533ee9.webp"
-    },
-    "dark": {
-      "avif": "/art/dose-dark-480-b88f647e.avif 480w, /art/dose-dark-1086-3b825a5a.avif 1086w",
-      "src": "/art/dose-dark-480-2942c4e8.webp"
-    },
-    "radius": "7.55% / 10.25%"
-  },
   "today": {
     "width": 1182,
-    "height": 1380,
+    "height": 1418,
     "light": {
-      "avif": "/art/today-light-480-e57e88de.avif 480w, /art/today-light-1182-78de8f7d.avif 1182w",
-      "src": "/art/today-light-480-c430763b.webp"
+      "avif": "/art/today-light-394-8e46601c.avif 394w, /art/today-light-788-4eee9b8e.avif 788w, /art/today-light-1182-75777791.avif 1182w",
+      "src": "/art/today-light-788-12715825.webp"
     },
     "dark": {
-      "avif": "/art/today-dark-480-89047b6c.avif 480w, /art/today-dark-1182-0a2b9a91.avif 1182w",
-      "src": "/art/today-dark-480-5feef359.webp"
-    }
+      "avif": "/art/today-dark-394-9f911106.avif 394w, /art/today-dark-788-2f02eca7.avif 788w, /art/today-dark-1182-5969fd15.avif 1182w",
+      "src": "/art/today-dark-788-e2c5dca9.webp"
+    },
+    "isPage": true
   },
-  "week": {
-    "width": 1086,
-    "height": 966,
+  "first-medications": {
+    "width": 1182,
+    "height": 1124,
     "light": {
-      "avif": "/art/week-light-480-74fca743.avif 480w, /art/week-light-1086-43478592.avif 1086w",
-      "src": "/art/week-light-480-0ef77171.webp"
+      "avif": "/art/first-medications-light-394-e33ebdef.avif 394w, /art/first-medications-light-788-7c2ba67b.avif 788w, /art/first-medications-light-1182-a6206c11.avif 1182w",
+      "src": "/art/first-medications-light-788-3db9523a.webp"
     },
     "dark": {
-      "avif": "/art/week-dark-480-f869e81e.avif 480w, /art/week-dark-1086-f24d4805.avif 1086w",
-      "src": "/art/week-dark-480-a01e1347.webp"
+      "avif": "/art/first-medications-dark-394-7ae03a84.avif 394w, /art/first-medications-dark-788-47bbeb00.avif 788w, /art/first-medications-dark-1182-52c62305.avif 1182w",
+      "src": "/art/first-medications-dark-788-631bf363.webp"
     },
-    "radius": "6.54% / 7.35%"
+    "isPage": true
+  },
+  "first-symptoms": {
+    "width": 1182,
+    "height": 1010,
+    "light": {
+      "avif": "/art/first-symptoms-light-394-a22e2f51.avif 394w, /art/first-symptoms-light-788-dae74d8b.avif 788w, /art/first-symptoms-light-1182-821b254f.avif 1182w",
+      "src": "/art/first-symptoms-light-788-75c628b0.webp"
+    },
+    "dark": {
+      "avif": "/art/first-symptoms-dark-394-eb2d8c0d.avif 394w, /art/first-symptoms-dark-788-1dd1d0dc.avif 788w, /art/first-symptoms-dark-1182-dba10390.avif 1182w",
+      "src": "/art/first-symptoms-dark-788-c04ecd28.webp"
+    },
+    "isPage": true
+  },
+  "first-speech": {
+    "width": 1182,
+    "height": 1124,
+    "light": {
+      "avif": "/art/first-speech-light-394-aa5b702b.avif 394w, /art/first-speech-light-788-61571bf4.avif 788w, /art/first-speech-light-1182-d7287438.avif 1182w",
+      "src": "/art/first-speech-light-788-03e0b1cb.webp"
+    },
+    "dark": {
+      "avif": "/art/first-speech-dark-394-34cc34a5.avif 394w, /art/first-speech-dark-788-48c3ece1.avif 788w, /art/first-speech-dark-1182-eaa1b033.avif 1182w",
+      "src": "/art/first-speech-dark-788-62c2d68b.webp"
+    },
+    "isPage": true
   },
   "doses": {
     "width": 1182,
     "height": 716,
     "light": {
-      "avif": "/art/doses-light-480-034bbec8.avif 480w, /art/doses-light-1182-28119e83.avif 1182w",
-      "src": "/art/doses-light-480-e2fb00ab.webp"
+      "avif": "/art/doses-light-394-78680779.avif 394w, /art/doses-light-788-1759eb7b.avif 788w, /art/doses-light-1182-a7381f71.avif 1182w",
+      "src": "/art/doses-light-788-4412e566.webp"
     },
     "dark": {
-      "avif": "/art/doses-dark-480-cd4a9501.avif 480w, /art/doses-dark-1182-20e9b793.avif 1182w",
-      "src": "/art/doses-dark-480-650ec033.webp"
-    }
+      "avif": "/art/doses-dark-394-caf18a62.avif 394w, /art/doses-dark-788-3397da3c.avif 788w, /art/doses-dark-1182-1d72c492.avif 1182w",
+      "src": "/art/doses-dark-788-83dfd3e7.webp"
+    },
+    "isPage": true
+  },
+  "medication": {
+    "width": 1182,
+    "height": 2160,
+    "light": {
+      "avif": "/art/medication-light-394-d6733082.avif 394w, /art/medication-light-788-f734bf49.avif 788w, /art/medication-light-1182-c79e81de.avif 1182w",
+      "src": "/art/medication-light-788-2f99c770.webp"
+    },
+    "dark": {
+      "avif": "/art/medication-dark-394-431af308.avif 394w, /art/medication-dark-788-c2f1391c.avif 788w, /art/medication-dark-1182-3b2abcd6.avif 1182w",
+      "src": "/art/medication-dark-788-7e4e037b.webp"
+    },
+    "isPage": true
   },
   "trend": {
     "width": 1038,
-    "height": 950,
+    "height": 1000,
     "light": {
-      "avif": "/art/trend-light-480-5d04157e.avif 480w, /art/trend-light-1038-226275aa.avif 1038w",
-      "src": "/art/trend-light-480-8db7a7a6.webp"
+      "avif": "/art/trend-light-346-1553e2b1.avif 346w, /art/trend-light-692-f6447154.avif 692w, /art/trend-light-1038-c45618b5.avif 1038w",
+      "src": "/art/trend-light-692-b2a08673.webp"
     },
     "dark": {
-      "avif": "/art/trend-dark-480-111437c8.avif 480w, /art/trend-dark-1038-0781f15f.avif 1038w",
-      "src": "/art/trend-dark-480-cecba9ca.webp"
+      "avif": "/art/trend-dark-346-14a54b06.avif 346w, /art/trend-dark-692-321407b4.avif 692w, /art/trend-dark-1038-06e16f49.avif 1038w",
+      "src": "/art/trend-dark-692-fd0f2663.webp"
     }
   },
-  "goals": {
-    "width": 1086,
-    "height": 750,
+  "entries": {
+    "width": 1182,
+    "height": 780,
     "light": {
-      "avif": "/art/goals-light-480-352a4f9a.avif 480w, /art/goals-light-1086-4b9d238b.avif 1086w",
-      "src": "/art/goals-light-480-529d37a0.webp"
+      "avif": "/art/entries-light-394-370e5af0.avif 394w, /art/entries-light-788-fc64a554.avif 788w, /art/entries-light-1182-4cc52a65.avif 1182w",
+      "src": "/art/entries-light-788-d4482796.webp"
     },
     "dark": {
-      "avif": "/art/goals-dark-480-37431027.avif 480w, /art/goals-dark-1086-79b2fb2d.avif 1086w",
-      "src": "/art/goals-dark-480-0bacd655.webp"
+      "avif": "/art/entries-dark-394-08ad5eea.avif 394w, /art/entries-dark-788-420f2d47.avif 788w, /art/entries-dark-1182-4e20d00f.avif 1182w",
+      "src": "/art/entries-dark-788-4d2a5cbd.webp"
     },
-    "radius": "6.54% / 9.47%"
+    "isPage": true
   },
   "calendar": {
     "width": 1086,
     "height": 954,
     "light": {
-      "avif": "/art/calendar-light-480-311e347b.avif 480w, /art/calendar-light-1086-bd222948.avif 1086w",
-      "src": "/art/calendar-light-480-ac276511.webp"
+      "avif": "/art/calendar-light-362-8abbd93f.avif 362w, /art/calendar-light-724-79d043be.avif 724w, /art/calendar-light-1086-4ad1dc74.avif 1086w",
+      "src": "/art/calendar-light-724-3e0a8b6c.webp"
     },
     "dark": {
-      "avif": "/art/calendar-dark-480-e1841d38.avif 480w, /art/calendar-dark-1086-e5ea33eb.avif 1086w",
-      "src": "/art/calendar-dark-480-6dba97eb.webp"
+      "avif": "/art/calendar-dark-362-db6ccee9.avif 362w, /art/calendar-dark-724-2a9415af.avif 724w, /art/calendar-dark-1086-91abc523.avif 1086w",
+      "src": "/art/calendar-dark-724-ee4f7485.webp"
     },
     "radius": "6.54% / 7.44%"
   },
+  "ways": {
+    "width": 1182,
+    "height": 980,
+    "light": {
+      "avif": "/art/ways-light-394-60d0cfd8.avif 394w, /art/ways-light-788-9a81499d.avif 788w, /art/ways-light-1182-cc9c1d8a.avif 1182w",
+      "src": "/art/ways-light-788-619a4bde.webp"
+    },
+    "dark": {
+      "avif": "/art/ways-dark-394-3c63a0ad.avif 394w, /art/ways-dark-788-fab022cc.avif 788w, /art/ways-dark-1182-f719a5ce.avif 1182w",
+      "src": "/art/ways-dark-788-f2d6e2bf.webp"
+    },
+    "isPage": true
+  },
+  "comparison": {
+    "width": 1086,
+    "height": 1690,
+    "light": {
+      "avif": "/art/comparison-light-362-e0ca05b2.avif 362w, /art/comparison-light-724-dc213ddf.avif 724w, /art/comparison-light-1086-21b83919.avif 1086w",
+      "src": "/art/comparison-light-724-50884817.webp"
+    },
+    "dark": {
+      "avif": "/art/comparison-dark-362-d982d976.avif 362w, /art/comparison-dark-724-f64d46ed.avif 724w, /art/comparison-dark-1086-e991d172.avif 1086w",
+      "src": "/art/comparison-dark-724-fe59d792.webp"
+    },
+    "radius": "6.54% / 4.20%"
+  },
+  "include": {
+    "width": 1086,
+    "height": 1004,
+    "light": {
+      "avif": "/art/include-light-362-9faf5506.avif 362w, /art/include-light-724-f53dca7a.avif 724w, /art/include-light-1086-2444ba53.avif 1086w",
+      "src": "/art/include-light-724-8fb2fea8.webp"
+    },
+    "dark": {
+      "avif": "/art/include-dark-362-090a8e58.avif 362w, /art/include-dark-724-0381605d.avif 724w, /art/include-dark-1086-dcbb4ab7.avif 1086w",
+      "src": "/art/include-dark-724-03457de6.webp"
+    },
+    "radius": "6.54% / 7.07%"
+  },
   "summary": {
     "width": 1038,
-    "height": 1590,
+    "height": 1258,
     "light": {
-      "avif": "/art/summary-light-480-0b04bdda.avif 480w, /art/summary-light-1038-1478c547.avif 1038w",
-      "src": "/art/summary-light-480-b0dcb8a9.webp"
+      "avif": "/art/summary-light-346-17e1b099.avif 346w, /art/summary-light-692-422601b6.avif 692w, /art/summary-light-1038-073fcff7.avif 1038w",
+      "src": "/art/summary-light-692-61a3e1d1.webp"
     },
     "dark": {
-      "avif": "/art/summary-dark-480-15fcbc33.avif 480w, /art/summary-dark-1038-0dbebcf8.avif 1038w",
-      "src": "/art/summary-dark-480-938760c1.webp"
+      "avif": "/art/summary-dark-346-c5dc2f2f.avif 346w, /art/summary-dark-692-1817cb51.avif 692w, /art/summary-dark-1038-bcc67e09.avif 1038w",
+      "src": "/art/summary-dark-692-faa31b4f.webp"
     }
   },
-  "report": {
+  "resources": {
     "width": 1182,
-    "height": 1420,
+    "height": 1486,
     "light": {
-      "avif": "/art/report-light-480-1cd1c442.avif 480w, /art/report-light-1182-6f2845d8.avif 1182w",
-      "src": "/art/report-light-480-3e3737f7.webp"
+      "avif": "/art/resources-light-394-a4bf9a60.avif 394w, /art/resources-light-788-596ec7eb.avif 788w, /art/resources-light-1182-4e7f2b05.avif 1182w",
+      "src": "/art/resources-light-788-1e384564.webp"
     },
     "dark": {
-      "avif": "/art/report-dark-480-440ba28c.avif 480w, /art/report-dark-1182-823a061f.avif 1182w",
-      "src": "/art/report-dark-480-6315ad7d.webp"
+      "avif": "/art/resources-dark-394-29f7f964.avif 394w, /art/resources-dark-788-1a41c851.avif 788w, /art/resources-dark-1182-39b5d4f8.avif 1182w",
+      "src": "/art/resources-dark-788-1db1df06.webp"
+    },
+    "isPage": true
+  },
+  "entry-1-due": {
+    "width": 1206,
+    "height": 200,
+    "light": {
+      "avif": "/art/entry-1-due-light-402-5c3d1c1f.avif 402w, /art/entry-1-due-light-804-e8304781.avif 804w, /art/entry-1-due-light-1206-d4580d9f.avif 1206w",
+      "src": "/art/entry-1-due-light-804-7e527e18.webp"
+    },
+    "dark": {
+      "avif": "/art/entry-1-due-dark-402-7eaaf495.avif 402w, /art/entry-1-due-dark-804-3ab01285.avif 804w, /art/entry-1-due-dark-1206-c2672f18.avif 1206w",
+      "src": "/art/entry-1-due-dark-804-6d11269d.webp"
     }
   },
-  "exercise": {
-    "width": 1086,
-    "height": 1276,
+  "entry-1-done": {
+    "width": 1206,
+    "height": 200,
     "light": {
-      "avif": "/art/exercise-light-480-1ed86927.avif 480w, /art/exercise-light-1086-32c203da.avif 1086w",
-      "src": "/art/exercise-light-480-d87a1950.webp"
+      "avif": "/art/entry-1-done-light-402-410db855.avif 402w, /art/entry-1-done-light-804-4fe39b10.avif 804w, /art/entry-1-done-light-1206-8e7e3a27.avif 1206w",
+      "src": "/art/entry-1-done-light-804-854548ca.webp"
     },
     "dark": {
-      "avif": "/art/exercise-dark-480-de1200c1.avif 480w, /art/exercise-dark-1086-1809e8b7.avif 1086w",
-      "src": "/art/exercise-dark-480-a9fe0a4a.webp"
+      "avif": "/art/entry-1-done-dark-402-90c84ae2.avif 402w, /art/entry-1-done-dark-804-0856411e.avif 804w, /art/entry-1-done-dark-1206-f0a5d674.avif 1206w",
+      "src": "/art/entry-1-done-dark-804-e8e35dc1.webp"
+    }
+  },
+  "entry-3-due": {
+    "width": 1206,
+    "height": 200,
+    "light": {
+      "avif": "/art/entry-3-due-light-402-f9818871.avif 402w, /art/entry-3-due-light-804-b9e448bd.avif 804w, /art/entry-3-due-light-1206-191db647.avif 1206w",
+      "src": "/art/entry-3-due-light-804-dcc2fce2.webp"
     },
-    "radius": "7.55% / 6.43%"
+    "dark": {
+      "avif": "/art/entry-3-due-dark-402-fb1c1afe.avif 402w, /art/entry-3-due-dark-804-b3842c77.avif 804w, /art/entry-3-due-dark-1206-2500bc48.avif 1206w",
+      "src": "/art/entry-3-due-dark-804-1ba43bcf.webp"
+    }
+  },
+  "entry-3-done": {
+    "width": 1206,
+    "height": 200,
+    "light": {
+      "avif": "/art/entry-3-done-light-402-12fbaa57.avif 402w, /art/entry-3-done-light-804-af4db252.avif 804w, /art/entry-3-done-light-1206-91d1b028.avif 1206w",
+      "src": "/art/entry-3-done-light-804-70f8aaad.webp"
+    },
+    "dark": {
+      "avif": "/art/entry-3-done-dark-402-5a784e1c.avif 402w, /art/entry-3-done-dark-804-2ada18eb.avif 804w, /art/entry-3-done-dark-1206-0c6236a0.avif 1206w",
+      "src": "/art/entry-3-done-dark-804-632de558.webp"
+    }
+  },
+  "entry-4-due": {
+    "width": 1206,
+    "height": 200,
+    "light": {
+      "avif": "/art/entry-4-due-light-402-d900a21a.avif 402w, /art/entry-4-due-light-804-5f39348c.avif 804w, /art/entry-4-due-light-1206-f00c1ec2.avif 1206w",
+      "src": "/art/entry-4-due-light-804-e65aef96.webp"
+    },
+    "dark": {
+      "avif": "/art/entry-4-due-dark-402-243cc9c2.avif 402w, /art/entry-4-due-dark-804-ebd9a951.avif 804w, /art/entry-4-due-dark-1206-717356df.avif 1206w",
+      "src": "/art/entry-4-due-dark-804-69f9b6a4.webp"
+    }
+  },
+  "entry-4-done": {
+    "width": 1206,
+    "height": 200,
+    "light": {
+      "avif": "/art/entry-4-done-light-402-169b7b70.avif 402w, /art/entry-4-done-light-804-706e13f2.avif 804w, /art/entry-4-done-light-1206-722080c7.avif 1206w",
+      "src": "/art/entry-4-done-light-804-99b6c3db.webp"
+    },
+    "dark": {
+      "avif": "/art/entry-4-done-dark-402-4829cc16.avif 402w, /art/entry-4-done-dark-804-13dbd9be.avif 804w, /art/entry-4-done-dark-1206-0222aa11.avif 1206w",
+      "src": "/art/entry-4-done-dark-804-7a600255.webp"
+    }
+  },
+  "entry-5-due": {
+    "width": 1206,
+    "height": 200,
+    "light": {
+      "avif": "/art/entry-5-due-light-402-8730d606.avif 402w, /art/entry-5-due-light-804-2bc568a5.avif 804w, /art/entry-5-due-light-1206-261ea301.avif 1206w",
+      "src": "/art/entry-5-due-light-804-881794c4.webp"
+    },
+    "dark": {
+      "avif": "/art/entry-5-due-dark-402-90c7a1d9.avif 402w, /art/entry-5-due-dark-804-e0c30af4.avif 804w, /art/entry-5-due-dark-1206-a941073f.avif 1206w",
+      "src": "/art/entry-5-due-dark-804-35d6b7e6.webp"
+    }
+  },
+  "entry-5-done": {
+    "width": 1206,
+    "height": 200,
+    "light": {
+      "avif": "/art/entry-5-done-light-402-52264c36.avif 402w, /art/entry-5-done-light-804-1cf6da31.avif 804w, /art/entry-5-done-light-1206-2d06aded.avif 1206w",
+      "src": "/art/entry-5-done-light-804-9a6234b2.webp"
+    },
+    "dark": {
+      "avif": "/art/entry-5-done-dark-402-eae18764.avif 402w, /art/entry-5-done-dark-804-3f8ba815.avif 804w, /art/entry-5-done-dark-1206-7e4c155f.avif 1206w",
+      "src": "/art/entry-5-done-dark-804-5bd68885.webp"
+    }
+  },
+  "live": {
+    "width": 1206,
+    "height": 1300,
+    "light": {
+      "avif": "/art/live-402-8384dd2a.avif 402w, /art/live-804-64931586.avif 804w, /art/live-1206-182c1f23.avif 1206w",
+      "src": "/art/live-804-9fc59a0b.webp"
+    }
   },
   "prompt": {
     "width": 1206,
     "height": 1080,
     "light": {
-      "avif": "/art/prompt-720-9af7e6af.avif 720w, /art/prompt-1206-c295f0b7.avif 1206w",
-      "src": "/art/prompt-720-d765c4bf.webp"
+      "avif": "/art/prompt-402-06079cb7.avif 402w, /art/prompt-804-e1f94e48.avif 804w, /art/prompt-1206-c295f0b7.avif 1206w",
+      "src": "/art/prompt-804-24d3c994.webp"
     }
   }
 } satisfies Record<string, Picture>;

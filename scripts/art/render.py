@@ -403,24 +403,9 @@ def hero_cloth(dark, hidden=False):
     )
 
 
-def hero_front(dark):
-    """A second strip crosses in front of the phone's lower edge."""
-    cloth(
-        lambda t: (1.7 + 3.0 * t, -0.75 + 0.2 * sin(t * 3), -1.76 + 0.40 * t + 0.16 * sin(t * 3 + 1)),
-        0.85, 0.07, 8, 0.9, dark, [(0, 0), (0.3, 0.9), (1, 1)], base=0.06, gain=0.85, power=1.8,
-    )
-
-
 def job_hero_cloth(dark, screens):
     studio(dark)
     hero_cloth(dark)
-    camera(85)
-
-
-def job_hero_front(dark, screens):
-    """The strip that crosses in front of the phone, which the page draws."""
-    studio(dark)
-    hero_front(dark)
     camera(85)
 
 
@@ -476,23 +461,11 @@ def job_mark(dark, screens):
     camera(400)
 
 
-def job_page_cloth(dark, screens):
-    """A quiet sheet behind the phone at the top of a feature page."""
-    studio(dark, 0)
-    cloth(
-        lambda t: (3.4 * t, 1.2, 0.05 + 0.55 * t + 0.35 * sin(t * 2.6 - 1.4)),
-        2.2, 0.2, 9, 2.0, dark, [(0, 0), (0.3, 0.9), (0.7, 1), (1, 0.6)],
-    )
-    camera(110)
-
-
 JOBS = {
     "hero-cloth": (job_hero_cloth, (2400, 1500), True),
-    "hero-front": (job_hero_front, (2400, 1500), True),
     "coach-cloth": (job_coach_cloth, (2400, 1500), True),
     "closing-cloth": (job_closing_cloth, (2400, 1000), True),
     "mark": (job_mark, (900, 900), True),
-    "page-cloth": (job_page_cloth, (2000, 1500), True),
 }
 
 

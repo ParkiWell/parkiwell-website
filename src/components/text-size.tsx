@@ -1,7 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Art } from "@/components/art";
+import { Choice } from "@/components/choice";
+import { Layers } from "@/components/layers";
 import { Phone } from "@/components/phone";
 import { pictures } from "@/lib/pictures";
 
@@ -22,75 +24,66 @@ const pictureOf = (size: number, contrast: boolean) =>
       ];
 
 /** Home at the text size and contrast that the visitor chooses. */
-export function TextSize() {
+export function TextSize({ children }: { children: ReactNode }) {
   const [size, setSize] = useState(0);
   const [contrast, setContrast] = useState(false);
-  const [seen, setSeen] = useState(["0-false"]);
-  const id = useId();
-  const current = `${size}-${contrast}`;
-
-  const show = (nextSize: number, nextContrast: boolean) => {
-    const next = `${nextSize}-${nextContrast}`;
-    setSize(nextSize);
-    setContrast(nextContrast);
-    setSeen((before) => (before.includes(next) ? before : [...before, next]));
-  };
 
   return (
     <div className="try">
-      <div className="try__size">
-        <label htmlFor={id} className="heading">
-          Text size
-        </label>
-        <p aria-hidden="true">{sizes[size]}</p>
-        <div className="try__range">
-          <span aria-hidden="true">A</span>
-          <input
-            id={id}
-            type="range"
-            min={0}
-            max={sizes.length - 1}
-            step={1}
-            value={size}
-            aria-valuetext={sizes[size]}
-            style={{ "--at": size / (sizes.length - 1) } as React.CSSProperties}
-            onChange={(event) => show(Number(event.target.value), contrast)}
-          />
-          <span aria-hidden="true">A</span>
-        </div>
-      </div>
-      <Phone pose={{ turn: -13, tilt: 5, sweep: 34 }} className="try__phone">
-        {seen.map((key) => {
-          const [step, strong] = key.split("-");
-          const isCurrent = key === current;
-          return (
-            <div
-              key={key}
-              className="stage__part"
-              data-shown={isCurrent || undefined}
-              aria-hidden={!isCurrent}
-            >
-              <Art
-                picture={pictureOf(Number(step), strong === "true")}
-                alt={`Home with ${sizes[Number(step)].toLowerCase()} text${strong === "true" ? " and increased contrast" : ""}. ${Number(step) > 1 ? "The name of the medication and the Mark as taken button fill most of the screen." : "A dose, Motion Coach, and three shortcuts fit on the screen."}`}
-                sizes="22rem"
-              />
-            </div>
-          );
-        })}
-      </Phone>
-      <div className="try__contrast">
+      <div className="try__copy">
+        {children}
+        <p className="try__label" role="status">
+          Text size: <span>{sizes[size]}</span>
+        </p>
+        <Choice
+          label="Text size on the phone"
+          look="segments"
+          options={sizes.map((name, index) => ({
+            name,
+            face: (
+              <span
+                aria-hidden="true"
+                style={{ fontSize: `min(${1.0625 + index * 0.22}rem, 15vw)` }}
+              >
+                A
+              </span>
+            ),
+          }))}
+          chosen={size}
+          onChoose={setSize}
+        />
         <button
           type="button"
           role="switch"
           aria-checked={contrast}
-          onClick={() => show(size, !contrast)}
+          className="switch"
+          onClick={() => setContrast(!contrast)}
         >
-          <span className="heading">Increased contrast</span>
+          <span>Increase Contrast</span>
           <i aria-hidden="true" />
         </button>
-        <p>Stronger outlines and solid colors around every control.</p>
+        <p className="small">
+          On iPhone, ParkiWell also follows this setting. It adds stronger
+          outlines and solid surfaces.
+        </p>
       </div>
+      <Phone pose={{ turn: -10, tilt: 2, sweep: 12, lean: 0.5 }} className="try__phone">
+        <Layers
+          current={`${size}-${contrast}`}
+          picture={(name) => {
+            const [step, strong] = name.split("-");
+            const index = Number(step);
+            const hasContrast = strong === "true";
+            return (
+              <Art
+                picture={pictureOf(index, hasContrast)}
+                alt={`Home with ${sizes[index].toLowerCase()} text${hasContrast ? " and increased contrast" : ""}. ${index > 1 ? "The name of the medication and the Mark as taken button fill most of the screen." : "A dose, Motion Coach, and three shortcuts fit on the screen."}`}
+                sizes="18rem"
+              />
+            );
+          }}
+        />
+      </Phone>
     </div>
   );
 }

@@ -2,8 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { Art } from "@/components/art";
-import type { ClothProps } from "@/components/cloth";
-import { animateInView, mayMove, subscribeToMotion } from "@/lib/motion";
+import { clothSizes, type ClothProps } from "@/components/cloth";
+import {
+  animateInView,
+  mayMove,
+  subscribeToMotion,
+  whenNear,
+} from "@/lib/motion";
 import { readTheme, subscribeToTheme } from "@/lib/theme";
 import { startDrawing } from "@/lib/webgl";
 
@@ -20,8 +25,9 @@ out vec4 color;
 uniform sampler2D picture;
 uniform sampler2D push;
 uniform vec4 crop;
+uniform vec2 rise;
 uniform vec4 fall;
-uniform float side;
+uniform vec3 side;
 uniform float time;
 uniform float life;
 
@@ -38,7 +44,9 @@ float shown(vec2 p) {
   float down = p.y < fall.y
     ? mix(1.0, fall.z, clamp((p.y - fall.x) / (fall.y - fall.x), 0.0, 1.0))
     : mix(fall.z, 0.0, clamp((p.y - fall.y) / (fall.w - fall.y), 0.0, 1.0));
-  return down * mix(side, 1.0, clamp((p.x - 0.08) / 0.44, 0.0, 1.0));
+  float up = mix(rise.x, 1.0, clamp(p.y / rise.y, 0.0, 1.0));
+  float along = clamp((p.x - side.y) / (side.z - side.y), 0.0, 1.0);
+  return up * down * mix(side.x, 1.0, along);
 }
 
 void main() {
@@ -62,7 +70,6 @@ void main() {
  */
 export function LiveCloth({
   picture,
-  sizes,
   align: [alignX, alignY] = [0.5, 0.5],
 }: ClothProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -82,7 +89,7 @@ export function LiveCloth({
     let energy = 0;
     let drawnAt = 0;
     let size = { width: 0, height: 0 };
-    let edges = { fall: [1, 1, 1, 1.001], side: [1] };
+    let edges = { rise: [1, 0.001], fall: [1, 1, 1, 1.001], side: [1, 0, 1] };
     const area = box.closest("section, header") ?? box;
 
     const imageOf = (theme: string) =>
@@ -110,16 +117,19 @@ export function LiveCloth({
         const value = parseFloat(style.getPropertyValue(name));
         return Number.isNaN(value) ? otherwise : value;
       };
-      const from = read("--fall-from", 100) / 100;
-      const middle = Math.max(from + 0.001, read("--fall-middle", 100) / 100);
+      const part = (name: string, otherwise: number) =>
+        read(name, otherwise) / 100;
+      const from = part("--fall-from", 100);
+      const middle = Math.max(from + 0.001, part("--fall-middle", 100));
       edges = {
+        rise: [read("--crown", 1), Math.max(0.001, part("--rise", 0))],
         fall: [
           from,
           middle,
           read("--fall-part", 1),
-          Math.max(middle + 0.001, read("--fall-to", 100) / 100),
+          Math.max(middle + 0.001, part("--fall-to", 100)),
         ],
-        side: [read("--side", 1)],
+        side: [read("--side", 1), part("--side-from", 8), part("--side-to", 52)],
       };
       drawnAt = 0;
     };
@@ -173,8 +183,7 @@ export function LiveCloth({
       drawing.setData("push", push, COLUMNS, ROWS);
       drawing.draw({
         crop: [(1 - across) * alignX, (1 - down) * alignY, across, down],
-        fall: edges.fall,
-        side: edges.side,
+        ...edges,
         time: [seconds % 3600],
         life: [life],
       });
@@ -214,7 +223,11 @@ export function LiveCloth({
     };
 
     measure();
-    begin();
+    let motion: (() => void) | undefined;
+    const waiting = whenNear(box, () => {
+      begin();
+      motion = subscribeToMotion(begin);
+    });
     const resized = new ResizeObserver(() => {
       measure();
       loop.wake();
@@ -223,15 +236,15 @@ export function LiveCloth({
     const themes = subscribeToTheme(() => {
       if (drawing) load().catch(() => undefined);
     });
-    const motion = subscribeToMotion(begin);
     const passive = { passive: true } as const;
     area.addEventListener("pointermove", follow, passive);
     window.addEventListener("scroll", scroll, passive);
     return () => {
+      waiting();
       loop.stop();
       resized.disconnect();
       themes();
-      motion();
+      motion?.();
       area.removeEventListener("pointermove", follow);
       window.removeEventListener("scroll", scroll);
       drawing?.stop();
@@ -245,7 +258,7 @@ export function LiveCloth({
       className="cloth"
       style={{ objectPosition: `${alignX * 100}% ${alignY * 100}%` }}
     >
-      <Art picture={picture} alt="" sizes={sizes} />
+      <Art picture={picture} alt="" sizes={clothSizes} />
       <canvas ref={canvas} aria-hidden="true" />
     </div>
   );

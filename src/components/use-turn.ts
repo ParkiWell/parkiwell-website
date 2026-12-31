@@ -1,11 +1,11 @@
 import { useEffect, useRef, type RefObject } from "react";
 import type { Pose } from "@/components/phone";
-import { animateInView, isStill } from "@/lib/motion";
+import { animateInView, isStill, subscribeToMotion } from "@/lib/motion";
 
 /** How far a visitor can turn the phone by dragging it, in degrees. */
 const REACH = 58;
 /** Movement below this many pixels is a press and not a drag. */
-const SLOP = 7;
+const SLOP = 10;
 
 const clamp = (value: number, limit: number) =>
   Math.max(-limit, Math.min(limit, value));
@@ -48,7 +48,6 @@ export function useTurn(
     const at = now.current;
     const pointer = { turn: 0, tilt: 0 };
     const drag = { turn: 0, tilt: 0, x: 0, y: 0, id: -1, moved: false };
-    const calm = isStill();
 
     /** From -1 below the window to 1 above it. */
     const progress = () => {
@@ -61,7 +60,7 @@ export function useTurn(
     const target = () => ({
       turn: clamp(
         turn +
-          (calm ? 0 : progress() * (sweep / 2)) +
+          (isStill() ? 0 : progress() * (sweep / 2)) +
           pointer.turn +
           drag.turn,
         REACH,
@@ -74,9 +73,8 @@ export function useTurn(
       const held = drag.id >= 0;
       const stiffness = held ? 420 : 46;
       const damping = held ? 40 : 11;
-      if (calm) {
-        at.turn = to.turn;
-        at.tilt = to.tilt;
+      if (isStill()) {
+        Object.assign(at, to, { turnSpeed: 0, tiltSpeed: 0 });
       } else {
         at.turnSpeed +=
           ((to.turn - at.turn) * stiffness - at.turnSpeed * damping) * elapsed;
@@ -99,7 +97,7 @@ export function useTurn(
     });
 
     const look = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse" || calm || !lean) return;
+      if (event.pointerType !== "mouse" || isStill() || !lean) return;
       const box = element.getBoundingClientRect();
       const x = (event.clientX - box.left - box.width / 2) / window.innerWidth;
       const y = (event.clientY - box.top - box.height / 2) / window.innerHeight;
@@ -109,7 +107,12 @@ export function useTurn(
     };
 
     const press = (event: PointerEvent) => {
-      if (event.button !== 0) return;
+      // A swipe ends without a click, so its state is still here.
+      drag.moved = false;
+      // A press on a button never becomes a drag. A finger that shakes moves
+      // several pixels, and the press still has to count.
+      const onControl = (event.target as Element).closest("button, a");
+      if (event.button !== 0 || onControl) return;
       Object.assign(drag, {
         x: event.clientX,
         y: event.clientY,
@@ -137,7 +140,7 @@ export function useTurn(
       element.removeAttribute("data-held");
       loop.wake();
     };
-    // A drag that ends over a button must not press it.
+    // The end of a drag is not a press on what is under it.
     const click = (event: MouseEvent) => {
       if (!drag.moved) return;
       event.preventDefault();
@@ -145,8 +148,15 @@ export function useTurn(
       drag.moved = false;
     };
 
+    const onMotion = () => {
+      pointer.turn = 0;
+      pointer.tilt = 0;
+      loop.wake();
+    };
+
     loop.wake();
 
+    const motion = subscribeToMotion(onMotion);
     const passive = { passive: true } as const;
     window.addEventListener("scroll", loop.wake, passive);
     window.addEventListener("resize", loop.wake);
@@ -158,6 +168,7 @@ export function useTurn(
     element.addEventListener("click", click, true);
     return () => {
       loop.stop();
+      motion();
       window.removeEventListener("scroll", loop.wake);
       window.removeEventListener("resize", loop.wake);
       window.removeEventListener("pointermove", look);

@@ -16,7 +16,12 @@ export function isPaused() {
   }
 }
 
-export const isStill = () => window.matchMedia(STILL).matches;
+let stillQuery: MediaQueryList | undefined;
+
+/** The system setting, for reading. Some callers do that on every frame. */
+const still = () => (stillQuery ??= window.matchMedia(STILL));
+
+export const isStill = () => still().matches;
 
 export const mayMove = () => !isStill() && !isPaused();
 
@@ -31,13 +36,29 @@ export function setPaused(paused: boolean) {
 }
 
 export function subscribeToMotion(onChange: () => void) {
-  const still = window.matchMedia(STILL);
-  still.addEventListener("change", onChange);
+  // Chromium sends no event from a query whose new value was already read, so
+  // the one that listens is never the one that the callers above read.
+  const query = window.matchMedia(STILL);
+  query.addEventListener("change", onChange);
   window.addEventListener(CHANGE, onChange);
   return () => {
-    still.removeEventListener("change", onChange);
+    query.removeEventListener("change", onChange);
     window.removeEventListener(CHANGE, onChange);
   };
+}
+
+/** Call `start` once, when the element is on screen or close to it. */
+export function whenNear(element: Element, start: () => void) {
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      start();
+    },
+    { rootMargin: "50% 0px" },
+  );
+  observer.observe(element);
+  return () => observer.disconnect();
 }
 
 /**

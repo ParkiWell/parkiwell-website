@@ -1,14 +1,16 @@
-import { pageMetadata } from "@/lib/metadata";
 import { LegalPage } from "@/components/legal-page";
 import { loadLegalDocument } from "@/lib/legal";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = pageMetadata(
-  "Terms of Service",
-  "The agreement covering your use of ParkiWell, including the medical disclaimer, account rules, and community guidelines.",
-  "/terms",
-);
+export const metadata = pageMetadata({
+  title: "Terms of Service",
+  description:
+    "The terms for using ParkiWell, including the medical disclaimer, medication reminders, exercising safely, and the community rules.",
+  path: "/terms",
+});
 
 export default async function TermsPage() {
-  const document = await loadLegalDocument("terms");
-  return <LegalPage document={document} />;
+  return (
+    <LegalPage document={await loadLegalDocument("terms")} path="/terms" />
+  );
 }

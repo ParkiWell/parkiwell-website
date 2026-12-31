@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { screens } from "../src/content/screens";
+import { beginAt, screenOf, step, type Act, type Demo } from "../src/lib/demo";
 import { icons } from "../src/lib/brand";
 import { collectErrors, contrast, routes } from "./routes";
 
@@ -119,6 +120,25 @@ test.describe("every page", () => {
     }
   });
 
+  // The contents row of a legal page names the section being read, so it is
+  // widest in the middle of a document.
+  test("a long section name does not widen a policy", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/privacy/nevada", { waitUntil: "networkidle" });
+    const headings = page.locator(".prose--legal h2");
+    for (const index of [1, 3, 4]) {
+      await headings.nth(index).evaluate(({ id }) => (location.hash = id));
+      const name = (await headings.nth(index).textContent())!;
+      await expect(page.locator(".legal__menu summary")).toContainText(
+        name.replace(/^\d+\.\s*/, "").trim(),
+      );
+      const right = await page
+        .locator(".legal__text")
+        .evaluate((text) => text.getBoundingClientRect().right);
+      expect(right).toBeLessThanOrEqual(390);
+    }
+  });
+
   test("no request leaves this origin", async ({ page }) => {
     const elsewhere: string[] = [];
     page.on("request", (request) => {
@@ -196,11 +216,18 @@ test.describe("appearance", () => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/");
     const root = page.locator("html");
+    /** Narrow screens have the switch in the menu. */
+    const openMenu = async () => {
+      if (isMobile(page))
+        await page.getByRole("button", { name: "Open menu" }).click();
+    };
     await expect(root).toHaveAttribute("data-theme", "dark");
+    await openMenu();
     await page.getByRole("button", { name: "Use light appearance" }).click();
     await expect(root).toHaveAttribute("data-theme", "light");
     await page.reload();
     await expect(root).toHaveAttribute("data-theme", "light");
+    await openMenu();
     await expect(
       page.getByRole("button", { name: "Use dark appearance" }),
     ).toBeVisible();
@@ -218,7 +245,7 @@ test.describe("appearance", () => {
           ].map((section) => {
             const probe = document.createElement("i");
             probe.style.cssText =
-              "background: var(--bg); color: var(--ink); transition: none";
+              "background: var(--room-low, var(--page)); color: var(--ink); transition: none";
             section.append(probe);
             const style = getComputedStyle(probe);
             const [page, text] = [style.backgroundColor, style.color].map(
@@ -242,7 +269,7 @@ test.describe("appearance", () => {
         expect(contrast(dark[index].page, dark[index].text)).toBeGreaterThan(7);
         // Only the closing is a deep color in the light theme.
         if (!section.isAccent)
-          expect(Math.min(...section.page), section.name).toBeGreaterThan(200);
+          expect(Math.min(...section.page), section.name).toBeGreaterThan(170);
         expect(Math.max(...dark[index].page), section.name).toBeLessThan(110);
       });
     });
@@ -315,12 +342,29 @@ test.describe("navigation", () => {
     await expect(last).toBeInViewport({ ratio: 0.9 });
   });
 
+  test("every page can be reached without JavaScript", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 390, height: 844 },
+    });
+    const page = await context.newPage();
+    await page.goto(`${baseURL}/`);
+    for (const name of ["Features", "Motion Coach", "Privacy", "Support"])
+      await expect(
+        page.locator("#site-menu").getByRole("link", { name, exact: true }),
+      ).toBeVisible();
+    await context.close();
+  });
+
   test("a section link works every time", async ({ page }) => {
     test.skip(isMobile(page), "the menu uses the same links");
     await page.goto("/#get", { waitUntil: "networkidle" });
     const link = page
       .locator("header")
-      .getByRole("link", { name: "Join the launch list" });
+      .getByRole("link", { name: "Get notified at launch" });
     for (let round = 0; round < 2; round += 1) {
       await page.evaluate(() =>
         window.scrollTo({ top: 0, behavior: "instant" }),
@@ -355,115 +399,363 @@ test.describe("navigation", () => {
     });
   }
 
-  test("the header is readable over every section", async ({ page }) => {
+  // A plain anchor leaves a history entry that the router would ignore.
+  test("Back returns to the page before, also after a section link", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.getByRole("link", { name: "Watch the Motion Coach demo" }).click();
+    await expect(page).toHaveURL(/\/#motion-coach$/);
+    await page.getByRole("link", { name: "How Motion Coach works" }).click();
+    await expect(page).toHaveURL(/\/features\/motion-coach$/);
+    await expect(page.locator("#get")).toHaveCount(1);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/#motion-coach$/);
+    await expect(page.locator(".hero")).toHaveCount(1);
+    await expect(page.locator("#motion-coach h2")).toBeInViewport();
+    await page.goBack();
+    await expect(page.locator(".hero h1")).toBeInViewport();
+  });
+
+  test("a link to the open page returns to its top", async ({ page }) => {
+    test.skip(isMobile(page), "the menu uses the same links");
+    await page.goto("/features", { waitUntil: "networkidle" });
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    await page
+      .locator("header")
+      .getByRole("link", { name: "Features" })
+      .click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  for (const [route, name] of [
+    ["/features/symptom-tracking", "Features"],
+    ["/features/motion-coach", "Motion Coach"],
+    ["/privacy/nevada", "Privacy"],
+    ["/support", "Support"],
+  ] as const) {
+    test(`${route} marks ${name} in the navigation`, async ({ page }) => {
+      test.skip(isMobile(page), "narrow screens mark it in the menu");
+      await page.goto(route);
+      const marked = page.locator(".site-nav [aria-current]");
+      await expect(marked).toHaveText(name);
+    });
+  }
+
+  // The header's glass belongs to the theme. Its text never changes color, so
+  // no part of a page can make it hard to read.
+  test("the header looks the same over every section", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
     await page.goto("/");
-    const header = page.locator(".site-header");
-    const scrollTo = (selector: string) =>
-      page.evaluate((target) => {
-        const section = document.querySelector(target)!;
-        window.scrollTo({
-          top: section.getBoundingClientRect().top + window.scrollY + 4,
-          behavior: "instant",
-        });
-      }, selector);
-    // The text color, and the page color that the header's glass is mixed from.
-    const colors = () =>
-      header.evaluate((element) => {
-        const probe = document.createElement("i");
-        probe.style.cssText =
-          "background: var(--bg); color: var(--ink); transition: none";
-        element.append(probe);
-        const { backgroundColor, color } = getComputedStyle(probe);
-        probe.remove();
-        return [color, backgroundColor].map((value) =>
-          value
-            .match(/[\d.]+/g)!
-            .slice(0, 3)
-            .map(Number),
-        );
+    const look = () =>
+      page.locator(".site-header__glass").evaluate((glass) => {
+        const { backgroundColor, color } = getComputedStyle(glass);
+        return { backgroundColor, color };
       });
-
-    for (const [selector, scope] of [
-      [".today", /^site-header\s*$/],
-      ["#motion-coach", /sky/],
-      [".closing", /cobalt/],
-    ] as const) {
-      await scrollTo(selector);
-      await expect(header).toHaveClass(scope);
-      const [text, background] = await colors();
-      expect(contrast(text, background), selector).toBeGreaterThan(7);
+    const first = await look();
+    for (const selector of [".day", "#motion-coach", ".closing", "footer"]) {
+      await page.evaluate((target) => {
+        const { top } = document
+          .querySelector(target)!
+          .getBoundingClientRect();
+        window.scrollTo(0, top + window.scrollY + 40);
+      }, selector);
+      expect(await look(), selector).toEqual(first);
     }
+  });
 
-    // The section behind the header is found again when the window changes.
-    const { width, height } = page.viewportSize()!;
-    await page.setViewportSize({ width, height: Math.round(height * 0.6) });
-    await scrollTo("#motion-coach");
-    await expect(header).toHaveClass(/sky/);
+  test("the way to sign up is on the screen of a small phone", async ({
+    page,
+  }) => {
+    test.skip(!isMobile(page), "wide screens always show the button");
+    for (const route of ["/", "/features", "/features/motion-coach"]) {
+      await page.goto(route);
+      await expect(
+        page.locator("header").getByRole("link", { name: "Get notified" }),
+      ).toBeInViewport();
+    }
+  });
+});
+
+/** What a series of actions leaves behind, without a browser. */
+const after = (from: Demo, ...acts: Act[]) => acts.reduce(step, from);
+
+test.describe("the state of the demonstration", () => {
+  const log: Act[] = [
+    { type: "open", page: "log", draft: 2 },
+    { type: "rate", level: 4 },
+    { type: "save" },
+  ];
+
+  test("keeps a dose and a symptom, in either order", () => {
+    const doseFirst = after(beginAt("home"), { type: "take" }, ...log);
+    expect(doseFirst).toMatchObject({ dose: "taken", symptom: 4 });
+    expect(screenOf(doseFirst)).toBe("home-taken-saved");
+
+    const symptomFirst = after(beginAt("home"), ...log, { type: "take" });
+    expect(symptomFirst).toMatchObject({ dose: "taken", symptom: 4 });
+    expect(screenOf(symptomFirst)).toBe("home-taken");
+  });
+
+  test("goes back to where a screen was opened", () => {
+    const origins: Demo["path"][] = [["home"], ["practice"], ["symptoms"]];
+    for (const origin of origins)
+      for (const page of ["motion-coach", "log"] as const) {
+        const opened = after(beginAt(...origin), { type: "open", page });
+        expect(opened.path.at(-1)).toBe(page);
+        expect(step(opened, { type: "back" }).path).toEqual(origin);
+      }
+  });
+
+  test("undoes one record without the other", () => {
+    const both = after(beginAt("home"), { type: "skip" }, ...log);
+    expect(step(both, { type: "undo-symptom" })).toMatchObject({
+      dose: "skipped",
+      symptom: null,
+    });
+    expect(step(both, { type: "undo-dose" })).toMatchObject({
+      dose: "due",
+      symptom: 4,
+    });
+  });
+
+  test("starts over with nothing recorded", () => {
+    const initial = beginAt("home");
+    const used = after(initial, { type: "take" }, ...log);
+    expect(step(used, { type: "reset", to: initial })).toMatchObject({
+      path: ["home"],
+      dose: "due",
+      symptom: null,
+    });
+  });
+
+  test("has a picture for every screen it can reach", () => {
+    // Follow every button from Home, and from every screen after that.
+    const seen = new Map<string, Demo>();
+    const queue = [beginAt("home")];
+    while (queue.length) {
+      const demo = queue.pop()!;
+      const key = JSON.stringify([demo.path, demo.dose, demo.draft, demo.symptom, demo.notice]);
+      if (seen.has(key) || demo.path.length > 4) continue;
+      seen.set(key, demo);
+      const screen = screens[screenOf(demo)];
+      expect(screen, key).toBeDefined();
+      for (const { act } of screen.spots) if (act) queue.push(step(demo, act));
+    }
+    const reached = new Set([...seen.values()].map(screenOf));
+    expect([...reached].sort()).toEqual(Object.keys(screens).sort());
   });
 });
 
 test.describe("the phone in the hero", () => {
+  const demo = ".hero__demo";
   const button = (page: Page, name: string) =>
-    page.locator(".hero__phone").getByRole("button", { name, exact: true });
+    page.locator(`${demo} .app`).getByRole("button", { name, exact: true });
+  const task = (page: Page, name: string) =>
+    page.locator(`${demo} .demo__tasks`).getByRole("button", { name });
+  const result = (page: Page) => page.locator(`${demo} [role=status]`);
+  /** A press right after a change of screen is ignored, so wait like a person. */
+  const settle = (page: Page) => page.waitForTimeout(600);
 
-  test("records a dose and takes it back", async ({ page }) => {
+  test("says that its information is a sample", async ({ page }) => {
     await page.goto("/");
-    await button(page, "Mark as taken").click();
-    await expect(page.locator(".hero__phone [role=status]")).toHaveText(
-      "Home, dose recorded",
+    await expect(page.locator(demo)).toContainText(
+      "Sample information. Nothing you select is saved.",
     );
-    // The other tabs know about it as well.
+  });
+
+  test("records a dose, logs a symptom, and starts over", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await button(page, "Mark as taken").click();
+    await expect(result(page)).toHaveText("Dose recorded as taken at 11:06 AM.");
+    await settle(page);
+
+    await task(page, "Log a symptom").click();
+    await settle(page);
+    await button(page, "Severe").click();
+    await settle(page);
+    await button(page, "Save symptom").click();
+    await expect(result(page)).toContainText("Tremor logged as severe.");
+    await expect(
+      page.locator(`${demo} .app-screen[data-current] img:visible`),
+    ).toHaveAttribute("alt", /taken.*tremor|tremor.*taken/i);
+
+    // The dose is still recorded in the other tabs.
+    await settle(page);
     await button(page, "Health").click();
     await expect(button(page, "Mark as taken")).toHaveCount(0);
-    await button(page, "Home").click();
-    await button(page, "Undo").click();
+
+    // The new entry has the severity that was chosen, above the capture.
+    await settle(page);
+    await button(page, "Symptoms").click();
+    await expect(page.locator(`${demo} .app-row`)).toBeVisible();
+    const above = await page.evaluate(() => {
+      const level = (selector: string) =>
+        Number(getComputedStyle(document.querySelector(selector)!).zIndex);
+      return level(".app-row") - level(".app-screen[data-current]");
+    });
+    expect(above).toBeGreaterThan(0);
+
+    await page.locator(demo).getByRole("button", { name: "Start over" }).click();
     await expect(button(page, "Mark as taken")).toBeVisible();
+  });
+
+  test("explains a part that the demonstration leaves out", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.locator(`${demo} .app`).click({ position: { x: 90, y: 70 } });
+    await expect(result(page)).toContainText("isn’t included in this demo");
+  });
+
+  // Hands that shake move between pressing and letting go.
+  test("counts a press that moves", async ({ page }) => {
+    test.skip(isMobile(page), "tested with a mouse");
+    await page.goto("/", { waitUntil: "networkidle" });
+    const box = (await button(page, "Mark as taken").boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 14, y + 4, { steps: 4 });
+    await page.mouse.up();
+    await expect(result(page)).toHaveText("Dose recorded as taken at 11:06 AM.");
+  });
+
+  test("ignores the second half of a double tap", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await task(page, "Log a symptom").click();
+    await settle(page);
+    // The tab bar of Home appears where the button to save was.
+    await button(page, "Save symptom").dblclick();
+    await expect(result(page)).toContainText("Tremor logged as mild.");
+  });
+
+  // The new screen has no button where the first tap was.
+  test("keeps the confirmation after a double tap", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await button(page, "Mark as taken").dblclick();
+    await page.waitForTimeout(100);
+    await expect(result(page)).toHaveText("Dose recorded as taken at 11:06 AM.");
+  });
+
+  test("a double tap does not follow a link", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await button(page, "Practice").click();
+    await settle(page);
+    await button(page, "Motion Coach exercises").dblclick();
+    await page.waitForTimeout(100);
+    expect(new URL(page.url()).hash).toBe("");
+  });
+
+  test("a tap counts after a swipe that began on the phone", async ({
+    browser,
+    browserName,
+    baseURL,
+  }) => {
+    test.skip(browserName !== "chromium", "swipes are sent through DevTools");
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await context.newPage();
+    await page.goto(`${baseURL}/`, { waitUntil: "networkidle" });
+    const app = page.locator(`${demo} .app`);
+    await app.evaluate((element) => {
+      const { top } = element.getBoundingClientRect();
+      window.scrollTo(0, top - 200);
+    });
+    const before = await page.evaluate(() => window.scrollY);
+
+    // The greeting is a part of the screen without a button.
+    const box = (await app.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height * 0.11;
+    const devtools = await context.newCDPSession(page);
+    const touch = (
+      type: "touchStart" | "touchMove" | "touchEnd",
+      ...touchPoints: { x: number; y: number }[]
+    ) => devtools.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await touch("touchStart", { x, y });
+    for (let moved = 15; moved <= 150; moved += 15)
+      await touch("touchMove", { x, y: y - moved });
+    await touch("touchEnd");
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(before + 50);
+
+    await button(page, "Mark as taken").tap();
+    await expect(result(page)).toHaveText("Dose recorded as taken at 11:06 AM.");
+    await context.close();
+  });
+
+  test("announces the severity that was chosen", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await button(page, "Log a symptom").click();
+    await settle(page);
+    await button(page, "Tremor").click();
+    await expect(result(page)).toContainText("Tremor selected.");
+    await settle(page);
+    await button(page, "Very severe").click();
+    await expect(result(page)).toContainText("Very severe selected.");
+    await expect(button(page, "Very severe")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(button(page, "Mild")).toHaveAttribute("aria-pressed", "false");
+  });
+
+  // Nothing draws an outline on the phone after a press with a pointer.
+  test("keeps focus on the phone without an outline", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const app = page.locator(`${demo} .app`);
+    await button(page, "Mark as taken").click();
+    await expect(app).toBeFocused();
+    await expect(app).toHaveCSS("outline-style", "none");
+    await page.locator(demo).getByRole("button", { name: "Start over" }).click();
+    await expect(app).toBeFocused();
+    await expect(app).toHaveCSS("outline-style", "none");
   });
 
   test("works with the keyboard", async ({ page }) => {
     test.skip(isMobile(page), "phones have no Tab key");
-    await page.goto("/");
+    await page.goto("/", { waitUntil: "networkidle" });
     await button(page, "Log a symptom").focus();
     await page.keyboard.press("Enter");
-    await expect(page.locator(".hero__phone [role=status]")).toHaveText(
-      "Log a symptom",
-    );
+    await expect(result(page)).toHaveText("Log a symptom");
     // Focus stays on the phone, so Tab goes to the new screen's buttons.
     await page.keyboard.press("Tab");
     await expect(button(page, "Back")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(button(page, "Mark as taken")).toBeVisible();
+    await expect(page.locator(`${demo} .app`)).toBeFocused();
+    await page.locator(demo).getByRole("button", { name: "Start over" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(`${demo} .app`)).toBeFocused();
   });
 
-  test("turns when it is dragged, without pressing a button", async ({
-    page,
-  }) => {
+  test("turns when it is dragged", async ({ page }) => {
     test.skip(isMobile(page), "dragging is tested with a mouse");
-    await page.goto("/");
-    await page.waitForTimeout(1800);
-    const body = page.locator(".hero__phone .phone__body");
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.waitForTimeout(1500);
+    const body = page.locator(`${demo} .phone__body`);
     const turn = () =>
       body.evaluate((element) =>
         Number(/rotateY\((-?[\d.]+)/.exec(element.style.transform)![1]),
       );
-    const target = (await button(page, "Mark as taken").boundingBox())!;
-    const x = target.x + target.width / 2;
-    const y = target.y + target.height / 2;
+    // The greeting is a part of the screen without a button.
+    const phone = (await page.locator(`${demo} .phone`).boundingBox())!;
+    const x = phone.x + phone.width / 2;
+    const y = phone.y + phone.height * 0.11;
     await page.mouse.move(x, y);
+    await page.waitForTimeout(500);
     const before = await turn();
     await page.mouse.down();
     await page.mouse.move(x + 120, y, { steps: 8 });
     await expect.poll(turn).toBeGreaterThan(before + 15);
-    await page.mouse.move(x, y, { steps: 8 });
     await page.mouse.up();
-    await expect(button(page, "Mark as taken")).toHaveCount(1);
-  });
-
-  test("links to screens that exist", () => {
-    for (const [name, screen] of Object.entries(screens))
-      for (const spot of screen.spots)
-        expect(Object.keys(screens), `${name}: ${spot.label}`).toContain(
-          spot.to,
-        );
+    // Letting go is not a press on what is below.
+    await expect(result(page)).toHaveText("");
   });
 });
 
@@ -472,9 +764,9 @@ test.describe("controls that visitors can try", () => {
     await page.goto("/");
     const shown = page.locator(".try__phone [data-shown] img:visible");
     await expect(shown).toHaveAttribute("alt", /standard text\./);
-    await page.getByRole("slider", { name: "Text size" }).press("End");
+    await page.getByRole("button", { name: "Largest" }).click();
     await expect(shown).toHaveAttribute("alt", /largest text\./);
-    await page.getByRole("switch", { name: "Increased contrast" }).click();
+    await page.getByRole("switch", { name: "Increase Contrast" }).click();
     await expect(shown).toHaveAttribute(
       "alt",
       /largest text and increased contrast/,
@@ -482,8 +774,8 @@ test.describe("controls that visitors can try", () => {
   });
 
   test("the severity list selects a level", async ({ page }) => {
-    await page.goto("/");
-    const list = page.getByRole("group", { name: "Severity of a symptom" });
+    await page.goto("/features/symptom-tracking", { waitUntil: "networkidle" });
+    const list = page.getByRole("group", { name: "Severity" });
     await list.getByRole("button", { name: "Very severe" }).click();
     await expect(list.locator("[data-shown] img:visible")).toHaveAttribute(
       "alt",
@@ -491,12 +783,28 @@ test.describe("controls that visitors can try", () => {
     );
   });
 
+  test("the order of Home follows the choice", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const group = page.getByRole("group", { name: "What Home shows first" });
+    const shown = page.locator(".lead-with [data-shown] img:visible");
+    for (const name of ["Symptoms", "Speech", "Medications"]) {
+      await group.getByRole("button", { name }).click();
+      await expect(shown).toHaveAttribute(
+        "alt",
+        new RegExp(`with ${name} first`, "i"),
+      );
+    }
+  });
+
   test("background motion can be paused and stays paused", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Pause background motion" }).click();
+    await page.goto("/", { waitUntil: "networkidle" });
+    const footer = page.locator("footer");
+    await footer
+      .getByRole("button", { name: "Pause background motion" })
+      .click();
     await page.reload();
     await expect(
-      page.getByRole("button", { name: "Play background motion" }),
+      footer.getByRole("button", { name: "Play background motion" }),
     ).toBeVisible();
     // Without motion the plain pictures are shown.
     await page.waitForTimeout(500);
@@ -527,7 +835,7 @@ test.describe("the Motion Coach demonstration", () => {
         .evaluate((video: HTMLVideoElement) => video.paused),
     ).toBe(true);
     await expect(
-      page.getByRole("button", { name: "Play the exercise" }),
+      page.getByRole("button", { name: "Play the demo" }),
     ).toBeVisible();
   });
 
@@ -573,8 +881,8 @@ test.describe("the Motion Coach demonstration", () => {
         },
       });
     });
-  const play = { name: "Play the exercise" };
-  const pause = { name: "Pause the exercise" };
+  const play = { name: "Play the demo" };
+  const pause = { name: "Pause the demo" };
 
   test("plays in this browser", async ({ page }) => {
     await page.goto("/");
@@ -612,11 +920,7 @@ test.describe("the Motion Coach demonstration", () => {
     await stubPlayback(page);
     await page.goto("/");
     await expect(page.locator(stage)).toHaveCount(1);
-    await page
-      .getByRole("button", { name: "When you finish" })
-      .filter({ visible: true })
-      .first()
-      .click();
+    await page.getByRole("button", { name: "Exercise report" }).click();
     const shown = page.locator(`${stage} [data-shown] img:visible`);
     await expect(shown).toHaveAttribute("alt", /exercise report/);
     await page.getByRole("button", { name: "Details" }).click();
@@ -626,6 +930,38 @@ test.describe("the Motion Coach demonstration", () => {
         .locator(`${stage} video`)
         .evaluate((video: HTMLVideoElement) => video.paused),
     ).toBe(true);
+  });
+
+  test("a press on the exercise pauses it", async ({ page }) => {
+    await stubPlayback(page);
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.locator(stage).scrollIntoViewIfNeeded();
+    await expect(page.getByRole("button", pause)).toBeVisible();
+    await page.locator(`${stage} .stage__screen`).click();
+    await expect(page.getByRole("button", play)).toBeVisible();
+  });
+
+  test("its options are on the screen together with the phone", async ({
+    page,
+  }) => {
+    test.skip(!isMobile(page), "wide screens show both side by side");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/features/motion-coach", { waitUntil: "networkidle" });
+    const options = page.locator(".stage__options");
+    await options.evaluate((element) => {
+      const { top } = element.getBoundingClientRect();
+      window.scrollTo(0, top + window.scrollY - 80);
+    });
+    await expect(page.locator(stage)).toBeInViewport({ ratio: 0.85 });
+  });
+
+  test("stops when motion is turned off while it plays", async ({ page }) => {
+    await stubPlayback(page);
+    await page.goto("/");
+    await page.locator(stage).scrollIntoViewIfNeeded();
+    await expect(page.getByRole("button", pause)).toBeVisible();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.getByRole("button", play)).toBeVisible();
   });
 
   test("stops off screen and continues in view", async ({ page }) => {
@@ -650,10 +986,15 @@ test("the whole page is there with reduced motion", async ({ page }) => {
         .filter((animation) => animation.playState === "running").length,
   );
   expect(running).toBe(0);
+  // Pictures that take turns are transparent until they are chosen.
   const faded = await page.$$eval("h1, h2, h3, main p, main img", (elements) =>
     elements
-      .filter((element) => element.checkVisibility())
-      .filter((element) => getComputedStyle(element).opacity === "0")
+      .filter((element) => !element.closest(".layer"))
+      .filter(
+        (element) =>
+          element.checkVisibility() &&
+          !element.checkVisibility({ opacityProperty: true }),
+      )
       .map((element) => element.outerHTML.slice(0, 80)),
   );
   expect(faded).toEqual([]);
@@ -695,6 +1036,35 @@ test("legal pages render markdown with working links", async ({
         ).toBe(1);
     }
   }
+});
+
+test("the contents of a policy mark the section being read", async ({
+  page,
+}) => {
+  await page.goto("/privacy", { waitUntil: "networkidle" });
+  const current = () =>
+    page.locator(".legal li a[aria-current]").first().getAttribute("href");
+  const headings = page.locator(".prose--legal h2");
+  const ids = await headings.evaluateAll((all) => all.map(({ id }) => id));
+
+  // A link marks its own section, also when that section is short.
+  for (const id of [ids[1], ids[4], ids.at(-2), ids.at(-1)]) {
+    await page.evaluate((target) => (location.hash = target!), id);
+    await expect.poll(current).toBe(`#${id}`);
+  }
+
+  // Slow scrolling marks a section once its heading is below the header.
+  await headings.nth(3).evaluate((heading) => {
+    const { top } = heading.getBoundingClientRect();
+    window.scrollTo(0, top + window.scrollY - 320);
+  });
+  await expect.poll(current).toBe(`#${ids[2]}`);
+  for (let step = 0; step < 32; step += 1)
+    await page.evaluate(() => {
+      window.scrollBy(0, 8);
+      return new Promise(requestAnimationFrame);
+    });
+  await expect.poll(current).toBe(`#${ids[3]}`);
 });
 
 test("security headers are present", async ({ request }) => {

@@ -1,63 +1,27 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Close, Menu, Moon, Sun } from "@/components/icons";
 import { Mark } from "@/components/mark";
+import { PageLink } from "@/components/page-link";
 import { SectionLink } from "@/components/section-link";
-import { nav } from "@/lib/site";
+import { currentIn, launchLabel, nav, signupHref, subpages } from "@/lib/site";
 import { readTheme, subscribeToTheme, switchTheme } from "@/lib/theme";
 
-/** Distance from the top of the window to the middle of the header, in pixels. */
-const HEADER_LINE = 40;
-
-/**
- * What is under the header: whether the page has moved, and the color scope of
- * the section there. A section names its scope with `data-scope`, and the
- * header takes the same colors.
- */
-function useBackdrop(pathname: string) {
-  const [raised, setRaised] = useState(false);
-  const [scope, setScope] = useState("");
-
-  useEffect(() => {
-    const update = () => {
-      const sections = document.querySelectorAll<HTMLElement>("[data-scope]");
-      const under = Array.from(sections).find((section) => {
-        const { top, bottom } = section.getBoundingClientRect();
-        return top <= HEADER_LINE && bottom > HEADER_LINE;
-      });
-      setRaised(window.scrollY > 16);
-      setScope(under?.dataset.scope ?? "");
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [pathname]);
-
-  return { raised, scope };
-}
-
-const isSection = (href: string): href is `/#${string}` =>
-  href.startsWith("/#");
-
-function ThemeButton() {
+function ThemeButton({ labelled = false }: { labelled?: boolean }) {
   const theme = useSyncExternalStore(
     subscribeToTheme,
     readTheme,
     () => "light" as const,
   );
   const next = theme === "dark" ? "light" : "dark";
+  const label = `Use ${next} appearance`;
   return (
     <button
       type="button"
-      className="icon-button"
-      aria-label={`Use ${next} appearance`}
+      className={labelled ? "site-menu__theme" : "icon-button theme-button"}
+      aria-label={labelled ? undefined : label}
       onClick={(event) => {
         const box = event.currentTarget.getBoundingClientRect();
         void switchTheme(next, {
@@ -66,14 +30,18 @@ function ThemeButton() {
         });
       }}
     >
+      {labelled && label}
       {theme === "dark" ? <Sun /> : <Moon />}
     </button>
   );
 }
 
+/**
+ * A glass bar that floats over the page. It has a surface of its own, so it
+ * looks the same over every section and never has to follow the scroll position.
+ */
 export function SiteHeader() {
   const pathname = usePathname();
-  const { raised, scope } = useBackdrop(pathname);
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(pathname);
   // Close the menu on every navigation, including Back and Forward.
@@ -82,6 +50,8 @@ export function SiteHeader() {
     setOpen(false);
   }
   const toggle = useRef<HTMLButtonElement>(null);
+  const signup = signupHref(pathname);
+  const close = () => setOpen(false);
 
   useEffect(() => {
     if (!open) return;
@@ -93,7 +63,7 @@ export function SiteHeader() {
       setOpen(false);
       toggle.current?.focus();
     };
-    const wide = window.matchMedia("(min-width: 60rem)");
+    const wide = window.matchMedia("(min-width: 64rem)");
     const onWide = () => wide.matches && setOpen(false);
     window.addEventListener("keydown", onKey);
     wide.addEventListener("change", onWide);
@@ -104,76 +74,80 @@ export function SiteHeader() {
     };
   }, [open]);
 
-  const close = () => setOpen(false);
-  const links = nav.map(({ href, label }) => (
-    <li key={href}>
-      {isSection(href) ? (
-        <SectionLink href={href} onClick={close}>
-          {label}
-        </SectionLink>
-      ) : (
-        <Link
-          href={href}
-          aria-current={pathname === href ? "page" : undefined}
-          onClick={close}
-        >
-          {label}
-        </Link>
-      )}
-    </li>
-  ));
+  const link = ({ href, label }: { href: string; label: string }) => (
+    <PageLink
+      href={href}
+      prefetch={href.startsWith("/features/") ? false : undefined}
+      aria-current={currentIn(href, pathname)}
+      onClick={close}
+    >
+      {label}
+    </PageLink>
+  );
 
   return (
-    <header
-      className={`site-header ${scope}`}
-      data-raised={raised || undefined}
-      data-open={open || undefined}
-    >
-      <div className="wrap">
+    <header className="site-header" data-open={open || undefined}>
+      {/* A press beside the menu closes it, as the Escape key does. */}
+      <div className="site-header__shade" onClick={close} aria-hidden="true" />
+      <div className="site-header__glass">
         <div className="site-header__bar">
           {/* Prefetching the home page would also download its first picture. */}
-          <Link
-            href="/"
-            prefetch={false}
-            className="brand"
-            onClick={close}
-          >
+          <PageLink href="/" prefetch={false} className="brand" onClick={close}>
             <Mark />
             ParkiWell
-          </Link>
+          </PageLink>
           <nav aria-label="Main" className="site-nav">
-            <ul className="flex">{links}</ul>
+            <ul>
+              {nav.map((item) => (
+                <li key={item.href}>{link(item)}</li>
+              ))}
+            </ul>
           </nav>
-          <ThemeButton />
-          <SectionLink href="/#get" className="button button--small">
-            Join the launch list
-          </SectionLink>
-          <button
-            ref={toggle}
-            type="button"
-            className="icon-button menu-button"
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            aria-controls="site-menu"
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <Close /> : <Menu />}
-          </button>
+          <div className="site-header__end">
+            <ThemeButton />
+            <SectionLink
+              href={signup}
+              className="button button--small"
+              onClick={close}
+            >
+              Get notified<span className="wide-only">&nbsp;at launch</span>
+            </SectionLink>
+            <button
+              ref={toggle}
+              type="button"
+              className="icon-button menu-button"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls="site-menu"
+              onClick={() => setOpen(!open)}
+            >
+              {open ? <Close /> : <Menu />}
+            </button>
+          </div>
         </div>
         <nav
           id="site-menu"
           aria-label="Menu"
           className="site-menu"
-          hidden={!open}
         >
           <ul>
-            {links}
-            <li>
-              <SectionLink href="/#get" onClick={close}>
-                Join the launch list
-              </SectionLink>
-            </li>
+            {nav.map((item) => (
+              <li key={item.href}>
+                {link(item)}
+                {item.href === "/features" && (
+                  <ul>
+                    {subpages.map((subpage) => (
+                      <li key={subpage.href}>{link(subpage)}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
           </ul>
+          <ThemeButton labelled />
+          <SectionLink href={signup} className="button" onClick={close}>
+            {launchLabel}
+          </SectionLink>
         </nav>
       </div>
     </header>

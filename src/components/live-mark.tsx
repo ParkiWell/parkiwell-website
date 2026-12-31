@@ -3,9 +3,14 @@
 import { useEffect, useRef } from "react";
 import { Art } from "@/components/art";
 import { MARK_PATH, MARK_SIZE, MARK_STROKE } from "@/components/mark";
-import { animateInView, mayMove, subscribeToMotion } from "@/lib/motion";
+import {
+  animateInView,
+  mayMove,
+  subscribeToMotion,
+  whenNear,
+} from "@/lib/motion";
 import { pictures } from "@/lib/pictures";
-import { readTheme } from "@/lib/theme";
+import { readTheme, subscribeToTheme } from "@/lib/theme";
 import { startDrawing } from "@/lib/webgl";
 
 /** Width of the map that holds the distance to the middle of each stroke. */
@@ -201,9 +206,8 @@ export function LiveMark({ sizes }: { sizes: string }) {
     const drag = { id: -1, x: 0, y: 0, moved: false };
     /** Whole turns that a spin has added, so it ends facing forward. */
     let rounds = 0;
-    /** From 0 in the light theme to 1 in the dark one. */
-    let dark = readTheme() === "dark" ? 1 : 0;
     let sway = 0;
+    let drawnAt = 0;
 
     const loop = animateInView(box, (seconds, elapsed) => {
       if (!drawing) return false;
@@ -220,15 +224,16 @@ export function LiveMark({ sizes }: { sizes: string }) {
         now.x += now.speedX * elapsed;
         now.y += now.speedY * elapsed;
       }
-      const theme = readTheme() === "dark" ? 1 : 0;
-      dark = theme;
+      // A display that refreshes faster gains nothing from more frames here.
+      if (seconds - drawnAt < 1 / 60 - 0.004) return true;
+      drawnAt = seconds;
       const { width, height } = box.getBoundingClientRect();
       if (!width) return true;
       drawing.resize(width, height, 2);
       drawing.draw({
         angle: [now.x, now.y],
         pixel: [1.12 / surface.width],
-        dark: [dark],
+        dark: [readTheme() === "dark" ? 1 : 0],
       });
       box.toggleAttribute("data-live", true);
       return (
@@ -299,8 +304,13 @@ export function LiveMark({ sizes }: { sizes: string }) {
       loop.wake();
     };
 
-    begin();
-    const motion = subscribeToMotion(begin);
+    let motion: (() => void) | undefined;
+    const waiting = whenNear(box, () => {
+      begin();
+      motion = subscribeToMotion(begin);
+    });
+    // A resting mark draws nothing, so a new theme has to ask for a frame.
+    const themes = subscribeToTheme(loop.wake);
     const passive = { passive: true } as const;
     area.addEventListener("pointermove", lean as EventListener, passive);
     box.addEventListener("pointerdown", press);
@@ -308,8 +318,10 @@ export function LiveMark({ sizes }: { sizes: string }) {
     box.addEventListener("pointerup", release);
     box.addEventListener("pointercancel", release);
     return () => {
+      waiting();
       loop.stop();
-      motion();
+      motion?.();
+      themes();
       area.removeEventListener("pointermove", lean as EventListener);
       box.removeEventListener("pointerdown", press);
       box.removeEventListener("pointermove", move);

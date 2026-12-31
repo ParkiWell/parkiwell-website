@@ -105,7 +105,8 @@
     height: 100%;
     overflow: hidden;
     border-radius: calc(var(--phone) * (var(--round) - var(--bezel)));
-    background: #04060c;
+    /* Before its picture arrives, a screen looks like an app that is opening. */
+    background: var(--app);
   }
 
   .phone__screen .art,
@@ -124,6 +125,7 @@
     left: calc(50% - var(--phone) * 0.1225);
     width: calc(var(--phone) * 0.245);
     height: calc(var(--phone) * 0.071);
+    z-index: 4;
     border-radius: 99px;
     background: #020308;
     pointer-events: none;
@@ -183,6 +185,25 @@
     pointer-events: none;
   }
 
+  /* One row of a screen that differs from the capture, painted over it. */
+  .app-row {
+    position: absolute;
+    left: 0;
+    z-index: 3;
+    width: 100%;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .app-row[data-shown] {
+    visibility: visible;
+    animation: app-fade 0.34s var(--glide) both;
+  }
+
+  .phone__screen .app-row :is(.art, picture, img) {
+    height: auto;
+  }
+
   .app-spots {
     position: absolute;
     inset: 0;
@@ -210,6 +231,7 @@
     min-height: 2.75rem;
     border-radius: 0.875rem;
     transform: translate(-50%, -50%);
+    cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -220,33 +242,8 @@
   }
 
   .app:focus-visible {
-    outline: none;
-  }
-
-  /* Point out the first button to try, three times and then never again. */
-  .app-spot[data-first]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 99px;
-    box-shadow: 0 0 0 0 rgb(255 255 255 / 0.7);
-    opacity: 0;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .app-spot[data-first]::after {
-      animation: app-hint 1.7s 2.2s var(--glide) 3;
-    }
-  }
-
-  @keyframes app-hint {
-    0% {
-      opacity: 1;
-      box-shadow: 0 0 0 0 rgb(255 255 255 / 0.65);
-    }
-    100% {
-      opacity: 0;
-      box-shadow: 0 0 0 calc(var(--phone) * 0.07) rgb(255 255 255 / 0);
-    }
+    outline-color: #5b8dff;
+    outline-offset: -4px;
+    border-radius: inherit;
   }
 }

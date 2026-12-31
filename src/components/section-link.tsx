@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 /**
- * A link to a section of the home page, such as `/#get`.
+ * A link to a section, such as `/#get`, or `#get` for one on the same page.
  *
  * This is a plain anchor because Next's `Link` scrolls only when the fragment
  * changes, so following the same link twice would do nothing. The browser also
@@ -11,7 +11,7 @@ export function SectionLink({
   href,
   children,
   ...rest
-}: ComponentProps<"a"> & { href: `/#${string}` }) {
+}: ComponentProps<"a"> & { href: `${"/" | ""}#${string}` }) {
   return (
     <a href={href} {...rest}>
       {children}

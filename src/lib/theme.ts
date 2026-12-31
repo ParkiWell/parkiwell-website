@@ -1,3 +1,5 @@
+import { isStill } from "@/lib/motion";
+
 export type Theme = "light" | "dark";
 
 /** Longest wait for the other theme's pictures before switching anyway. */
@@ -62,8 +64,7 @@ export async function switchTheme(next: Theme, from: { x: number; y: number }) {
 
   const root = document.documentElement;
   const apply = () => root.setAttribute("data-theme", next);
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (still || !document.startViewTransition) {
+  if (isStill() || !document.startViewTransition) {
     apply();
     return;
   }

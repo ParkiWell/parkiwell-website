@@ -1,37 +1,50 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { LegalContents } from "@/components/legal-contents";
 import type { LegalDocument } from "@/lib/legal";
+import { footerGroups } from "@/lib/site";
 
-export function LegalPage({ document }: { document: LegalDocument }) {
-  const contents = (
-    <ol>
-      {document.sections.map((section) => (
-        <li key={section.id}>
-          <a href={`#${section.id}`}>{section.title}</a>
-        </li>
-      ))}
-    </ol>
-  );
+const policies = footerGroups[2].links;
 
+export function LegalPage({
+  document,
+  path,
+  children,
+}: {
+  document: LegalDocument;
+  path: (typeof policies)[number]["href"];
+  /** Links to the parts that visitors most often look for. */
+  children?: ReactNode;
+}) {
   return (
-    <article>
-      <header className="page-top page-top--quiet">
-        <div className="wrap">
-          <h1 className="title-large max-w-[16ch]">{document.title}</h1>
-          {document.dates && <p className="body mt-6">{document.dates}</p>}
-        </div>
+    <article className="wrap legal">
+      <header>
+        <h1 className="doc-title">{document.title}</h1>
+        {document.dates && <p className="legal__dates">{document.dates}</p>}
+        {children}
       </header>
-      <div className="wrap legal">
-        <nav aria-label="On this page" className="legal__contents">
-          <h2>On this page</h2>
-          {contents}
-        </nav>
-        <details className="legal__menu">
-          <summary>On this page</summary>
-          <nav aria-label="On this page">{contents}</nav>
-        </details>
+      <LegalContents sections={document.sections} />
+      <div className="legal__text">
         <div
-          className="prose"
+          className="prose prose--legal"
           dangerouslySetInnerHTML={{ __html: document.html }}
         />
+        <nav aria-labelledby="policies-title" className="legal__related">
+          <h2 id="policies-title" className="heading">
+            Related policies
+          </h2>
+          <ul>
+            {policies
+              .filter(({ href }) => href !== path)
+              .map(({ href, label }) => (
+                <li key={href}>
+                  <Link href={href} className="link">
+                    <span>{label}</span>
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </nav>
       </div>
     </article>
   );

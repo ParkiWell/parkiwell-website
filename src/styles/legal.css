@@ -1,0 +1,236 @@
+/* The legal documents: long text, with a way to find a part of it. */
+@layer components {
+  .legal {
+    display: grid;
+    /* Without a minimum of 0, the name of a long section widens the page. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+    padding-block: calc(var(--header) + 2.5rem) var(--section);
+  }
+
+  .legal__dates {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .legal .jumps {
+    margin-top: 1.5rem;
+  }
+
+  .legal__contents {
+    display: none;
+  }
+
+  .legal__contents h2,
+  .legal__menu summary {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .legal ol:not(.prose ol) a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.375rem 0 0.375rem 1rem;
+    border-left: 2px solid var(--line);
+    color: var(--muted);
+    font-size: 1.0625rem;
+    line-height: 1.35;
+  }
+
+  .legal ol:not(.prose ol) a:hover {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .legal ol:not(.prose ol) a[aria-current] {
+    border-color: var(--action);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /*
+   * On a narrow screen the list is behind one row, which stays under the
+   * header and names the section being read.
+   */
+  .legal__menu {
+    position: sticky;
+    top: calc(var(--header) + 0.75rem);
+    z-index: 5;
+    border-radius: 1.5rem;
+    background: var(--glass-solid);
+    box-shadow: 0 0 0 1px var(--glass-line), var(--glass-shadow);
+  }
+
+  .legal__menu summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0 1.125rem;
+    cursor: pointer;
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  .legal__menu summary span {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--muted);
+    font-weight: 400;
+    text-overflow: ellipsis;
+  }
+
+  .legal__menu summary::after {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    flex: none;
+    margin: -0.25rem 0.125rem 0 auto;
+    border: solid var(--link);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .legal__menu[open] summary::after {
+    margin-top: 0.375rem;
+    transform: rotate(-135deg);
+  }
+
+  .legal__menu nav {
+    max-height: 55svh;
+    margin: 0 1.125rem;
+    padding-block: 0.25rem 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  @media (max-width: 63.99rem) {
+    /* The row takes part of the space that the header leaves. */
+    html:has(.legal) {
+      scroll-padding-top: calc(var(--header) + 5rem);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .legal {
+      grid-template:
+        "contents top" auto
+        "contents text" 1fr
+        / 17rem minmax(0, 46rem);
+      gap: 2.5rem clamp(3rem, 7vw, 7rem);
+      padding-top: calc(var(--header) + 4rem);
+    }
+
+    .legal > header {
+      grid-area: top;
+    }
+
+    .legal__text {
+      grid-area: text;
+    }
+
+    .legal__menu {
+      display: none;
+    }
+
+    .legal__contents {
+      grid-area: contents;
+      position: sticky;
+      top: calc(var(--header) + 2rem);
+      display: block;
+      align-self: start;
+      max-height: calc(100svh - var(--header) - 3rem);
+      padding-bottom: 2rem;
+      overflow-y: auto;
+      -webkit-mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
+      mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
+    }
+
+    .legal__contents ol {
+      margin-top: 0.75rem;
+    }
+  }
+
+  .prose--legal {
+    max-width: none;
+    color: var(--ink);
+  }
+
+  .prose--legal > * + * {
+    margin-top: 1.125rem;
+  }
+
+  .prose--legal h2 {
+    margin-top: 2.75rem;
+    font-size: 1.5rem;
+    font-weight: 550;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .prose--legal > h2:first-child {
+    margin-top: 0;
+  }
+
+  .prose--legal ul {
+    padding-left: 1.375rem;
+    list-style: disc;
+  }
+
+  .prose--legal li + li {
+    margin-top: 0.625rem;
+  }
+
+  .prose--legal li::marker {
+    color: var(--link);
+  }
+
+  .prose--legal strong {
+    font-weight: 650;
+  }
+
+  .prose--legal a {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .legal__related {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .legal__related ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2rem;
+    margin-top: 0.5rem;
+  }
+
+  @media print {
+    .legal {
+      display: block;
+      padding: 0;
+    }
+
+    .legal__contents,
+    .legal__menu,
+    .legal__related,
+    .legal .jumps {
+      display: none;
+    }
+
+    .legal__text {
+      margin-top: 1.5rem;
+      font-size: 11pt;
+    }
+
+    .prose--legal h2 {
+      break-after: avoid;
+    }
+  }
+}

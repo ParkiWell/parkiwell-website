@@ -30,18 +30,25 @@ const page = await browser.newPage({
 await page.goto(BASE, { waitUntil: "networkidle" });
 await page.addStyleTag({
   content: `
-    .site-nav, .site-header .icon-button, .site-header .button,
-    .hero__actions, .hero .small { display: none !important }
-    .site-header .brand { font-size: 32px }
-    .site-header .brand svg { width: 44px; height: 44px }
-    .hero { --scene: 700px !important; height: 630px !important }
-    .hero__copy h1 { font-size: 80px }
+    .site-nav, .site-header__end, .hero__actions, .hero .small,
+    .hero__motion, .demo__panel { display: none !important }
+    .site-header { inset: 34px 0 auto; padding: 0 }
+    .site-header__glass { background: none !important; box-shadow: none; backdrop-filter: none !important }
+    .site-header__bar { padding: 0 64px }
+    .brand { font-size: 34px }
+    .brand svg { width: 46px; height: 46px }
+    .hero__grid { height: 630px; min-height: 0; padding: 0 84px 0 64px }
+    .hero__copy { padding-top: 60px }
+    .hero__copy h1 { font-size: 76px }
     .hero__copy .lead { max-width: 480px; font-size: 27px; line-height: 1.4 }
+    .hero__demo { height: 630px; padding-top: 48px }
+    .hero__demo .phone { --phone: 330px }
+    .hero__cloth { height: 630px }
   `,
 });
 await page.evaluate(() => {
   document.querySelector(".hero .lead").textContent =
-    "Medications, symptoms, and exercise in one app";
+    "Medication reminders, symptom tracking, and guided practice";
 });
 await page.waitForTimeout(500);
 const card = await sharp(await page.screenshot())

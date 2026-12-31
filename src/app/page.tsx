@@ -1,15 +1,18 @@
 import { Closing, Faq } from "@/components/home/closing";
 import { Coach } from "@/components/home/coach";
+import { Day } from "@/components/home/day";
 import { Hero } from "@/components/home/hero";
 import { Records } from "@/components/home/records";
-import { Today } from "@/components/home/today";
-import { Access, Origin, Privacy } from "@/components/home/trust";
+import { Origin, Trust } from "@/components/home/trust";
 import { StructuredData } from "@/components/structured-data";
 import { icons } from "@/lib/brand";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
-export const metadata = pageMetadata(site.title, site.description, "/");
+export const metadata = pageMetadata({
+  description: site.description,
+  path: "/",
+});
 
 const organization = `${site.url}/#organization`;
 
@@ -47,11 +50,10 @@ export default function HomePage() {
         }}
       />
       <Hero />
-      <Today />
+      <Day />
       <Coach />
       <Records />
-      <Privacy />
-      <Access />
+      <Trust />
       <Origin />
       <Faq />
       <Closing />

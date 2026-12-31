@@ -1,18 +1,19 @@
-/* The questions, and the closing scene in the app's own blue. */
+/* The questions, and the closing in the app's own blue. */
 @layer components {
-  .faq {
-    padding-bottom: var(--section);
-  }
-
-  .faq__grid {
+  .faq .wrap {
     display: grid;
-    gap: 2.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
   }
 
-  @media (min-width: 60rem) {
-    .faq__grid {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-      gap: clamp(3rem, 8vw, 8rem);
+  .faq .link {
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .faq .wrap {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      gap: clamp(3rem, 6vw, 6rem);
     }
   }
 
@@ -20,38 +21,94 @@
     position: relative;
     isolation: isolate;
     overflow: clip;
-    padding-bottom: clamp(4rem, 7vw, 6.5rem);
-    margin-top: calc(var(--section) * -0.5);
-    padding-top: clamp(10rem, 17vw, 17rem);
-    /* From the page through a clear sky, and on into the footer. */
-    background: linear-gradient(in oklab, var(--page), color-mix(in oklab, var(--page) 80%, var(--bg-sky)) clamp(3rem, 5vw, 5rem), var(--bg-sky) clamp(8rem, 14vw, 14rem), var(--bg-high) clamp(18rem, 31vw, 31rem), var(--bg) 62%, var(--bg-low));
-    text-align: center;
+    padding-block: clamp(19rem, 27vw, 25rem) clamp(3.5rem, 6vw, 5.5rem);
+    /*
+     * From the page through a clear sky, and on into the footer. The first part
+     * is long and empty, so that the color never seems to change suddenly.
+     */
+    background: linear-gradient(
+      in oklab,
+      var(--page),
+      var(--room-top) clamp(6rem, 9vw, 8.5rem),
+      var(--room-high) clamp(12rem, 17vw, 16rem),
+      var(--room-core) clamp(18rem, 26vw, 24rem),
+      var(--room-mid) 74%,
+      var(--room-low)
+    );
   }
 
-  /* The strands fade out behind the heading, so that it stays readable. */
-  .closing__scene {
-    position: relative;
-    height: clamp(24rem, 41.7vw, 46rem);
-  }
-
+  /* The strands are almost gone where they pass behind the text. */
   .closing__cloth {
     position: absolute;
     inset: 0;
-    --fall-from: 44%;
-    --fall-middle: 64%;
+    z-index: -1;
+    --crown: 0;
+    --rise: 34%;
+    --fall-from: 52%;
+    --fall-middle: 80%;
     --fall-part: 0.3;
-    --fall-to: 90%;
+    --fall-to: 100%;
+    --side: 0.12;
+    --side-from: 34%;
+    --side-to: 62%;
+  }
+
+  /* The text takes the whole width here, so the strands end above it. */
+  @media (max-width: 63.99rem) {
+    .closing__copy.closing__copy {
+      /* The mark is above the text here, and a link to the form shows it. */
+      scroll-margin-top: 8.5rem;
+    }
+
+    .closing__cloth {
+      --rise: 24%;
+      --fall-from: 28%;
+      --fall-middle: 46%;
+      --fall-part: 0.12;
+      --side: 1;
+    }
+  }
+
+  .closing__grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .closing__copy {
+    /* A link to the form keeps the color change above it out of view. */
+    scroll-margin-top: 2.5rem;
+  }
+
+  .closing .lead {
+    margin: 1rem 0 1.75rem;
+  }
+
+  .closing__mark {
+    order: -1;
+    width: 9rem;
+    margin: -5.5rem 0 0 -1rem;
+  }
+
+  @media (min-width: 64rem) {
+    .closing__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
+      gap: 3rem;
+    }
+
+    .closing__mark {
+      order: 0;
+      justify-self: center;
+      width: clamp(20rem, 29vw, 27rem);
+      margin: -7rem 0 -2rem;
+    }
   }
 
   /* The box is larger than the mark, so the mark can turn inside it. */
   .live-mark {
-    position: absolute;
-    top: 44%;
-    left: 50%;
-    z-index: 1;
-    width: clamp(18rem, 29vw, 30rem);
+    position: relative;
+    width: 100%;
     aspect-ratio: 1;
-    transform: translate(-50%, -50%);
     border-radius: 50%;
     cursor: grab;
     touch-action: pan-y;
@@ -84,41 +141,25 @@
     visibility: hidden;
   }
 
-  .closing__copy {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: clamp(-11rem, -11vw, -4.5rem);
-    /* A link to the form keeps part of the scene in view above it. */
-    scroll-margin-top: max(0px, 33svh - 6.25rem);
+  /* The same form at the end of the other pages. */
+  .signup {
+    padding-block: var(--section);
   }
 
-  .closing .lead {
-    max-width: 34rem;
-    margin-top: 1.25rem;
+  .signup .wrap {
+    display: grid;
+    gap: 1.75rem;
   }
 
-  .closing__form {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    margin-top: 2.25rem;
+  .signup .lead {
+    margin-top: 1rem;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .closing__cloth {
-        animation: settle-in linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 45%;
-      }
-    }
-  }
-
-  @keyframes settle-in {
-    from {
-      transform: translateY(-3rem) scale(1.08);
+  @media (min-width: 64rem) {
+    .signup .wrap {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+      align-items: center;
+      gap: clamp(3rem, 6vw, 6rem);
     }
   }
 }

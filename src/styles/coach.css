@@ -1,164 +1,117 @@
-/* Motion Coach: a wide sheet of cloth, the text, and one phone. */
+/*
+ * Motion Coach: a room in the blue of a clear sky, or in midnight blue, with
+ * one phone in the middle of it.
+ */
 @layer components {
   .coach {
     position: relative;
     isolation: isolate;
     overflow: clip;
-    padding: calc(var(--section) * 1.15) 0 var(--section);
-    /* The page turns into the color of this section and back. */
-    background: linear-gradient(in oklab, var(--page), var(--bg) 30rem, var(--bg) calc(100% - 26rem), var(--page));
-    scroll-margin-top: calc(-1 * var(--header) - 1.5rem);
+    padding-block: calc(var(--room) + 3rem) calc(var(--room) + 2rem);
+    /* The page turns into the color of this room, and back, in the padding. */
+    background:
+      radial-gradient(56rem 44rem at 50% 50%, var(--room-core), transparent 82%),
+      linear-gradient(in oklab, var(--page), var(--room-top) 9rem, var(--room-low) 50%, var(--room-top) calc(100% - 9rem), var(--page));
+    /* A link to the section skips the part that is still changing color. */
+    scroll-margin-top: calc(-1 * var(--room) + 2rem);
   }
 
   .coach--top {
-    padding-top: calc(var(--header) + clamp(1.5rem, 4vw, 4rem));
-    background: linear-gradient(in oklab, var(--bg) calc(100% - 26rem), var(--page));
+    padding-top: calc(var(--header) + 2.5rem);
+    background:
+      radial-gradient(56rem 44rem at 50% 44%, var(--room-core), transparent 82%),
+      linear-gradient(in oklab, var(--room-top), var(--room-low) 50%, var(--room-top) calc(100% - 9rem), var(--page));
   }
 
-  .coach__sky {
+  .coach__cloth {
     position: absolute;
     inset: 4rem 0 auto;
     z-index: -1;
-    height: min(68rem, 100%);
-    opacity: 0.4;
-    -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 60%, transparent);
-    mask-image: linear-gradient(transparent, #000 22%, #000 60%, transparent);
+    height: min(64rem, 100%);
+    /* Text lies over the strands here, so they stay faint. */
+    opacity: var(--strands);
+    -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 62%, transparent);
+    mask-image: linear-gradient(transparent, #000 22%, #000 62%, transparent);
   }
 
-  /* On small screens the cloth runs behind the text, and its bright folds would
-     take the contrast below 4.5 to 1. */
-  [data-theme="dark"] .coach__sky {
-    opacity: 0.24;
-  }
-
-  @media (min-width: 60rem) {
-    .coach__sky,
-    [data-theme="dark"] .coach__sky {
-      opacity: 1;
-      -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 60%, transparent), linear-gradient(90deg, rgb(0 0 0 / 0.3) 40%, #000 66%);
-      mask-image: linear-gradient(transparent, #000 22%, #000 60%, transparent), linear-gradient(90deg, rgb(0 0 0 / 0.3) 40%, #000 66%);
-      -webkit-mask-composite: source-in;
-      mask-composite: intersect;
-    }
+  .coach__name {
+    display: block;
+    color: var(--link);
   }
 
   .stage {
     display: grid;
-    gap: 3rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  /* The column beside the phone is narrower than on other pages. */
+  .stage__copy .page-title {
+    font-size: min(14vw, clamp(2.125rem, 1.7rem + 1.2vw, 3rem));
   }
 
   .stage__copy .lead {
-    max-width: 32rem;
-    margin-top: 1.5rem;
+    margin-top: 1.25rem;
   }
 
-  .stage__copy .link {
-    margin-top: 0.75rem;
+  .stage__copy > .link {
+    margin-top: 0.5rem;
   }
 
-  @media (min-width: 60rem) {
-    .stage {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      align-items: center;
-      gap: clamp(2rem, 4vw, 4.5rem);
+  @media (max-width: 75.99rem) {
+    .stage__copy {
+      margin-bottom: 0.75rem;
     }
   }
 
-  /* Two notes that choose what the phone shows. */
-  .stage__notes {
-    max-width: 32rem;
-    margin-top: clamp(1.75rem, 3vw, 2.5rem);
-  }
-
-  .stage__note {
-    position: relative;
-    padding: 1.25rem 0 1.25rem 1.5rem;
-    border-left: 3px solid var(--line);
-    transition: border-color 0.5s var(--glide);
-  }
-
-  .stage__note::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 -3px;
-    width: 3px;
-    background: var(--action);
-    transform: scaleY(0);
-    transform-origin: top;
-    transition: transform 0.6s var(--settle);
-  }
-
-  .stage__note[data-chosen]::before {
-    transform: none;
-  }
-
-  .stage__note button {
-    display: flex;
-    align-items: center;
-    min-height: 2.75rem;
-    text-align: left;
-  }
-
-  /* The whole note is the button. */
-  .stage__note button::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-
-  .stage__note button:focus-visible {
-    outline: none;
-  }
-
-  .stage__note:has(button:focus-visible) {
-    outline: 3px solid var(--focus);
-    outline-offset: 4px;
-    border-radius: 0.375rem;
-  }
-
-  .stage__note p {
-    color: var(--muted);
-  }
-
-  .stage__note:hover:not([data-chosen]) {
-    border-color: var(--edge);
-  }
-
-  /* The phone */
-
   .stage__show {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
     min-width: 0;
   }
 
   .stage__phone {
-    --phone: min(74vw, 19rem);
-    margin-inline: auto;
+    --phone: min(17rem, 85vw);
   }
 
-  .choices.stage__switch {
-    width: fit-content;
-    margin: 0 auto 2rem;
+  .stage__about > p {
+    margin-top: 0.5rem;
+    color: var(--muted);
   }
 
-  @media (min-width: 60rem) {
-    .choices.stage__switch {
-      display: none;
-    }
-
-    .stage__phone {
-      --phone: clamp(17.5rem, min(25vw, 38svh), 22rem);
-    }
+  .stage__screen {
+    position: relative;
+    height: 100%;
   }
 
-  .stage__part {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 0.45s var(--glide);
+  .stage__screen:not(:has([data-shown])) {
+    cursor: pointer;
   }
 
-  .stage__part[data-shown] {
-    opacity: 1;
+  .stage__play {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 99px;
+    background: var(--action);
+    color: var(--on-action);
+    transition: background-color 0.25s var(--glide);
+  }
+
+  /* It keeps its place, so that nothing moves when the report comes up. */
+  .stage__play[data-idle] {
+    visibility: hidden;
+  }
+
+  .stage__play:hover {
+    background: var(--action-hover);
+  }
+
+  .stage__play svg {
+    width: 1.5rem;
+    height: 1.5rem;
   }
 
   .phone__screen .stage__video {
@@ -171,125 +124,105 @@
     opacity: 1;
   }
 
-  .stage__controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    min-height: 3.5rem;
-    margin-top: 1.75rem;
-  }
-
-  .stage__play {
-    display: grid;
-    place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    flex: none;
-    border-radius: 999px;
-    background: var(--action);
-    color: var(--on-action);
-    transition:
-      background-color 0.25s var(--glide),
-      transform 0.35s var(--settle);
-  }
-
-  .stage__play:hover {
-    background: var(--action-hover);
-    transform: scale(1.05);
-  }
-
-  .stage__play svg {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-
-  .stage__source {
-    max-width: 33rem;
-    margin: 1.125rem auto 0;
-    text-align: center;
-  }
-
-  .choices {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border-radius: 1.75rem;
-    background: color-mix(in srgb, var(--ink) 7%, var(--bg));
-  }
-
-  .choices button {
-    min-height: 3rem;
-    padding: 0 1.25rem;
-    border-radius: 999px;
-    color: var(--muted);
-    font-size: 1.0625rem;
-    font-weight: 550;
-    transition:
-      background-color 0.3s var(--glide),
-      box-shadow 0.3s var(--glide),
-      color 0.3s var(--glide);
-  }
-
-  .choices button:hover {
-    color: var(--ink);
-  }
-
-  .choices button[aria-pressed="true"] {
-    background: var(--surface);
-    box-shadow: 0 1px 2px rgb(0 10 40 / 0.12), 0 6px 16px -8px rgb(0 10 40 / 0.35);
-    color: var(--ink);
-  }
-
-  .coach__facts {
-    display: grid;
-    margin-top: clamp(3rem, 6vw, 5.5rem);
-    border-top: 1px solid var(--line);
-    font-weight: 500;
-  }
-
-  .coach__facts li {
-    padding: 1rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  @media (min-width: 60rem) {
-    .coach__facts {
-      grid-auto-flow: column;
-      justify-content: space-between;
-      gap: 2rem;
-      padding-top: 0.5rem;
+  @media (min-width: 48rem) {
+    .stage {
+      grid-template:
+        "copy show" auto
+        "switch show" auto
+        "about show" auto
+        "options show" auto
+        "source show" 1fr
+        / minmax(0, 1fr) auto;
+      gap: 1.25rem clamp(2.5rem, 6vw, 5rem);
     }
 
-    .coach__facts li {
-      border-bottom: 0;
+    .stage__copy {
+      grid-area: copy;
+    }
+
+    .stage__switch {
+      grid-area: switch;
+    }
+
+    .stage__show {
+      grid-area: show;
+      align-self: center;
+    }
+
+    .stage__about {
+      grid-area: about;
+    }
+
+    .stage__options {
+      grid-area: options;
+    }
+
+    .stage__source {
+      grid-area: source;
     }
   }
 
-  @media (max-width: 40rem) {
-    .choices button {
-      padding-inline: 0.8rem;
-      font-size: 1rem;
+  @media (min-width: 64rem) {
+    .coach {
+      background:
+        radial-gradient(56rem 44rem at 50% 50%, var(--room-core), transparent 82%),
+        linear-gradient(in oklab, var(--page), var(--room-top) 14rem, var(--room-low) 50%, var(--room-top) calc(100% - 14rem), var(--page));
+    }
+
+    .coach--top {
+      background:
+        radial-gradient(56rem 44rem at 50% 44%, var(--room-core), transparent 82%),
+        linear-gradient(in oklab, var(--room-top), var(--room-low) 50%, var(--room-top) calc(100% - 14rem), var(--page));
     }
   }
 
-  /* The phone comes up as the section arrives. */
-  @media (prefers-reduced-motion: no-preference) and (min-width: 60rem) {
+  @media (min-width: 76rem) {
+    /*
+     * The strands are bright behind the phone and almost gone behind the text,
+     * which starts about 12rem from the middle.
+     */
+    .coach__cloth {
+      opacity: 1;
+      -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 62%, transparent), linear-gradient(90deg, transparent calc(50% - 21rem), #000 calc(50% - 9rem), #000 calc(50% + 8.5rem), rgb(0 0 0 / 0.1) calc(50% + 11.5rem));
+      mask-image: linear-gradient(transparent, #000 22%, #000 62%, transparent), linear-gradient(90deg, transparent calc(50% - 21rem), #000 calc(50% - 9rem), #000 calc(50% + 8.5rem), rgb(0 0 0 / 0.1) calc(50% + 11.5rem));
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+
+    .stage {
+      grid-template:
+        "copy show ." 1fr
+        "copy show switch" auto
+        "copy show about" auto
+        "copy show options" auto
+        "copy show source" auto
+        "copy show ." 1fr
+        / minmax(0, 1fr) auto minmax(0, 1fr);
+      column-gap: clamp(3rem, 5vw, 4.5rem);
+    }
+
+    .stage__copy {
+      align-self: center;
+    }
+
+    .stage__phone {
+      --phone: clamp(17rem, 36svh, 20rem);
+    }
+  }
+
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .stage__phone {
+      .coach:not(.coach--top) .stage__phone {
         animation: stage-in linear both;
         animation-timeline: view();
-        animation-range: entry 0% cover 42%;
+        animation-range: entry 0% cover 38%;
       }
     }
   }
 
   @keyframes stage-in {
     from {
-      transform: translateY(7rem) scale(0.9);
+      transform: translateY(5rem) scale(0.94);
     }
   }
 }

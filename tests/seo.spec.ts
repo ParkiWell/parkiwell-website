@@ -3,10 +3,24 @@ import { routes } from "./routes";
 
 const origin = "https://parkiwell.com";
 
+/** The name of every tab. The page comes first, except on the home page. */
+const titles: Record<(typeof routes)[number], string> = {
+  "/": "ParkiWell - Daily Support for Parkinson's",
+  "/features": "Features - ParkiWell",
+  "/features/motion-coach": "Motion Coach - ParkiWell",
+  "/features/medication-reminders": "Medication Reminders - ParkiWell",
+  "/features/symptom-tracking": "Symptom Tracking - ParkiWell",
+  "/features/speech-movement-practice": "Speech and Movement - ParkiWell",
+  "/support": "Support - ParkiWell",
+  "/privacy": "Privacy Policy - ParkiWell",
+  "/privacy/washington": "Washington Privacy Policy - ParkiWell",
+  "/privacy/nevada": "Nevada Privacy Policy - ParkiWell",
+  "/terms": "Terms of Service - ParkiWell",
+};
+
 test("every indexable page ships unique, consistent metadata without JavaScript", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  const titles = new Set<string>();
   const descriptions = new Set<string>();
 
   for (const route of routes) {
@@ -16,14 +30,11 @@ test("every indexable page ships unique, consistent metadata without JavaScript"
     const description = await page
       .locator('head meta[name="description"]')
       .getAttribute("content");
-    expect(title, route).toMatch(/\| ParkiWell$/);
-    expect(title.match(/ParkiWell/g), route).toHaveLength(1);
+    expect(title, route).toBe(titles[route]);
     expect(description?.length, route).toBeGreaterThan(70);
-    expect(titles.has(title), `unique title: ${route}`).toBe(false);
     expect(descriptions.has(description!), `unique description: ${route}`).toBe(
       false,
     );
-    titles.add(title);
     descriptions.add(description!);
 
     await expect(page.locator('head link[rel="canonical"]')).toHaveCount(1);
@@ -78,11 +89,30 @@ test("every indexable page ships unique, consistent metadata without JavaScript"
   await context.close();
 });
 
+test("titles follow the page during navigation", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const footer = page.locator("footer");
+  for (const [route, link] of [
+    ["/features", "Features"],
+    ["/features/motion-coach", "Motion Coach"],
+    ["/support", "Support"],
+    ["/privacy/nevada", /Nevada/],
+    ["/terms", "Terms of Service"],
+  ] as const) {
+    await footer.getByRole("link", { name: link }).click();
+    await expect(page).toHaveTitle(titles[route]);
+  }
+  await page.goBack();
+  await expect(page).toHaveTitle(titles["/privacy/nevada"]);
+  await page.goto("/does-not-exist");
+  await expect(page).toHaveTitle("Page Not Found - ParkiWell");
+});
+
 test("questions and answers are in the HTML and open without JavaScript", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto(`${baseURL}/`);
-  await expect(page.locator("#questions details")).toHaveCount(6);
+  await expect(page.locator("#questions details")).toHaveCount(7);
   await expect(page.locator("#questions details").nth(1)).toContainText(
     "ParkiWell is free and has no ads of its own.",
   );
@@ -125,7 +155,9 @@ test("feature pages have working crawlable links and matching breadcrumbs", asyn
     await expect(page.locator(`main a[href="${route}"]`).first()).toBeVisible();
   }
 
-  for (const route of routes.filter((route) => route.startsWith("/features"))) {
+  for (const route of routes.filter((route) =>
+    route.startsWith("/features/"),
+  )) {
     await page.goto(route);
     const data = JSON.parse(
       await page.locator('script[type="application/ld+json"]').innerText(),

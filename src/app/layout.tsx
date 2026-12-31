@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk } from "next/font/google";
+import { AnchorHistory } from "@/components/anchor-history";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeScript } from "@/components/theme-script";
@@ -17,8 +18,8 @@ const hanken = Hanken_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.title} | ${site.name}`,
-    template: `%s | ${site.name}`,
+    default: site.title,
+    template: site.titleTemplate,
   },
   description: site.description,
   applicationName: site.name,
@@ -51,12 +52,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      data-scroll-behavior="smooth"
-      className={hanken.variable}
-    >
+    <html lang="en" suppressHydrationWarning className={hanken.variable}>
       <head>
         <ThemeScript />
       </head>
@@ -69,6 +65,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <AnchorHistory />
       </body>
     </html>
   );

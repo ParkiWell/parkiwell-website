@@ -1,14 +1,13 @@
-import { AppPhone } from "@/components/app-phone";
+import { AppDemo } from "@/components/app-demo";
 import { PreloadArt } from "@/components/art";
-import { Cloth } from "@/components/cloth";
 import { LiveCloth } from "@/components/live-cloth";
+import { MotionButton } from "@/components/motion-button";
 import { SectionLink } from "@/components/section-link";
 import { screens } from "@/content/screens";
+import { launchLabel } from "@/lib/site";
 import { pictures } from "@/lib/pictures";
 
-const clothSizes = "(min-aspect-ratio: 16/10) 100vw, 160vh";
-const frontSizes = "clamp(68rem, 160vh, 118rem)";
-const phoneSizes = "(min-width: 68.75rem) min(38vh, 26rem), 20rem";
+const phoneSizes = "(min-width: 64rem) min(34vh, 21.5rem), 17rem";
 
 export function Hero() {
   return (
@@ -17,44 +16,39 @@ export function Hero() {
       <div className="hero__cloth" aria-hidden="true">
         <LiveCloth
           picture={pictures["hero-cloth"]}
-          sizes={clothSizes}
           align={[1, 0.6]}
         />
       </div>
-      <div className="wrap hero__copy">
-        <h1 className="display">
-          A calmer way to&nbsp;manage Parkinson’s&nbsp;care.
-        </h1>
-        <p className="lead">
-          Keep track of medications, symptoms, and daily practice in one place.
-          Motion Coach gives you feedback on exercises through your phone’s
-          camera.
-        </p>
-        <div className="hero__actions">
-          <SectionLink href="/#get" className="button">
-            Join the launch list
-          </SectionLink>
-          <SectionLink href="/#motion-coach" className="link">
-            <span>See Motion Coach</span>
-          </SectionLink>
+      <div className="wrap hero__grid">
+        <div className="hero__copy">
+          <h1 className="display">
+            A calmer way <br />
+            to manage <br />
+            Parkinson’s care.
+          </h1>
+          <p className="lead">
+            ParkiWell brings medication reminders, symptom tracking, and guided
+            practice together in one app for people living with Parkinson’s.
+          </p>
+          <div className="hero__actions">
+            <SectionLink href="/#get" className="button">
+              {launchLabel}
+            </SectionLink>
+            <SectionLink href="/#motion-coach" className="link">
+              <span>Watch the Motion Coach demo</span>
+            </SectionLink>
+          </div>
+          <p className="small">
+            Coming to iPhone and Android in the United States.
+          </p>
         </div>
-        <p className="small">
-          Coming to iPhone and Android in the United States.
-        </p>
-      </div>
-      <div className="hero__scene">
-        <AppPhone
-          pose={{ turn: -21, tilt: 3, sweep: 46 }}
+        <AppDemo
+          coachHref="/#motion-coach"
+          pose={{ turn: -13, tilt: 2, sweep: 16, lean: 0.6 }}
           sizes={phoneSizes}
-          hint
-          className="hero__phone"
+          className="hero__demo"
         />
-        <div className="hero__front" aria-hidden="true">
-          <Cloth picture={pictures["hero-front"]} sizes={frontSizes} />
-        </div>
-        <p className="small hero__hint">
-          Press the buttons on the phone, or drag it to turn it.
-        </p>
+        <MotionButton className="hero__motion" />
       </div>
     </section>
   );

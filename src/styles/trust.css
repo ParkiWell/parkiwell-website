@@ -1,290 +1,133 @@
-@property --drawn {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-
-/* Privacy, accessibility, and the reason the app exists. Mostly words. */
+/* Privacy and accessibility on one surface, and the reason the app exists. */
 @layer components {
-  .privacy {
-    padding: var(--section) 0;
-  }
-
-  .privacy__grid {
+  .trust {
     display: grid;
-    gap: 3rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--section);
+    padding-block: calc(var(--section) * 1.15);
   }
 
-  .privacy dl > div {
-    padding: 1.625rem 0;
-    border-top: 1px solid var(--line);
+  .privacy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
   }
 
-  .privacy dl > div:last-child {
-    border-bottom: 1px solid var(--line);
+  .privacy .lead,
+  .try .lead {
+    margin-top: 1.25rem;
+  }
+
+  .privacy .link {
+    margin-top: 0.75rem;
+  }
+
+  .privacy dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem 3rem;
   }
 
   .privacy dd {
-    max-width: 34rem;
+    max-width: 38rem;
     margin-top: 0.375rem;
     color: var(--muted);
   }
 
-  @media (min-width: 60rem) {
-    .privacy__grid {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
-      gap: clamp(3rem, 8vw, 8rem);
+  @media (min-width: 48rem) {
+    .privacy dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .privacy__grid > div:first-child {
-      position: sticky;
-      top: calc(var(--header) + 3rem);
-      align-self: start;
+    /* The longest answer, which names other companies, has a row of its own. */
+    .privacy dl > :last-child {
+      grid-column: 1 / -1;
     }
   }
 
-  .access {
-    padding-top: var(--section);
+  @media (min-width: 64rem) {
+    .privacy,
+    .try {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
   }
 
-  .access__intro {
+  /* The text size of the phone, and what Home does with it */
+
+  .try {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    row-gap: 2.5rem;
+  }
+
+  .try__copy {
+    max-width: 34rem;
+  }
+
+  .try .invite {
+    margin-top: 1.25rem;
+  }
+
+  .try__label {
+    margin: 1.25rem 0 0.5rem;
+    color: var(--muted);
+  }
+
+  .try__label span {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .try .segments button {
+    min-height: 3.25rem;
+    padding-inline: 0;
+  }
+
+  .try .switch {
+    margin-top: 0.75rem;
+  }
+
+  .try .small {
+    margin-top: 0.875rem;
+  }
+
+  .try__phone {
+    --phone: min(17rem, 85vw);
+    justify-self: center;
+  }
+
+  @media (min-width: 64rem) {
+    .try__phone {
+      --phone: 18rem;
+    }
+  }
+
+  /* Why it was made */
+
+  .origin {
+    padding-block: var(--section) calc(var(--section) * 0.7);
+  }
+
+  .origin .wrap {
     display: grid;
     gap: 1.5rem;
   }
 
-  @media (min-width: 60rem) {
-    .access__intro {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-      align-items: end;
-      gap: clamp(3rem, 8vw, 8rem);
-    }
+  .origin .story {
+    max-width: 38rem;
   }
 
-  /* A phone that sinks into the edge of a panel, between its two controls. */
-  .try {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    justify-items: center;
-    gap: 2rem;
-    overflow: clip;
-    margin-top: clamp(2.5rem, 5vw, 4.5rem);
-    padding: 2.25rem 1.5rem 0;
-    border-radius: clamp(1.75rem, 4vw, 3rem);
-    background: radial-gradient(38rem 30rem at 50% 108%, var(--glow), transparent), var(--bg-tint);
-  }
-
-  .try__size,
-  .try__contrast {
-    width: 100%;
-    max-width: 22rem;
-  }
-
-  .try p {
+  .origin__name {
+    margin-top: 1.25rem;
     color: var(--muted);
   }
 
-  .try__phone {
-    --phone: min(68vw, 21rem);
-    height: calc(var(--phone) * 1.62);
-  }
-
-  .try__phone .phone__body {
-    height: calc(var(--phone) * var(--height));
-  }
-
-  .try__range {
-    display: flex;
-    align-items: center;
-    gap: 0.875rem;
-    margin-top: 0.5rem;
-    font-weight: 600;
-  }
-
-  .try__range span:first-child {
-    font-size: 1.0625rem;
-  }
-
-  .try__range span:last-child {
-    font-size: 2rem;
-    line-height: 1;
-  }
-
-  .try__range input {
-    --thumb: 2.75rem;
-    flex: 1;
-    min-width: 0;
-    height: 3.25rem;
-    margin: 0;
-    appearance: none;
-    background: none;
-    cursor: pointer;
-  }
-
-  .try__range input::-webkit-slider-runnable-track {
-    height: 0.625rem;
-    border-radius: 99px;
-    background: linear-gradient(
-      90deg,
-      var(--action) calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb))),
-      color-mix(in srgb, var(--ink) 20%, transparent) 0
-    );
-  }
-
-  .try__range input::-moz-range-track {
-    height: 0.625rem;
-    border-radius: 99px;
-    background: color-mix(in srgb, var(--ink) 20%, transparent);
-  }
-
-  .try__range input::-moz-range-progress {
-    height: 0.625rem;
-    border-radius: 99px;
-    background: var(--action);
-  }
-
-  .try__range input::-webkit-slider-thumb {
-    width: var(--thumb);
-    height: var(--thumb);
-    margin-top: calc((0.625rem - var(--thumb)) / 2);
-    appearance: none;
-    border: 3px solid var(--action);
-    border-radius: 99px;
-    background: #ffffff;
-    box-shadow: 0 6px 16px -6px rgb(0 10 40 / 0.5);
-  }
-
-  .try__range input::-moz-range-thumb {
-    box-sizing: border-box;
-    width: var(--thumb);
-    height: var(--thumb);
-    border: 3px solid var(--action);
-    border-radius: 99px;
-    background: #ffffff;
-  }
-
-  .try__contrast button {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    width: 100%;
-    min-height: 3.25rem;
-    text-align: left;
-  }
-
-  .try__contrast i {
-    position: relative;
-    width: 4rem;
-    height: 2.375rem;
-    flex: none;
-    border-radius: 99px;
-    background: color-mix(in srgb, var(--ink) 48%, transparent);
-    transition: background-color 0.3s var(--glide);
-  }
-
-  .try__contrast i::after {
-    content: "";
-    position: absolute;
-    inset: 0.25rem auto 0.25rem 0.25rem;
-    width: 1.875rem;
-    border-radius: 99px;
-    background: #ffffff;
-    transition: transform 0.4s var(--settle);
-  }
-
-  .try__contrast [aria-checked="true"] i {
-    background: var(--action);
-  }
-
-  .try__contrast [aria-checked="true"] i::after {
-    transform: translateX(1.625rem);
-  }
-
-  @media (min-width: 60rem) {
-    .try {
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      align-items: center;
-      gap: clamp(1.5rem, 4vw, 4rem);
-      padding: 3.5rem clamp(2rem, 4vw, 4rem) 0;
+  @media (min-width: 64rem) {
+    .origin .wrap {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      gap: clamp(3rem, 6vw, 6rem);
     }
-
-    .try__size,
-    .try__contrast {
-      padding-bottom: 3.5rem;
-    }
-
-    .try__size {
-      justify-self: end;
-    }
-
-    .try__contrast {
-      justify-self: start;
-    }
-  }
-
-  @media (max-width: 59.99rem) {
-    .try__contrast {
-      order: -1;
-    }
-
-    .try__size {
-      order: -2;
-    }
-  }
-
-  .origin {
-    padding: var(--section) 0;
-  }
-
-  .origin__text {
-    max-width: 24em;
-    margin-inline: auto;
-    font-size: clamp(1.625rem, 1.2rem + 1.7vw, 2.625rem);
-    font-weight: 450;
-    line-height: 1.28;
-    letter-spacing: -0.025em;
-  }
-
-  /* The words darken from the first to the last as they are read. */
-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    @supports (animation-timeline: view()) {
-      .origin__text {
-        background: linear-gradient(170deg, var(--ink) 44%, var(--muted) 56%) 0 100% / 100% 260% no-repeat;
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-        animation: ink linear both;
-        animation-timeline: view();
-        animation-range: entry 60% cover 58%;
-      }
-
-      .privacy dl > div {
-        border-image: linear-gradient(90deg, var(--action) var(--drawn), var(--line) 0) 1;
-        animation: draw linear both;
-        animation-timeline: view();
-        animation-range: entry 20% cover 45%;
-      }
-    }
-  }
-
-  @keyframes ink {
-    to {
-      background-position: 0 0;
-    }
-  }
-
-  @keyframes draw {
-    from {
-      --drawn: 0%;
-    }
-    to {
-      --drawn: 100%;
-    }
-  }
-
-  .origin .small {
-    max-width: calc(24 * clamp(1.625rem, 1.2rem + 1.7vw, 2.625rem));
-    margin: 1.75rem auto 0;
   }
 }

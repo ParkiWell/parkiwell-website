@@ -1,39 +1,41 @@
-import Link from "next/link";
+import { Mark } from "@/components/mark";
 import { MotionButton } from "@/components/motion-button";
-import { legalNotice, site } from "@/lib/site";
-
-const links = [
-  { href: "/features", label: "Features" },
-  { href: "/support", label: "Support" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/privacy/washington", label: "Washington health data" },
-  { href: "/privacy/nevada", label: "Nevada health data" },
-  { href: "/terms", label: "Terms" },
-];
+import { PageLink } from "@/components/page-link";
+import { footerGroups, legalNotice, site } from "@/lib/site";
 
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <div className="wrap">
-        <div className="site-footer__top">
-          <Link href="/" prefetch={false} className="brand">
+      <div className="wrap site-footer__grid">
+        <div className="site-footer__about">
+          <PageLink href="/" prefetch={false} className="brand">
+            <Mark />
             {site.name}
-          </Link>
-          <nav aria-label="Footer">
-            <ul>
-              {links.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href}>{link.label}</Link>
-                </li>
-              ))}
-              <li>
-                <a href={`mailto:${site.email}`}>Contact</a>
-              </li>
-            </ul>
-          </nav>
+          </PageLink>
+          <p className="small">{legalNotice}</p>
+          <MotionButton />
         </div>
-        <p className="small site-footer__notice">{legalNotice}</p>
-        <MotionButton />
+        <nav aria-label="Footer" className="site-footer__groups">
+          {footerGroups.map(({ title, links }) => (
+            <div key={title}>
+              <h2>{title}</h2>
+              <ul>
+                {links.map(({ href, label }) => (
+                  <li key={href}>
+                    <PageLink href={href} prefetch={false}>
+                      {label}
+                    </PageLink>
+                  </li>
+                ))}
+                {title === "Help" && (
+                  <li>
+                    <a href={`mailto:${site.email}`}>Email us</a>
+                  </li>
+                )}
+              </ul>
+            </div>
+          ))}
+        </nav>
       </div>
     </footer>
   );

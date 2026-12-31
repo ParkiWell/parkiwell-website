@@ -1,0 +1,578 @@
+/*
+ * The feature pages, support, and the page for an address that doesn't exist.
+ * They share a few layouts, and each page puts them together in its own way.
+ */
+@layer components {
+  /* The top of a page: an introduction, with something to try beside it. */
+  .opening {
+    padding-block: calc(var(--header) + 2.5rem) clamp(3rem, 5vw, 4.5rem);
+  }
+
+  .opening .wrap {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .opening--words {
+    padding-bottom: clamp(2rem, 3vw, 2.75rem);
+  }
+
+  .opening--words .intro {
+    max-width: 48rem;
+  }
+
+  .opening--words .wrap {
+    gap: 2rem;
+  }
+
+  .opening--level .rate {
+    justify-self: start;
+  }
+
+  @media (min-width: 64rem) {
+    .opening:not(.opening--words) .wrap {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+
+    .opening .demo .phone {
+      --phone: 18rem;
+    }
+
+    .opening--level .rate {
+      justify-self: center;
+    }
+  }
+
+  .intro .lead {
+    margin-top: 1.25rem;
+  }
+
+  .intro .button {
+    margin-top: 1.75rem;
+  }
+
+  .intro > .small {
+    margin-top: 0.75rem;
+  }
+
+  .intro__note {
+    margin-top: 0.25rem;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .breadcrumbs {
+    margin-bottom: 0.5rem;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .breadcrumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--link);
+    font-weight: 550;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  /* A stretch of a page, and one that stands out as a surface of its own. */
+  .passage {
+    padding-block: calc(var(--section) * 0.6);
+  }
+
+  .passage--first {
+    padding-top: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .band {
+    padding-block: calc(var(--section) * 0.9);
+  }
+
+  .passage + .band,
+  .topics + .band {
+    margin-top: calc(var(--section) * 0.4);
+  }
+
+  .band + .passage {
+    margin-top: calc(var(--section) * 0.4);
+  }
+
+  .prose {
+    min-width: 0;
+    max-width: 38rem;
+    color: var(--muted);
+    overflow-wrap: break-word;
+  }
+
+  .prose > * + * {
+    margin-top: 1rem;
+  }
+
+  .prose :is(h2, h3),
+  .pairs h3,
+  .columns h3 {
+    color: var(--ink);
+  }
+
+  .prose > .heading:not(:first-child) {
+    margin-top: 2rem;
+  }
+
+  .prose > .heading + * {
+    margin-top: 0.5rem;
+  }
+
+  .prose > .title:not(:first-child) {
+    margin-top: 3.5rem;
+  }
+
+  .prose > .link {
+    margin-top: 0.5rem;
+  }
+
+  /* Two sides. A picture has the width of the crop, and the text the rest. */
+  .split {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .split--picture,
+  .split--summary {
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .split {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+
+    .split--picture {
+      grid-template-columns: 24.625rem minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(4rem, 9vw, 8.5rem);
+    }
+
+    .split--picture > .crop {
+      order: -1;
+      justify-self: center;
+    }
+
+    .split--turned {
+      grid-template-columns: minmax(0, 1fr) 24.625rem;
+    }
+
+    .split--turned > .crop {
+      order: 1;
+    }
+
+    .split--summary {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+    }
+  }
+
+  /* Steps in a row, and short answers in pairs. */
+  .columns,
+  .pairs {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2.25rem;
+  }
+
+  .columns p,
+  .pairs p {
+    max-width: 38rem;
+    margin-top: 0.375rem;
+    color: var(--muted);
+  }
+
+  .pairs p + p {
+    margin-top: 0.75rem;
+  }
+
+  .columns {
+    counter-reset: step;
+  }
+
+  .columns li {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--edge);
+  }
+
+  @media (min-width: 48rem) {
+    .columns {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+
+    .pairs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.75rem clamp(3rem, 6vw, 6rem);
+    }
+  }
+
+  .aside {
+    max-width: 46rem;
+    margin-top: 2.25rem;
+    color: var(--muted);
+  }
+
+  /* The states of a dose */
+  .states {
+    border-top: 1px solid var(--line);
+  }
+
+  .states > div {
+    display: grid;
+    gap: 0 1.5rem;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .states dt {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  @media (min-width: 40rem) {
+    .states > div {
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+    }
+  }
+
+  /* A comparison. On a phone each row becomes a list of labeled answers. */
+  .compare {
+    width: 100%;
+    margin-top: 2rem;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .compare th {
+    color: var(--ink);
+    font-weight: 600;
+    vertical-align: top;
+  }
+
+  .compare td {
+    color: var(--muted);
+    vertical-align: top;
+  }
+
+  @media (min-width: 48rem) {
+    .compare :is(th, td) {
+      padding: 1rem 2rem 1rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .compare thead :is(th, td) {
+      padding-top: 0;
+      border-color: var(--edge);
+    }
+
+    .compare:not(.compare--small) thead th {
+      font-size: 1.25rem;
+      letter-spacing: -0.015em;
+    }
+
+    .compare tbody th {
+      width: 9.5rem;
+    }
+
+    .compare--small {
+      margin-top: 0;
+      font-size: 1.0625rem;
+    }
+
+    .compare--small tbody th {
+      width: 34%;
+    }
+
+    .compare--small :is(th, td) {
+      padding-right: 1.25rem;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .compare,
+    .compare tbody,
+    .compare tr,
+    .compare th,
+    .compare td {
+      display: block;
+    }
+
+    .compare--small thead {
+      display: none;
+    }
+
+    .compare--small tr {
+      padding: 1.125rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .compare--small tr:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .compare th {
+      font-size: 1.1875rem;
+    }
+
+    .compare td {
+      margin-top: 0.5rem;
+    }
+
+    .compare td::before {
+      content: attr(data-label);
+      display: block;
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 550;
+    }
+
+    .compare--small {
+      margin-top: 0;
+    }
+
+    /* The columns of the wide table follow one another here. */
+    .compare:not(.compare--small) {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .compare:not(.compare--small) :is(thead, tbody, tr) {
+      display: contents;
+    }
+
+    .compare:not(.compare--small) :is(thead td, tbody th) {
+      display: none;
+    }
+
+    .compare:not(.compare--small) thead th {
+      padding-top: 1.125rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .compare:not(.compare--small) thead th:not(:nth-child(2)) {
+      margin-top: 1.5rem;
+    }
+
+    .compare:not(.compare--small) :nth-child(3) {
+      order: 1;
+    }
+
+    .compare:not(.compare--small) :nth-child(4) {
+      order: 2;
+    }
+  }
+
+  /* Where to go next */
+  .related {
+    padding-block: calc(var(--section) * 0.5);
+  }
+
+  .related ul {
+    display: grid;
+    gap: 1.25rem 3rem;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .related p {
+    color: var(--muted);
+  }
+
+  @media (min-width: 48rem) {
+    .related ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .related + .signup {
+    padding-top: calc(var(--section) * 0.5);
+  }
+
+  /* All features */
+
+  .group {
+    padding-block: calc(var(--section) * 0.6);
+  }
+
+  .group > .wrap > .title {
+    margin-bottom: 1.75rem;
+  }
+
+  .group > p {
+    max-width: 34rem;
+    margin-top: 1rem;
+    color: var(--muted);
+  }
+
+  .group > .link {
+    margin-top: 0.25rem;
+  }
+
+  .group > .crop {
+    margin-top: 1.5rem;
+  }
+
+  .group__lead {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    padding: clamp(1.75rem, 4.5vw, 4rem);
+    border-radius: 1.75rem;
+    background:
+      radial-gradient(34rem 26rem at 76% 60%, var(--room-core), transparent 85%),
+      linear-gradient(in oklab, var(--room-top), var(--room-low));
+  }
+
+  .group__lead .lead {
+    margin-top: 1rem;
+  }
+
+  .group__lead .link {
+    margin-top: 0.75rem;
+  }
+
+  /* The link covers the card, because the picture looks pressable too. */
+  .group__lead .link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 1.75rem;
+  }
+
+  .group__lead:has(.link:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  .group__lead .link:focus-visible {
+    outline: none;
+  }
+
+  .group__lead:hover .link > span {
+    animation: underline 0.7s var(--settle);
+  }
+
+  .group .group__lead + .split {
+    margin-top: calc(var(--section) * 0.7);
+  }
+
+  .group-pair {
+    display: grid;
+  }
+
+  @media (min-width: 48rem) {
+    .group__lead {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 25.125rem);
+      align-items: center;
+      gap: clamp(2rem, 6vw, 6rem);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .group-pair {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+  }
+
+  /* Support */
+
+  .mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    margin-top: 1rem;
+    color: var(--link);
+    font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+    font-weight: 550;
+    letter-spacing: -0.02em;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+  }
+
+  .topics {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3.5rem;
+    padding-block: 1.5rem calc(var(--section) * 0.5);
+  }
+
+  .topics section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  @media (min-width: 64rem) {
+    .topics section {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+  }
+
+  /* Not found */
+
+  .missing {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: min(46rem, 84svh);
+    overflow: clip;
+    padding: calc(var(--header) + 3rem) 0 5rem;
+  }
+
+  .missing__cloth {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    --fall-from: 60%;
+    --fall-to: 100%;
+    --fall-middle: 80%;
+    --fall-part: 0.5;
+    --side: 0;
+    --side-from: 45%;
+    --side-to: 78%;
+  }
+
+  .missing .page-title {
+    max-width: 14ch;
+  }
+
+  .missing .lead {
+    max-width: 27rem;
+    margin-top: 1.25rem;
+  }
+
+  .missing__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.75rem;
+    margin-top: 1.75rem;
+  }
+
+  @media (max-width: 63.99rem) {
+    .missing__cloth {
+      inset: auto 0 0 0;
+      height: 50%;
+      opacity: 0.55;
+      --crown: 0;
+      --rise: 60%;
+      --side: 1;
+    }
+  }
+}

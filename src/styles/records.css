@@ -1,109 +1,220 @@
-/* Pieces of the app at a readable size, in two columns of different widths. */
+/*
+ * The records that build up over time, and the summary made from them. Crops
+ * of the app have the size they have on a phone.
+ */
 @layer components {
   .records {
-    padding: var(--section) 0;
+    padding-block: calc(var(--section) * 0.75) var(--section);
   }
 
-  .records__grid {
+  .records__kinds {
     display: grid;
-    gap: clamp(3.5rem, 7vw, 6rem) clamp(3rem, 7vw, 7.5rem);
-    align-items: start;
+    gap: 3.5rem;
+    margin-top: clamp(2.5rem, 4vw, 3.5rem);
   }
 
-  .record .art {
-    overflow: hidden;
-    margin-bottom: 1.75rem;
-    border-radius: var(--radius);
-    box-shadow: var(--lift);
-  }
-
-  .record p {
-    max-width: 32rem;
-    margin-top: 0.625rem;
+  .records__kinds p {
+    max-width: 24rem;
+    margin-top: 0.5rem;
     color: var(--muted);
   }
 
-  .record .link {
-    margin-top: 0.5rem;
+  .records__kinds .link {
+    margin-top: 0.25rem;
   }
 
-  .record--summary .lead {
-    margin-top: 1.25rem;
-  }
-
-  .record--summary .art {
-    max-height: 34rem;
-    margin: 2.25rem 0 0;
-    border: 1px solid var(--line);
-    box-shadow: none;
+  .records__picture {
+    margin-bottom: 1.5rem;
   }
 
   @media (min-width: 48rem) {
-    .records__grid {
-      grid-template:
-        "title symptoms" auto
-        "medications symptoms" auto
-        "practice summary" auto
-        / minmax(0, 6fr) minmax(0, 7fr);
-    }
-
-    .records__title {
-      grid-area: title;
-    }
-
-    .record--medications {
-      grid-area: medications;
-    }
-
-    .record--symptoms {
-      grid-area: symptoms;
-      padding-top: 5.5rem;
-    }
-
-    .record--practice {
-      grid-area: practice;
-    }
-
-    .record--summary {
-      grid-area: summary;
+    .records__kinds {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 3rem;
     }
   }
-}
 
-@layer components {
-  /* The severity list, cut from the app's screen by position and size. The
-     numbers are capture pixels: the window starts at 30, 1165 and is 1146 wide.
-     Its height leaves room for a description of two lines and ends just above
-     the label of the next field, which starts at 2274. */
+  /* The third one has a row of its own, with its text beside the picture. */
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .records__kinds li:last-child {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template: repeat(2, auto) 1fr / repeat(2, minmax(0, 1fr));
+      column-gap: 3rem;
+    }
+
+    .records__kinds li:last-child .records__picture {
+      grid-row: 1 / -1;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .records__kinds {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: clamp(2rem, 4vw, 3.5rem);
+    }
+
+    /* The three pictures have different heights and stand on one line. */
+    .records__picture {
+      display: grid;
+      align-items: end;
+      min-height: 20.75rem;
+    }
+  }
+
+  .records__summary {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: var(--section);
+  }
+
+  .records__summary .lead {
+    margin-top: 1.25rem;
+  }
+
+  .records__summary .link {
+    margin-top: 0.75rem;
+  }
+
+  @media (min-width: 64rem) {
+    .records__summary {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+  }
+
+  .records__more {
+    margin-top: var(--section);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+
+  /* The choice of records, and the sheet of paper that comes out of it */
+
+  .sheet {
+    display: grid;
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .sheet__page {
+    position: relative;
+    width: 100%;
+    max-width: 24.875rem;
+    padding: 1.5rem;
+    border-radius: 0.875rem;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line), var(--paper-shadow);
+  }
+
+  .sheet__page .crop {
+    border-radius: 0;
+  }
+
+  .sheet__page .crop::after {
+    display: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    .sheet__page {
+      width: calc(100% - 1.5rem);
+      margin: -1.75rem 0 0 1.5rem;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .sheet {
+      grid-template-columns: 17rem minmax(0, 24.875rem);
+      align-items: start;
+    }
+
+    .sheet__choice {
+      width: 22.625rem;
+      max-width: none;
+    }
+
+    .sheet__page {
+      margin-top: 4.5rem;
+    }
+  }
+
+  @media (min-width: 64rem) and (max-width: 78.99rem) {
+    .sheet {
+      grid-template-columns: minmax(0, 24.875rem);
+      justify-content: end;
+    }
+
+    .sheet__choice {
+      display: none;
+    }
+
+    .sheet__page {
+      margin-top: 0;
+    }
+  }
+
+  @media (min-width: 79rem) {
+    .sheet {
+      justify-content: end;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      /* The sheet slides out from behind the choice. */
+      .sheet__page {
+        animation: sheet-in var(--settle) both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
+    }
+  }
+
+  @keyframes sheet-in {
+    from {
+      transform: translate(-1.5rem, 3rem) rotate(-1.2deg);
+    }
+  }
+
+  /*
+   * The severity list, cut from the app's screen by position and size. The
+   * numbers are capture pixels: the window starts at 30, 1165 and is 1146 wide.
+   * Its height leaves room for a description of two lines and ends just above
+   * the label of the next field, which starts at 2274.
+   */
+  .rate {
+    width: 100%;
+    max-width: 23.875rem;
+  }
+
+  .rate .invite {
+    margin-bottom: 0.875rem;
+  }
+
   .severity {
     --tall: 1103;
 
     position: relative;
     overflow: hidden;
     aspect-ratio: 1146 / var(--tall);
-    margin-bottom: 1.75rem;
-    border-radius: var(--radius);
+    border-radius: 1.5rem;
     background: var(--app);
-    box-shadow: var(--lift);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
 
   .severity__level {
-    position: absolute;
+    inset: auto;
     top: calc(-1165 / var(--tall) * 100%);
     left: calc(-30 / 1146 * 100%);
     width: calc(1206 / 1146 * 100%);
-    opacity: 0;
-    transition: opacity 0.3s var(--glide);
   }
 
-  .record .severity__level .art {
-    margin: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  .severity__level[data-shown] {
-    opacity: 1;
+  .severity__spots {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
   }
 
   .severity__spots .app-spot {
@@ -130,41 +241,5 @@
 
   .severity__spots .app-spot:nth-child(5) {
     top: calc(848 / var(--tall) * 100%);
-  }
-
-  /* The cards turn a little as they come up, each column its own way. */
-  @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
-    @supports (animation-timeline: view()) {
-      .record > .art,
-      .record > .severity {
-        animation: card-in cubic-bezier(0.3, 0.1, 0.3, 1) both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 40%;
-      }
-
-      .record--medications > .art,
-      .record--practice > .art {
-        --lean: 16deg;
-      }
-
-      /* The summary moves inside its frame, like a page being read. */
-      .record--summary > .art img {
-        animation: read linear both;
-        animation-timeline: view();
-        animation-range: cover 30% cover 100%;
-      }
-    }
-  }
-
-  @keyframes card-in {
-    from {
-      transform: perspective(70rem) translateY(4rem) rotateX(14deg) rotateY(var(--lean, -16deg)) scale(0.94);
-    }
-  }
-
-  @keyframes read {
-    to {
-      transform: translateY(-28%);
-    }
   }
 }

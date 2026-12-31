@@ -23,26 +23,33 @@ const MANIFEST = path.join(process.cwd(), "src", "lib", "pictures.ts");
 // version.
 const art = [
   { name: "hero-cloth", widths: [1200, 1800, 2400], quality: 42 },
-  { name: "hero-front", widths: [1200, 1800], quality: 44 },
   { name: "coach-cloth", widths: [1200, 1800], quality: 42 },
   { name: "closing-cloth", widths: [1200, 1800, 2400], quality: 44 },
-  { name: "page-cloth", widths: [900, 1400], quality: 44 },
   { name: "mark", widths: [450, 900], quality: 60 },
 ];
 
 // Whole screens for the phones, as [name, capture]. Every one exists in both
 // themes, except the exercise screen, which the app always shows in dark.
+const levels = [1, 2, 3, 4, 5];
 const screens = [
   ["home", "home"],
-  ["home-taken", "home-taken"],
   ["home-saved", "home-saved"],
+  ["home-taken", "home-taken"],
+  ["home-taken-next", "home-next"],
+  ["home-taken-saved", "home-taken-saved"],
+  ["home-skipped", "home-skipped"],
+  ["home-skipped-next", "home-skipped-next"],
+  ["home-skipped-saved", "home-skipped-saved"],
   ["dose-sheet", "dose-sheet"],
   ["health", "health"],
   ["health-taken", "health-taken"],
-  ["health-symptoms", "health-symptoms"],
-  ["health-symptoms-taken", "health-symptoms-taken"],
+  ["health-skipped", "health-skipped"],
+  ["symptoms-due", "health-symptoms"],
+  ["symptoms-due-saved", "health-symptoms-saved"],
+  ["symptoms-done", "health-symptoms-dose"],
+  ["symptoms-done-saved", "health-symptoms-taken"],
   ["log", "log-empty"],
-  ...[1, 2, 3, 4, 5].map((level) => [`log-${level}`, `log-${level}`]),
+  ...levels.map((level) => [`log-${level}`, `log-${level}`]),
   ["practice", "practice"],
   ["practice-history", "practice-history"],
   ["motion-coach", "motion-coach"],
@@ -58,18 +65,33 @@ const screens = [
 
 // Parts of a screen, as [x, y, width, height] in capture pixels. The two
 // themes have the same layout. `radius` is the corner of a whole card in the
-// app, so that the site can cut the same shape.
+// app, so that the site can cut the same shape. `isPage` marks a part of a page
+// that has no card around it.
 const details = {
-  dose: { capture: "home", box: [60, 450, 1086, 800], radius: 82 },
-  today: { capture: "home-2", box: [12, 430, 1182, 1380] },
-  week: { capture: "home-3", box: [60, 1100, 1086, 966], radius: 71 },
-  doses: { capture: "medication", box: [12, 1716, 1182, 716] },
-  trend: { capture: "health-trends", box: [84, 1325, 1038, 950] },
-  goals: { capture: "practice-goals", box: [60, 1454, 1086, 750], radius: 71 },
+  today: { capture: "home-2", box: [12, 406, 1182, 1418], isPage: true },
+  "first-medications": { capture: "first-medications", box: [12, 430, 1182, 1124], isPage: true },
+  "first-symptoms": { capture: "first-symptoms", box: [12, 430, 1182, 1010], isPage: true },
+  "first-speech": { capture: "first-speech", box: [12, 430, 1182, 1124], isPage: true },
+  doses: { capture: "medication", box: [12, 1716, 1182, 716], isPage: true },
+  medication: { capture: "medication-top", box: [12, 440, 1182, 2160], isPage: true },
+  trend: { capture: "health-trends", box: [84, 1325, 1038, 1000] },
+  entries: { capture: "health-symptoms-dose", box: [12, 1266, 1182, 780], isPage: true },
   calendar: { capture: "practice-history", box: [60, 716, 1086, 954], radius: 71 },
-  summary: { capture: "summary-2", box: [84, 674, 1038, 1590] },
-  report: { capture: "report-1", box: [12, 420, 1182, 1420] },
-  exercise: { capture: "motion-coach", box: [60, 450, 1086, 1276], radius: 82 },
+  ways: { capture: "practice", box: [12, 1312, 1182, 980], isPage: true },
+  comparison: { capture: "report-2", box: [60, 723, 1086, 1690], radius: 71 },
+  include: { capture: "summary-1", box: [60, 1092, 1086, 1004], radius: 71 },
+  summary: { capture: "summary-2", box: [84, 674, 1038, 1258] },
+  resources: { capture: "resources", box: [12, 352, 1182, 1486], isPage: true },
+  // One row of the symptom history, for a severity other than the one in the
+  // whole screen. The tops are repeated in src/content/screens.ts.
+  ...Object.fromEntries(
+    levels
+      .filter((level) => level !== 2)
+      .flatMap((level) => [
+        [`entry-${level}-due`, { capture: `entry-${level}`, box: [0, 1716, 1206, 200] }],
+        [`entry-${level}-done`, { capture: `entry-${level}-dose`, box: [0, 1404, 1206, 200] }],
+      ]),
+  ),
 };
 
 // Seconds into each recording at which its poster was taken.
@@ -169,7 +191,7 @@ for (const [name, source] of screens) {
   );
 }
 
-for (const [name, { capture: source, box, radius }] of Object.entries(
+for (const [name, { capture: source, box, radius, isPage }] of Object.entries(
   details,
 )) {
   const [left, top, width, height] = box;
@@ -182,9 +204,11 @@ for (const [name, { capture: source, box, radius }] of Object.entries(
           .png()
           .toBuffer(),
       ),
-    [Math.min(480, Math.round(width * 0.6)), width],
-    62,
+    // The width on the page at one, two, and three times.
+    [Math.round(width / 3), Math.round((width * 2) / 3), width],
+    60,
   );
+  if (isPage) entry.isPage = true;
   if (radius) {
     const part = (side) => `${((100 * radius) / side).toFixed(2)}%`;
     entry.radius = `${part(width)} / ${part(height)}`;
@@ -192,22 +216,23 @@ for (const [name, { capture: source, box, radius }] of Object.entries(
   manifest[name] = entry;
 }
 
-// The exercise screen is dark in both themes, so this picture has one version.
-manifest.prompt = {
-  width: 1206,
-  height: 1080,
-  light: await encode(
-    "prompt",
-    sharp(
-      await sharp(path.join(SCREENS, "exercise.webp"))
-        .extract({ left: 0, top: 1490, width: 1206, height: 1080 })
-        .png()
-        .toBuffer(),
-    ),
-    [720, 1206],
-    56,
-  ),
-};
+// The exercise screen is dark in both themes, so these have one version: the
+// camera picture with the guide's ring, and a prompt with the count.
+for (const [name, file, top, height] of [
+  ["live", path.join(sessions, "arm-raises.png"), 160, 1300],
+  ["prompt", path.join(SCREENS, "exercise.webp"), 1490, 1080],
+]) {
+  const width = 1206;
+  const part = await sharp(file)
+    .extract({ left: 0, top, width, height })
+    .png()
+    .toBuffer();
+  manifest[name] = {
+    width,
+    height,
+    light: await encode(name, sharp(part), [402, 804, width], 56),
+  };
+}
 
 const clips = {};
 for (const [name, start] of Object.entries(starts)) {
@@ -243,6 +268,8 @@ export type Picture = {
   height: number;
   /** The corners of the card in the picture, as a CSS value. */
   radius?: string;
+  /** Whether it is a part of a page in the app, without a card around it. */
+  isPage?: boolean;
   light: PictureFiles;
   /** Missing when the picture is the same in both themes. */
   dark?: PictureFiles;
