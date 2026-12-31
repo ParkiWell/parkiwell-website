@@ -71,11 +71,16 @@
 }
 
 @layer components {
-  /* The severity list, cut from the app's screen by position and size. */
+  /* The severity list, cut from the app's screen by position and size. The
+     numbers are capture pixels: the window starts at 30, 1165 and is 1146 wide.
+     Its height leaves room for a description of two lines and ends just above
+     the label of the next field, which starts at 2274. */
   .severity {
+    --tall: 1103;
+
     position: relative;
     overflow: hidden;
-    aspect-ratio: 1146 / 1060;
+    aspect-ratio: 1146 / var(--tall);
     margin-bottom: 1.75rem;
     border-radius: var(--radius);
     background: var(--app);
@@ -84,7 +89,7 @@
 
   .severity__level {
     position: absolute;
-    top: calc(-1165 / 1060 * 100%);
+    top: calc(-1165 / var(--tall) * 100%);
     left: calc(-30 / 1146 * 100%);
     width: calc(1206 / 1146 * 100%);
     opacity: 0;
@@ -104,27 +109,27 @@
   .severity__spots .app-spot {
     left: 50%;
     width: 94.8%;
-    height: 15.8%;
+    height: calc(167 / var(--tall) * 100%);
   }
 
   .severity__spots .app-spot:nth-child(1) {
-    top: 9.3%;
+    top: calc(99 / var(--tall) * 100%);
   }
 
   .severity__spots .app-spot:nth-child(2) {
-    top: 27%;
+    top: calc(286 / var(--tall) * 100%);
   }
 
   .severity__spots .app-spot:nth-child(3) {
-    top: 44.7%;
+    top: calc(474 / var(--tall) * 100%);
   }
 
   .severity__spots .app-spot:nth-child(4) {
-    top: 62.4%;
+    top: calc(661 / var(--tall) * 100%);
   }
 
   .severity__spots .app-spot:nth-child(5) {
-    top: 80%;
+    top: calc(848 / var(--tall) * 100%);
   }
 
   /* The cards turn a little as they come up, each column its own way. */

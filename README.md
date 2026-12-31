@@ -13,12 +13,12 @@ keeping track of Parkinson's medications, symptoms, and exercise.
 
 <!-- site-shots:start -->
 <p align="center">
-  <img src="docs/site/hero-4e3a4b25.webp" alt="The top of the home page: the headline beside a phone that shows the app's home screen, over sheer blue cloth" width="100%">
+  <img src="docs/site/hero-56510adc.webp" alt="The top of the home page: the headline beside a phone that shows the app's home screen, over sheer blue cloth" width="100%">
 </p>
 <p align="center">
-  <img src="docs/site/motion-coach-c4436439.webp" alt="The Motion Coach section, with a phone that tracks an instructor during an exercise" width="32%">
-  <img src="docs/site/records-4dd2b282.webp" alt="Medication, symptom, and practice records in the dark theme" width="32%">
-  <img src="docs/site/launch-list-edd7fb57.webp" alt="The launch list form below the ParkiWell mark in the dark theme" width="32%">
+  <img src="docs/site/motion-coach-c47291e3.webp" alt="The Motion Coach section, with a phone that tracks an instructor during an exercise" width="32%">
+  <img src="docs/site/records-b39f4f53.webp" alt="Medication, symptom, and practice records in the dark theme" width="32%">
+  <img src="docs/site/launch-list-230df391.webp" alt="The launch list form below the ParkiWell mark in the dark theme" width="32%">
 </p>
 <!-- site-shots:end -->
 
