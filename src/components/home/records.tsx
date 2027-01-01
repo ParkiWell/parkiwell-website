@@ -12,7 +12,7 @@ const kinds = [
   },
   {
     title: "Symptoms",
-    text: "See how a symptom’s severity has changed over the last two weeks, or over as long as a year. A gap in the chart means there’s no rated entry for that day.",
+    text: "Review changes in symptom severity over periods ranging from two weeks to a year. A gap in the chart means there’s no rated entry for that day.",
     feature: features.symptoms,
   },
   {

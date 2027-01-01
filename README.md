@@ -2,13 +2,13 @@
 
 <img src="public/brand/mark.svg" alt="" width="76">
 
-# ParkiWell
+# ParkiWell website
 
 **Keep your Parkinson's care organized.**
 
-ParkiWell is an app for people living with Parkinson's. Record medication doses, track
-symptoms, and follow guided exercises. Look back at your records, or share a health
-summary with your doctor.
+This repository contains the source code for [parkiwell.com](https://parkiwell.com), the
+official ParkiWell website. The ParkiWell app offers medication and symptom tracking,
+real-time exercise feedback, and guided speech practice for people living with Parkinson's.
 
 [**parkiwell.com**](https://parkiwell.com) ·
 [Features](https://parkiwell.com/features) ·
@@ -26,7 +26,7 @@ Coming to iPhone and Android in the United States. Free to use.
   </picture>
 </a>
 
-## What you can do with it
+## Features
 
 <table>
   <tr>
@@ -63,20 +63,20 @@ Coming to iPhone and Android in the United States. Free to use.
   </tr>
   <tr>
     <td valign="top">Set up a schedule, turn on reminders, and record each dose as taken or skipped. The history also shows which doses have no entry.</td>
-    <td valign="top">Record one or more symptoms with a severity and notes. A chart shows how each symptom has changed, over two weeks or up to a year.</td>
-    <td valign="top">Exercise in front of your phone's camera. Motion Coach counts repetitions, suggests small adjustments, and prepares a report.</td>
+    <td valign="top">Log multiple symptoms, rate their severity, and add notes. A chart shows how each symptom has changed over periods ranging from two weeks to a year.</td>
+    <td valign="top">Follow guided exercises with real-time movement feedback. Motion Coach counts repetitions through your phone's camera and prepares a report when you finish.</td>
     <td valign="top">Follow movement and speech videos, set weekly goals, and keep a history of what you complete.</td>
   </tr>
 </table>
 
-ParkiWell also has a community and a list of resources, such as helplines and a directory
-of specialists. The resources are open to everyone, and the community needs an account.
+ParkiWell also includes a community and a list of resources, such as helplines and a
+directory of specialists. Community participation requires an account, while the resources
+are accessible without one.
 
 ## From daily records to your next appointment
 
-What you record during the day becomes a history that you can look back on. Before an
-appointment, you can turn it into a health summary, read it, and decide whether to share
-it.
+Review your medication, symptom, and practice history over time. Before an appointment,
+create a health summary, preview it, and choose whether to share it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/records-dark-a229c3ca.webp">
@@ -87,12 +87,12 @@ The summary lists what you recorded. It isn't a clinical assessment.
 
 ## Exercise with Motion Coach
 
-Motion Coach follows your movement through your phone's camera. Most of its exercises can
+Motion Coach uses your phone's camera to track your movements. Most of its exercises can
 be done in a chair, and you can also practice without the camera.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/exercise-dark-2ea1b93d.webp">
-  <img src="docs/images/exercise-light-6a0466a6.webp" alt="Diagram of an exercise, between a phone that shows an arm raise and a phone that shows its report. First, follow the movement: a moving figure demonstrates the exercise, and short instructions tell you what to do. Second, see how far you're moving: the ring around the camera view is full when you reach your usual range. Third, keep count of repetitions: Motion Coach counts one each time you return to the starting position. Fourth, read your report: see your range of motion and your pace, and watch yourself next to the demonstration." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/exercise-dark-94b7c99d.webp">
+  <img src="docs/images/exercise-light-42b4d235.webp" alt="Diagram of an exercise, between a phone that shows an arm raise and a phone that shows its report. First, follow the movement: a moving figure demonstrates the exercise, and short instructions tell you what to do. Second, see how far you're moving: the ring around the camera view is full when you reach your usual range. Third, keep count of repetitions: Motion Coach counts a repetition each time you return to the starting position. Fourth, read your report: see your range of motion and your pace, and watch yourself next to the demonstration." width="100%">
 </picture>
 
 Some exercises also have a match score, which shows how closely your movement followed the
@@ -100,11 +100,11 @@ demonstration. It isn't a measure of your health.
 
 [Try the Motion Coach demo](https://parkiwell.com/features/motion-coach)
 
-## Easier to read
+## Accessibility
 
-ParkiWell uses the text size that you've set on your phone and rearranges each screen to
-make room for it. It has a light and a dark appearance, and its buttons and charts have
-labels for screen readers.
+ParkiWell follows your phone's text size and adjusts each screen to fit. It has light and
+dark appearances, and its buttons and charts have labels for screen readers. ParkiWell also
+respects your phone's Reduce Motion setting.
 
 <table>
   <tr>
@@ -141,32 +141,33 @@ labels for screen readers.
   </tr>
 </table>
 
-## Where your information goes
+## How your information is handled
 
-You can use ParkiWell without an account. Your records are then stored on your phone, and
-Motion Coach works without an internet connection. The diagram shows when other companies
-receive something.
+You can use ParkiWell without an account and keep your records only on your phone. Motion
+Coach also works without an internet connection. The diagram shows how your information is
+stored and when it is shared with third-party services.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/information-dark-2db48389.webp">
-  <img src="docs/images/information-light-8359bb9f.webp" alt="Diagram of where information goes from your phone, where your health records are stored and encrypted and where camera images are processed and then discarded. When the app opens, Supabase receives a request to check which features are available. If you create an account, Supabase stores your health records online. When you look for videos, YouTube receives technical information and the video you open. When you use Motion Coach, Google receives technical information, but no images or body positions. If you turn on AI summaries, Anthropic receives scores and repetition counts, but not your name or video. If you share a health summary, the people you choose receive the records that you included." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/information-dark-c1dd9041.webp">
+  <img src="docs/images/information-light-f177f287.webp" alt="Diagram of where information goes from your phone, where your health records are stored and encrypted and where camera images are processed and then discarded. When the app opens, Supabase receives a request to check which features are available. If you create an account, Supabase stores your health records online. When you look for videos, YouTube receives technical information and the video you open. When you use Motion Coach, Google receives technical information, but no images or body positions. If you turn on AI summaries, Anthropic receives scores and repetition counts, but not your name or video. If you share a health summary, the people you choose receive the records that you included." width="100%">
 </picture>
 
 - **Selling and ads:** ParkiWell doesn't sell your personal information and shows no ads of
-  its own. YouTube may show ads with its videos.
+  its own. Practice videos are hosted on YouTube and may contain ads.
 - **Recordings:** the video of a single exercise stays on your phone and is deleted when you
   close the report. You can save a copy first.
-- **AI summaries:** they're off until you turn them on. Anthropic also learns that ParkiWell
-  is an app for people with Parkinson's.
+- **AI summaries:** they're off until you turn them on. Anthropic then receives your scores
+  and repetition counts, along with the fact that ParkiWell is an app for people with
+  Parkinson's. It doesn't receive your name or video.
 - **Deletion:** you can delete your records and your account in the app.
 
 The [Privacy Policy](https://parkiwell.com/privacy) has the complete list and explains how
 to make a request.
 
-## When you can get it
+## Availability
 
-ParkiWell isn't available yet. Leave your email address on
-[parkiwell.com](https://parkiwell.com/#get) to hear when it launches.
+ParkiWell isn't available yet. Sign up on [parkiwell.com](https://parkiwell.com/#get) to get
+an email when it launches.
 
 ## Medical disclaimer
 
@@ -174,11 +175,15 @@ ParkiWell is a personal record-keeping and exercise practice tool. It is not a m
 device and does not provide medical advice, diagnosis, or treatment. Talk with your care
 team about your health.
 
+## License
+
+The source code is published under the [ParkiWell Source-Available License](LICENSE), which
+is not an open source license. It doesn't cover the exercise footage or the typeface, which
+are credited in the [development guide](docs/DEVELOPMENT.md#credits).
+
 ---
 
 <div align="center">
-
-This repository contains the source of parkiwell.com.
 
 [Development guide](docs/DEVELOPMENT.md) ·
 [The ParkiWell app](https://github.com/ParkiWell/ParkiWell) ·

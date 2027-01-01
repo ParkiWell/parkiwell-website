@@ -26,8 +26,8 @@ export function Day() {
         <Priorities>
           <h3 className="subtitle">Home screen preferences</h3>
           <p className="lead">
-            Medications, symptoms, movement, or speech can appear near the top
-            of your Home screen. Your next medication dose always stays first.
+            Show medications, symptoms, movement, or speech near the top of your
+            Home screen. Your next medication dose always comes first.
           </p>
         </Priorities>
       </div>

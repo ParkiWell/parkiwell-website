@@ -38,10 +38,9 @@ export function Trust() {
               Larger text and higher contrast
             </h2>
             <p className="lead">
-              ParkiWell uses the text size you’ve set on your phone and
-              rearranges each screen to make room for it. Buttons and charts
-              have labels for screen readers, and animations are reduced if your
-              phone is set that way.
+              ParkiWell follows your phone’s text size and adjusts each screen
+              to fit. Buttons and charts have labels for screen readers.
+              ParkiWell also respects your phone’s Reduce Motion setting.
             </p>
           </TextSize>
         </div>

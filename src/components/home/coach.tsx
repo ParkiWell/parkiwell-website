@@ -20,13 +20,13 @@ export function Coach() {
         }
       >
         <h2 id="coach-title" className="title">
-          Get feedback while you exercise with Motion Coach
+          <span className="whole">Real-time</span> feedback with Motion Coach
         </h2>
         <p className="lead">
-          Unlike a prerecorded exercise video, Motion Coach can give feedback
-          based on your own movements. It uses your phone’s camera to count
-          repetitions and suggest small adjustments. When you finish, you can
-          look through a report of how you moved.
+          Motion Coach uses your phone’s camera to count repetitions and provide
+          feedback as you exercise. When you finish an exercise, you can watch
+          your movements alongside the demonstration and compare your range of
+          motion with earlier sessions.
         </p>
       </CoachDemo>
     </CoachRoom>

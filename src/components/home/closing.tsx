@@ -16,7 +16,7 @@ const questions: Question[] = [
   {
     question: "How much does ParkiWell cost?",
     answer:
-      "ParkiWell is free to use and has no ads of its own. Practice videos play from YouTube, which may show ads.",
+      "ParkiWell is free to use and has no ads of its own. Practice videos are hosted on YouTube and may contain ads.",
   },
   {
     question: "Do I need an account?",

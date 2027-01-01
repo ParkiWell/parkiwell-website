@@ -78,7 +78,7 @@ const boards = {
     <ol>
       ${step("Person", "Follow the movement", "A moving figure demonstrates the exercise, and short instructions tell you what to do.")}
       ${step("Ring", "See how far you’re moving", "The ring around the camera view is full when you reach your usual range.")}
-      ${step("Repeat", "Keep count of repetitions", "Motion Coach counts one each time you return to the starting position.")}
+      ${step("Repeat", "Keep count of repetitions", "Motion Coach counts a repetition each time you return to the starting position.")}
       ${step("Page", "Read your report", "See your range of motion and your pace, and watch yourself next to the demonstration.")}
     </ol>
     ${phone("exercise-report")}

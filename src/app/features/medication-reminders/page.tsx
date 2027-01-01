@@ -49,8 +49,8 @@ export default function MedicationsPage() {
             heading="Medication reminders and dose history"
           >
             Keep your medication schedule in one place and see which dose is
-            coming up next. Record doses as you take them, and you’ll have a
-            history to look back on when you or your doctor have a question.
+            coming up next. Record each dose as you take it, and review your
+            dose history before an appointment or whenever you have a question.
           </FeatureIntro>
           <AppDemo
             start={["health"]}
@@ -66,9 +66,8 @@ export default function MedicationsPage() {
             <h2 className="title">Set up a medication schedule</h2>
             <p>
               Add a medication by name, and include the dose or instructions if
-              you’d like to see them with it. Then choose its schedule: set
-              times on every day or only on certain days, once a day at any
-              time, or as needed.
+              you’d like. Then choose a schedule: at set times every day or on
+              certain days, once a day at any time, or as needed.
             </p>
             <p>
               If your prescription changes, update the schedule. The change
@@ -155,8 +154,8 @@ export default function MedicationsPage() {
             <h2 className="title">Review your dose history</h2>
             <p>
               Each medication has a chart of its last seven days. The full
-              history goes back month by month, and you can narrow it down to
-              one medication or one status, such as the doses you skipped.
+              history is organized by month, and you can filter it by medication
+              or dose status.
             </p>
             <p>
               Before an appointment, you can include your doses and medication
