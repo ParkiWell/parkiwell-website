@@ -4,6 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = Number(process.env.TEST_PORT ?? 3210);
 
 export default defineConfig({
+  // CI draws pages without a graphics processor, which takes longer.
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   testDir: "./tests",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

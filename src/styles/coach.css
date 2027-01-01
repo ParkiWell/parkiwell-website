@@ -46,8 +46,12 @@
     z-index: -1;
     height: min(64rem, 100%);
     opacity: var(--strands);
-    -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 62%, transparent), var(--strands-across);
-    mask-image: linear-gradient(transparent, #000 22%, #000 62%, transparent), var(--strands-across);
+    -webkit-mask-image:
+      linear-gradient(transparent, #000 22%, #000 62%, transparent),
+      var(--strands-across);
+    mask-image:
+      linear-gradient(transparent, #000 22%, #000 62%, transparent),
+      var(--strands-across);
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
 
@@ -188,7 +192,9 @@
       width: calc(50% - 0.3125rem);
       border-radius: 99px;
       background: var(--pick);
-      box-shadow: 0 1px 2px rgb(0 10 40 / 0.2), 0 8px 18px -8px rgb(0 10 40 / 0.45);
+      box-shadow:
+        0 1px 2px rgb(0 10 40 / 0.2),
+        0 8px 18px -8px rgb(0 10 40 / 0.45);
       transition: transform 0.4s var(--settle);
     }
 
@@ -270,13 +276,6 @@
 
     &:not([data-shown]) {
       transform: translateX(100%);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .stage,
-    .stage[data-shown] {
-      transition: none;
     }
   }
 
