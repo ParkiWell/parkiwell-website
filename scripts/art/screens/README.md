@@ -3,7 +3,8 @@
 These are real screenshots of the ParkiWell app, taken in the iPhone 17 Pro simulator at
 1206 by 2622 pixels. Each picture exists in the light and the dark theme.
 
-- **App version:** commit `62242b16` of the app
+- **App version:** 1.1.0, commit `634986ded`. Screens that look the same in this version
+  were taken from commit `62242b16`.
 - **Moment:** Wednesday, December 30, 2026, at 9:41 AM
 - **Sample person:** "Jordan", who does not exist. Jordan takes Carbidopa-Levodopa at
   6:00 AM, 9:30 AM, 1:00 PM, 4:30 PM, and 8:00 PM, Rasagiline at 8:00 AM, and Vitamin D
