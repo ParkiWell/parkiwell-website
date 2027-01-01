@@ -173,6 +173,12 @@ ParkiWell is a personal record-keeping and exercise practice tool. It is not a m
 device and does not provide medical advice, diagnosis, or treatment. Talk with your care
 team about your health.
 
+## License
+
+The source code is published under the [ParkiWell Source-Available License](LICENSE), which
+is not an open source license. It doesn't cover the exercise footage or the typeface, which
+are credited in the [development guide](docs/DEVELOPMENT.md#credits).
+
 ---
 
 <div align="center">
