@@ -56,7 +56,7 @@ const liveSteps: readonly Step[] = [
   {
     icon: Repeat,
     title: "Keep count of repetitions",
-    text: "Motion Coach counts one each time you return to the starting position.",
+    text: "Motion Coach counts a repetition each time you return to the starting position.",
   },
   {
     icon: Flag,

@@ -19,9 +19,9 @@ export default function PracticePage() {
             feature="practice"
             heading="Ways to practice movement and speech"
           >
-            Some days a video may suit you better than exercising with the
-            camera. ParkiWell has guided videos, single exercises, and short
-            routines, and keeps a history of everything you complete.
+            Practice with guided videos, individual Motion Coach exercises, or
+            short exercise routines. ParkiWell keeps a history of everything you
+            complete.
           </FeatureIntro>
           <Crop
             picture={pictures.ways}

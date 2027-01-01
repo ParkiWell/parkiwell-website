@@ -25,7 +25,7 @@ released yet, so there are no download links.
 - The site has no analytics and sets no cookies. A visitor's choice of light or
   dark appearance is kept in the browser's local storage.
 - The phones show the app's own screens. Two of them, at the top of the home page and
-  of the Medications page, can be used like the app. The Motion Coach demonstration
+  of the Medications page, are interactive. The Motion Coach demonstration
   plays one recorded exercise and shows the report that the app made of it.
 - Visitors who prefer reduced motion get the finished page without animation, and
   the page is readable without JavaScript.
@@ -80,7 +80,7 @@ There are three ways to show the app:
 
 | Component      | Use it for                                                                                                 |
 | -------------- | ---------------------------------------------------------------------------------------------------------- |
-| `Phone`        | A phone that stands still, also when a control next to it changes its screen                               |
+| `Phone`        | A phone that stands still, even when a control next to it changes its screen                               |
 | `TurningPhone` | The phone in the opening. It turns slightly toward the mouse or with a drag, and always returns to upright |
 | `Crop`         | A detail of a screen, without a phone around it                                                            |
 
@@ -104,8 +104,8 @@ The demonstration in the opening has three parts:
 Buttons that are small in the picture have a larger area to press. New buttons
 appear only when the picture of their screen has loaded.
 
-`layers.tsx` handles pictures that take turns in one place, such as the text sizes
-and the severity levels. It shows a new picture once its file has loaded. The others
+`layers.tsx` handles pictures that replace each other in the same place, such as the text
+sizes and the severity levels. It shows a new picture once its file has loaded. The others
 are loaded when the visitor reaches the controls.
 
 ### The Motion Coach demonstration
@@ -121,7 +121,7 @@ There are two ways to control it:
   video comparison, and Practice again. `coach-demo.tsx` places real HTML buttons
   over their picture.
 - The steps beside the phone explain what it shows. They follow the recording, and
-  a press on a step goes to its part. On a small screen the phone is out of view by
+  pressing a step jumps to that part of it. On a small screen the phone is out of view by
   then, so the steps are text.
 
 The recording is a real session in the app. The simulator has no camera, so the app
@@ -145,7 +145,7 @@ creates a history entry without state, which Next.js ignores on Back, so the wro
 page would stay on screen. `anchor-history.tsx` gives these entries a state.
 
 Questions on the Support page that other pages link to have an `id`.
-`open-answer.tsx` opens the question that the address names, also when the same link
+`open-answer.tsx` opens the question that the address names, even when the same link
 is followed twice. Without JavaScript the link still leads to the question.
 
 ### Moving cloth and logo

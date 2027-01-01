@@ -42,7 +42,7 @@ const feedback = [
   {
     icon: Camera,
     name: "Repetitions without measurements",
-    text: "Sometimes the camera can’t see a repetition well enough to measure it. It still counts toward your total, and the report tells you which ones couldn’t be measured.",
+    text: "Sometimes the camera can’t see a repetition well enough to measure it. The repetition still counts toward your total, and the report shows which ones couldn’t be measured.",
   },
 ] as const;
 
@@ -125,8 +125,8 @@ export default function MotionCoachPage() {
               </>
             }
           >
-            Motion Coach follows your movement through your phone’s camera, so
-            it can count repetitions and suggest adjustments while you exercise.
+            Motion Coach tracks your movement through your phone’s camera, so it
+            can count repetitions and suggest adjustments while you exercise.
             Afterward, you can review your range of motion and pace.
           </FeatureIntro>
         </CoachDemo>
@@ -138,8 +138,8 @@ export default function MotionCoachPage() {
             <h2 className="title">Feedback based on your own movement</h2>
             <p className="lead">
               Motion Coach estimates the position of your body in each camera
-              image. It can tell when you’ve completed a repetition and how far
-              you moved.
+              image. It uses these positions to detect when you complete a
+              repetition and to measure how far you move.
             </p>
           </div>
           <Facts items={feedback} />
@@ -171,8 +171,8 @@ export default function MotionCoachPage() {
             <p>
               Your phone records a single exercise, and the report plays it next
               to the demonstration. You can also practice without the camera by
-              following the demonstration and written instructions. Motion Coach
-              won’t count or compare your repetitions. Marching, side leg
+              following the demonstration and written instructions, but Motion
+              Coach won’t count or compare your repetitions. Marching, side leg
               raises, and standing heel raises are only available this way.
             </p>
             <h3 className="heading">Routines</h3>

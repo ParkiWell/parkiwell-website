@@ -142,8 +142,9 @@ const topics: {
               </li>
               <li>
                 Check the days and times of the medication. As-needed
-                medications don’t have reminders. A phone can hold up to 60
-                ParkiWell reminders, and the page lists any that didn’t fit.
+                medications don’t have reminders. ParkiWell can schedule up to
+                60 reminders at a time. Any that couldn’t be scheduled are
+                listed on the Medication reminders page.
               </li>
               <li>
                 On iPhone, close ParkiWell or lock the screen. Reminders don’t

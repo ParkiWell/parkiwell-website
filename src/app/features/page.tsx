@@ -158,16 +158,16 @@ export default function FeaturesPage() {
         </Item>
         <Item title="Symptom tracking">
           <p>
-            Record one or more symptoms at a time, with a severity rating and
-            notes for each entry. A chart shows how each symptom has changed
-            over periods from 14 days to a year.
+            Log multiple symptoms at once, rate the severity of each one, and
+            add notes. A chart shows how each symptom has changed over periods
+            ranging from two weeks to a year.
           </p>
           <FeatureLink feature="symptoms" />
         </Item>
         <Item title="Health summaries">
           <p>
-            Create a PDF of your records for an appointment. You choose what
-            goes into it and can read it before you share it.
+            Create a PDF of your records for an appointment. Choose which
+            records to include, and preview the summary before you share it.
           </p>
           <SectionLink
             href={`${features.symptoms.path}#summary`}
@@ -192,8 +192,8 @@ export default function FeaturesPage() {
       >
         <Item title="Motion Coach" isLead>
           <p>
-            Motion Coach counts your repetitions through your phone’s camera and
-            gives you feedback as you move. A single exercise ends with a
+            Motion Coach uses your phone’s camera to count repetitions and
+            provide feedback as you exercise. A single exercise ends with a
             detailed report. Routines combine several exercises, with a rest
             between them.
           </p>
@@ -202,8 +202,8 @@ export default function FeaturesPage() {
         <Item title="Movement and speech videos">
           <p>
             Follow videos from the Parkinson’s Foundation, LSVT Global, and
-            other organizations. Movement videos can be filtered by length or by
-            whether you can do them seated.
+            other organizations. You can filter movement videos by length and
+            show only those you can do seated.
           </p>
           <FeatureLink feature="practice" />
         </Item>
@@ -236,9 +236,9 @@ export default function FeaturesPage() {
         <Item title="Community">
           <p>
             Members share questions and experiences about exercise, speech
-            therapy, and daily life. Reading and posting need an account, which
-            also stores your health records online. Other members can see your
-            posts and comments but not your health records.
+            therapy, and daily life. Reading and posting require an account,
+            which also stores your health records online. Other members can see
+            your posts and comments but not your health records.
           </p>
           <p>
             Posts appear under an alias unless you choose to show your name, and

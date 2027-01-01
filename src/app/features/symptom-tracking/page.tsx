@@ -111,9 +111,9 @@ export default function SymptomsPage() {
             <li>
               <h3 className="heading">Review and share your summary</h3>
               <p>
-                After you’ve looked through it, you can save the summary as a
-                PDF, print it, or share it. The file isn’t encrypted, so anyone
-                who receives it can read it.
+                Preview the summary, then save it as a PDF, print it, or share
+                it. The file isn’t encrypted, so anyone who receives it can read
+                it.
               </p>
               <SummaryPage />
             </li>
