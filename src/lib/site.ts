@@ -1,10 +1,10 @@
 export const site = {
   name: "ParkiWell",
   /** The title of the home page. Other pages use `titleTemplate`. */
-  title: "ParkiWell - Daily Support for Parkinson's",
+  title: "ParkiWell - Parkinson's Care App",
   titleTemplate: "%s - ParkiWell",
   description:
-    "Keep track of Parkinson's medications and symptoms, practice movement and speech, and exercise with live feedback. Coming to iPhone and Android.",
+    "Track Parkinson's medications and symptoms, practice movement and speech, and exercise with real-time feedback. Coming to iPhone and Android.",
   url: "https://parkiwell.com",
   /**
    * The contact address on every page. The documents in `src/content` and the

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SectionLink } from "@/components/section-link";
@@ -33,46 +32,5 @@ export function FeatureIntro({
         {launchLabel}
       </SectionLink>
     </div>
-  );
-}
-
-/** The one feature that belongs to this one, and help with it. */
-export function Related({
-  feature,
-  reason,
-  help,
-}: {
-  feature: FeatureName;
-  /** Why a reader of this page would go there. */
-  reason: string;
-  /** A question that the Support page answers. */
-  help: { id: string; question: string };
-}) {
-  return (
-    <nav className="related" aria-labelledby="related-title">
-      <div className="wrap split">
-        <h2 id="related-title" className="heading">
-          Where to go next
-        </h2>
-        <ul>
-          <li>
-            <Link
-              href={features[feature].path}
-              prefetch={false}
-              className="link"
-            >
-              <span>{features[feature].link}</span>
-            </Link>
-            <p>{reason}</p>
-          </li>
-          <li>
-            <SectionLink href={`/support#${help.id}`} className="link">
-              <span>{help.question}</span>
-            </SectionLink>
-            <p>Find the answer in Support.</p>
-          </li>
-        </ul>
-      </div>
-    </nav>
   );
 }

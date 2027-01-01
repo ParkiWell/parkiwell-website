@@ -22,7 +22,7 @@ import {
   Similar,
 } from "@/components/icons";
 import { Phone, phoneWidth } from "@/components/phone";
-import { useClip } from "@/components/use-clip";
+import { useClip, type ClipState } from "@/components/use-clip";
 import { CAPTURE_WIDTH, session } from "@/content/session";
 import { isStill } from "@/lib/motion";
 
@@ -30,32 +30,38 @@ type Mode = "live" | "report";
 
 const modes = [
   { id: "live", name: "Live exercise" },
-  { id: "report", name: "Session report" },
+  { id: "report", name: "Exercise report" },
 ] as const;
 
-type Step = { icon: typeof Play; title: string; text: string };
+type Step = {
+  icon: typeof Play;
+  title: string;
+  text: string;
+  /** Whether a press on the step also plays the video comparison. */
+  playsComparison?: boolean;
+};
 
 /** An exercise from its start to its end. Each step is a part of the recording. */
 const liveSteps: readonly Step[] = [
   {
     icon: Person,
-    title: "Follow the guide",
-    text: "A figure on the screen shows each movement.",
+    title: "Follow the movement",
+    text: "A moving figure demonstrates the exercise, and short instructions tell you when to raise or lower your arms.",
   },
   {
     icon: Ring,
-    title: "Fill the ring",
-    text: "It closes at the guide’s range. Large words tell you how you’re doing.",
+    title: "See how far you’re moving",
+    text: "The ring around the camera view fills as your arms go up. It’s full when you reach your usual range.",
   },
   {
     icon: Repeat,
-    title: "Keep the pace",
-    text: "The white dot shows the guide’s speed. Each return counts as one repetition.",
+    title: "Keep count of repetitions",
+    text: "Motion Coach counts one each time you return to the starting position.",
   },
   {
     icon: Flag,
-    title: "Stop when you like",
-    text: "Press Finish on the phone to see your report.",
+    title: "Finish your exercise",
+    text: "Stop at any point, or complete the planned repetitions. Motion Coach then prepares your report.",
   },
 ];
 
@@ -63,23 +69,24 @@ const liveSteps: readonly Step[] = [
 const reportSteps: readonly Step[] = [
   {
     icon: Page,
-    title: "How it went",
-    text: "Your repetitions, your time, and one suggestion at most.",
-  },
-  {
-    icon: Compare,
-    title: "You and the reference",
-    text: "Both videos play together, one repetition after another.",
+    title: "Session overview",
+    text: "See how many repetitions you completed, and how your range of motion compares with the demonstration and your earlier sessions.",
   },
   {
     icon: Bars,
-    title: "Every repetition",
-    text: "A bar for each one shows how far you moved.",
+    title: "Individual repetitions",
+    text: "Compare your range of motion from one repetition to the next.",
+  },
+  {
+    icon: Compare,
+    title: "Video comparison",
+    text: "Watch yourself next to the demonstration, one repetition at a time, and slow the video down if you’d like.",
+    playsComparison: true,
   },
   {
     icon: Similar,
-    title: "Movement match score",
-    text: "How closely you followed the reference. It isn’t a measure of your health.",
+    title: "Match score",
+    text: "The score shows how closely your movement followed the demonstration. It isn’t a measure of your health.",
   },
 ];
 
@@ -94,8 +101,15 @@ function subscribeToWidth(onChange: () => void) {
 
 const { exercise, report } = session;
 
+/** Whether a recording has a picture of its own to show. */
+const hasStarted = (state: ClipState) =>
+  state !== "waiting" && state !== "failed";
+
 const stepAt = (seconds: number) =>
-  Math.max(0, exercise.steps.findLastIndex((from) => from <= seconds));
+  Math.max(
+    0,
+    exercise.steps.findLastIndex((from) => from <= seconds),
+  );
 
 /**
  * Motion Coach on one phone, in the two stages of an exercise.
@@ -175,9 +189,20 @@ export function CoachDemo({
     setReportStep(
       isAtEnd
         ? report.steps.length - 1
-        : Math.max(0, report.steps.findLastIndex((at) => at <= top + 160)),
+        : Math.max(
+            0,
+            report.steps.findLastIndex((at) => at <= top + 160),
+          ),
     );
   };
+
+  const clip = isLive ? workout : comparison;
+  const problem =
+    clip.state === "failed"
+      ? "The video couldn’t be loaded. Check your internet connection, then select play to try again."
+      : clip.isSlow
+        ? "Loading the video…"
+        : null;
 
   const change = (to: Mode) => {
     setNear(true);
@@ -207,7 +232,8 @@ export function CoachDemo({
 
   const showReportStep = (index: number) => {
     scrollTo(index);
-    if (index === 1 && comparison.state !== "playing") toggle(comparison);
+    if (reportSteps[index].playsComparison && comparison.state !== "playing")
+      toggle(comparison);
   };
 
   /** Play the repetition before or after the current one. */
@@ -247,19 +273,30 @@ export function CoachDemo({
         </fieldset>
 
         <Phone className="coach__phone">
-          <div className="stage" data-shown={isLive || undefined}>
+          <div className="stage stage--live" data-shown={isLive || undefined}>
             {/* A press anywhere on the exercise plays or pauses it. */}
-            <div className="stage__exercise" onClick={() => toggle(workout)}>
+            <div
+              className="stage__exercise"
+              style={{ backgroundImage: `url(${exercise.poster.blur})` }}
+              onClick={() => toggle(workout)}
+            >
               <Art
                 picture={exercise.poster}
                 alt={exercise.alt}
                 sizes={phoneWidth}
               />
-              <Recording ref={exerciseVideo} isShown={workout.state !== "waiting"} />
+              <Recording
+                ref={exerciseVideo}
+                isShown={hasStarted(workout.state)}
+              />
             </div>
             <AppButton
               box={exercise.play}
-              label={workout.state === "playing" ? "Pause the exercise" : "Play the exercise"}
+              label={
+                workout.state === "playing"
+                  ? "Pause the exercise"
+                  : "Play the exercise"
+              }
               isPlay={workout.state !== "playing"}
               onPress={() => toggle(workout)}
             />
@@ -270,7 +307,10 @@ export function CoachDemo({
             />
           </div>
 
-          <div className="stage" data-shown={!isLive || undefined}>
+          <div
+            className="stage stage--report"
+            data-shown={!isLive || undefined}
+          >
             <div
               ref={page}
               className="report"
@@ -295,7 +335,11 @@ export function CoachDemo({
                 }}
               >
                 {near && (
-                  <Art picture={report.page} alt={report.alt} sizes={phoneWidth} />
+                  <Art
+                    picture={report.page}
+                    alt={report.alt}
+                    sizes={phoneWidth}
+                  />
                 )}
                 <div
                   className="report__card"
@@ -307,7 +351,7 @@ export function CoachDemo({
                 >
                   <Recording
                     ref={comparisonVideo}
-                    isShown={comparison.state !== "waiting"}
+                    isShown={hasStarted(comparison.state)}
                   />
                 </div>
                 <AppButton
@@ -319,8 +363,15 @@ export function CoachDemo({
                 <AppButton
                   box={report.play}
                   height={report.page.height}
-                  label={comparison.state === "playing" ? "Pause the comparison" : "Play the comparison"}
-                  isPlay={comparison.state === "paused"}
+                  label={
+                    comparison.state === "playing"
+                      ? "Pause the comparison"
+                      : "Play the comparison"
+                  }
+                  isPlay={
+                    comparison.state !== "playing" &&
+                    comparison.state !== "waiting"
+                  }
                   onPress={() => toggle(comparison)}
                 />
                 <AppButton
@@ -343,9 +394,9 @@ export function CoachDemo({
           </div>
         </Phone>
 
-        <p className="coach__note">
-          Recorded demo that doesn’t use your camera. Exercise footage: National
-          Institute on Aging.
+        <p className="coach__note" role="status">
+          {problem ??
+            "This demo is a recording and doesn’t use your camera. Exercise footage: National Institute on Aging."}
         </p>
       </div>
 

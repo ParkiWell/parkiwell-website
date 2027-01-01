@@ -17,14 +17,11 @@ export function Hero() {
       </div>
       <div className="wrap hero__grid">
         <div className="hero__copy">
-          <h1 className="display">
-            A calmer way <br />
-            to manage <br />
-            Parkinson’s care.
-          </h1>
+          <h1 className="display">Keep your Parkinson’s care organized.</h1>
           <p className="lead">
-            Keep track of medications and symptoms, follow guided exercises, and
-            review your records in one place.
+            Record medication doses, track symptoms, and follow guided
+            exercises. Look back at your records, or share a health summary with
+            your doctor.
           </p>
           <div className="hero__actions">
             <SectionLink href="/#get" className="button">
@@ -35,14 +32,10 @@ export function Hero() {
             </SectionLink>
           </div>
           <p className="small">
-            Free, and coming to iPhone and Android in the United States.
+            Coming to iPhone and Android in the United States. Free to use.
           </p>
         </div>
-        <AppDemo
-          turns
-          coachHref="/#motion-coach"
-          className="hero__demo"
-        />
+        <AppDemo turns coachHref="/#motion-coach" className="hero__demo" />
         <MotionButton className="hero__motion" />
       </div>
     </section>

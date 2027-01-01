@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Alert, Check } from "@/components/icons";
-import { site } from "@/lib/site";
+import { launchLabel, site } from "@/lib/site";
 
 const problems = {
   empty: "Enter your email address.",
   invalid: "Enter a complete email address, such as name@example.com.",
   busy: "Too many attempts. Wait a minute, then try again.",
-  offline: "We couldn’t connect. Check your internet connection, then try again.",
+  offline:
+    "We couldn’t connect. Check your internet connection, then try again.",
   unavailable: (
     <>
       We couldn’t sign you up. Try again, or email{" "}
@@ -171,15 +172,15 @@ export function LaunchList() {
           aria-disabled={state === "sending" || undefined}
           className="button"
         >
-          {state === "sending" ? "Signing up…" : "Notify me at launch"}
+          {state === "sending" ? "Signing up…" : launchLabel}
         </button>
         <p id={`${fieldId}-use`} className="small launch__use">
-          We’ll use your address only to tell you about ParkiWell, and we’ll
-          delete it when you ask or within 12 months after launch. See the{" "}
+          We’ll only use your address to write to you about ParkiWell. We delete
+          it when you ask, or within 12 months after the launch. The{" "}
           <Link href="/privacy" prefetch={false} className="inline-link">
             Privacy Policy
-          </Link>
-          .
+          </Link>{" "}
+          has the details.
         </p>
       </form>
     </div>

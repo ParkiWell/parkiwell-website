@@ -129,7 +129,11 @@ export function LiveCloth({
           read("--fall-part", 1),
           Math.max(middle + 0.001, part("--fall-to", 100)),
         ],
-        side: [read("--side", 1), part("--side-from", 8), part("--side-to", 52)],
+        side: [
+          read("--side", 1),
+          part("--side-from", 8),
+          part("--side-to", 52),
+        ],
       };
       drawnAt = 0;
     };

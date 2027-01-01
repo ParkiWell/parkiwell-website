@@ -1,6 +1,7 @@
 /*
- * A day on Home, and what Home starts with. The text has the narrow side of the
- * page's two columns. The picture and what belongs to it share the wide side.
+ * A day on Home, and the focus that a visitor chooses for it. The text has the
+ * narrow side of the page's two columns, and the picture the middle of the
+ * wide one.
  */
 @layer components {
   .day {
@@ -19,73 +20,34 @@
       align-items: center;
     }
 
-    @media (min-width: 76rem) {
-      --text: calc((100% - var(--between)) * 5 / 12 + var(--between) - 2.5rem);
-      grid-template-columns: var(--text) 24.625rem minmax(0, 1fr);
-      column-gap: 2.5rem;
+    @media (min-width: 64rem) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--between);
+    }
+
+    :is(.crop, .lead-with__window) {
+      @media (min-width: 64rem) {
+        justify-self: center;
+      }
     }
   }
 
-  /* The notes point at rows of the picture, so they need the space beside it. */
-  .day__notes {
-    display: none;
-
-    @media (min-width: 76rem) {
-      position: relative;
-      display: block;
-      align-self: stretch;
-    }
-
-    /* The tops are the heights of those rows, as parts of the picture. */
-    li {
-      position: absolute;
-      left: 0;
-      right: 0;
-    }
-
-    li:nth-child(1) {
-      top: 27.6%;
-    }
-
-    li:nth-child(2) {
-      top: 47%;
-    }
-
-    li:nth-child(3) {
-      top: 79%;
-    }
-
-    li::before {
-      content: "";
-      position: absolute;
-      top: 0.9rem;
-      right: calc(100% + 0.5rem);
-      width: 1.75rem;
-      height: 1px;
-      background: var(--edge);
-      transform-origin: left;
-    }
-
-    p {
-      color: var(--muted);
-    }
+  .day__grid > .crop {
+    width: 100%;
   }
 
   .lead-with {
-    margin-top: calc(var(--section) * 0.75);
+    margin-top: calc(var(--section) * 0.9);
 
+    /* The copy and the choice are centered together beside the picture. */
     @media (min-width: 48rem) {
-      grid-template:
-        "copy window" 1fr
-        "choice window" auto
-        / minmax(0, 1fr) minmax(0, 24.625rem);
-      align-items: start;
-      row-gap: 1.75rem;
-    }
-
-    @media (min-width: 76rem) {
-      grid-template: "copy window choice" auto / var(--text) 24.625rem minmax(0, 1fr);
-      align-items: center;
+      grid-template-areas:
+        ". window"
+        "copy window"
+        "choice window"
+        ". window";
+      grid-template-rows: 1fr auto auto 1fr;
+      row-gap: 0;
     }
   }
 
@@ -98,21 +60,18 @@
   .lead-with__choice {
     @media (min-width: 48rem) {
       grid-area: choice;
+      max-width: 24rem;
+      margin-top: 1.75rem;
     }
   }
 
-  .lead-with__label {
-    margin-bottom: 0.625rem;
-    font-weight: 600;
-  }
-
-  /* The four pictures differ in height. The window has room for the tallest. */
+  /* The four pictures have one size, so nothing moves when they change. */
   .lead-with__window {
     position: relative;
     overflow: hidden;
     width: 100%;
     max-width: 24.625rem;
-    aspect-ratio: 1182 / 1158;
+    aspect-ratio: 1182 / 1500;
     border-radius: 1.5rem;
     background: var(--app);
     box-shadow: inset 0 0 0 1px var(--line);
@@ -129,54 +88,6 @@
 
     .crop::after {
       display: none;
-    }
-  }
-
-  @media (min-width: 76rem) and (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .day__list {
-        view-timeline: --day;
-      }
-
-      .day__grid {
-        timeline-scope: --day;
-      }
-
-      /* The notes arrive one after the other as the list comes into view. */
-      .day__notes li {
-        animation: note-in linear both;
-        animation-timeline: --day;
-        animation-range: entry 30% entry 60%;
-      }
-
-      .day__notes li::before {
-        animation: draw-line linear both;
-        animation-timeline: --day;
-        animation-range: entry 30% entry 60%;
-      }
-
-      .day__notes li:nth-child(2),
-      .day__notes li:nth-child(2)::before {
-        animation-range: entry 45% entry 75%;
-      }
-
-      .day__notes li:nth-child(3),
-      .day__notes li:nth-child(3)::before {
-        animation-range: entry 60% entry 90%;
-      }
-    }
-  }
-
-  @keyframes note-in {
-    from {
-      opacity: 0.15;
-      transform: translateX(1rem);
-    }
-  }
-
-  @keyframes draw-line {
-    from {
-      transform: scaleX(0);
     }
   }
 }

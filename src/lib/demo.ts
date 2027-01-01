@@ -16,6 +16,7 @@ export type Page =
   | "practice"
   | "history"
   | "motion-coach"
+  | "exercise"
   | "community"
   | "profile";
 
@@ -25,8 +26,13 @@ export type Demo = {
   /** The pages that were opened, from the tab to the one on the screen. */
   path: readonly [Page, ...Page[]];
   dose: "due" | "taken" | "skipped";
-  /** The severity chosen in the form, before it is saved. */
-  draft: Level | null;
+  /**
+   * The severity of the tremor in the form, before it is saved. It is null
+   * until Tremor is chosen, and "unrated" until it has a severity.
+   */
+  draft: Level | "unrated" | null;
+  /** Whether the list of severities is open again after a choice. */
+  isListOpen: boolean;
   /** The severity of the symptom that was saved. */
   symptom: Level | null;
   /** What Home is confirming. */
@@ -38,12 +44,14 @@ export type Demo = {
 
 export type Act =
   | { type: "tab"; page: Page }
-  | { type: "open"; page: Page; draft?: Level }
+  | { type: "open"; page: Page; draft?: "unrated" }
   | { type: "back" }
   | { type: "take" }
   | { type: "skip" }
   | { type: "undo-dose" }
+  | { type: "choose-tremor" }
   | { type: "rate"; level: Level }
+  | { type: "open-list" }
   | { type: "save" }
   | { type: "undo-symptom" }
   | { type: "outside"; message: string }
@@ -56,6 +64,7 @@ export const beginAt = (...path: Demo["path"]): Demo => ({
   path,
   dose: "due",
   draft: null,
+  isListOpen: false,
   symptom: null,
   notice: null,
   message: null,
@@ -67,7 +76,13 @@ const parentOf = (path: Demo["path"]): Demo["path"] =>
 
 export function step(demo: Demo, act: Act): Demo {
   // Moving to another page ends the confirmation on Home and leaves the form.
-  const moved = { ...demo, notice: null, message: null, draft: null } as const;
+  const moved = {
+    ...demo,
+    notice: null,
+    message: null,
+    draft: null,
+    isListOpen: false,
+  } as const;
 
   switch (act.type) {
     case "tab":
@@ -90,57 +105,70 @@ export function step(demo: Demo, act: Act): Demo {
         dose: isTaken ? "taken" : "skipped",
         notice: "dose",
         message: isTaken
-          ? "Dose recorded as taken at 11:06 AM."
-          : "Dose marked as skipped.",
+          ? "The 9:30 AM dose is recorded as taken."
+          : "The 9:30 AM dose is recorded as skipped.",
         entrance: "fade",
       };
     }
     case "undo-dose":
-      return { ...moved, dose: "due", message: "Dose record cleared.", entrance: "fade" };
+      return { ...moved, dose: "due", message: "The dose record was removed.", entrance: "fade" };
+    case "choose-tremor":
+      return {
+        ...moved,
+        draft: "unrated",
+        message: CHOOSE_SEVERITY,
+        entrance: "fade",
+      };
     case "rate":
       return {
         ...moved,
         draft: act.level,
-        message: demo.draft
-          ? `${severities[act.level - 1]} selected. Select Save symptom to log it.`
-          : `Tremor selected. ${CHOOSE_SEVERITY}`,
+        message: `Rated as ${severities[act.level - 1].toLowerCase()}. Select Save symptom to add it to your history.`,
         entrance: "fade",
       };
+    case "open-list":
+      return { ...demo, isListOpen: true, message: null, entrance: "fade" };
     case "save":
-      if (!demo.draft) return demo;
+      if (!demo.draft || demo.draft === "unrated")
+        return { ...demo, message: CHOOSE_SEVERITY, entrance: null };
       return {
         ...demo,
         path: parentOf(demo.path),
         symptom: demo.draft,
         draft: null,
+        isListOpen: false,
         notice: "symptom",
-        message: `Tremor logged as ${severities[demo.draft - 1].toLowerCase()}.${
+        message: `Saved as ${severities[demo.draft - 1].toLowerCase()} tremor.${
           parentOf(demo.path).at(-1) === "home"
-            ? " See it in Health, under Symptoms."
+            ? " You can find it in Health, under Symptoms."
             : ""
         }`,
         entrance: "fade",
       };
     case "undo-symptom":
-      return { ...moved, symptom: null, message: "Symptom entry removed.", entrance: "fade" };
+      return { ...moved, symptom: null, message: "The symptom entry was removed.", entrance: "fade" };
     case "outside":
       return { ...demo, message: act.message, entrance: null };
     case "task":
       return begin(demo, act.task);
     case "reset":
-      return { ...act.to, message: "Demo restarted.", entrance: "fade" };
+      return { ...act.to, message: "The demo is back at the start.", entrance: "fade" };
   }
 }
 
 /** Go to the start of a task, and keep what was recorded so far. */
 function begin(demo: Demo, task: Task): Demo {
   if (task === "dose")
-    return step({ ...demo, path: ["home"], draft: null }, { type: "take" });
+    return step(
+      { ...demo, path: ["home"], draft: null, isListOpen: false },
+      { type: "take" },
+    );
   if (task === "symptom")
     return {
       ...demo,
       path: ["home", "log"],
-      draft: 2,
+      draft: "unrated",
+      isListOpen: false,
       notice: null,
       message: CHOOSE_SEVERITY,
       entrance: "push",
@@ -149,8 +177,9 @@ function begin(demo: Demo, task: Task): Demo {
     ...demo,
     path: ["practice", "motion-coach"],
     draft: null,
+    isListOpen: false,
     notice: null,
-    message: "Select Start exercise to watch the Motion Coach demo.",
+    message: "Select View exercise to see the suggested one.",
     entrance: "push",
   };
 }
@@ -165,15 +194,25 @@ export type ScreenName =
   | `health-${"taken" | "skipped"}`
   | `symptoms-${"due" | "done"}${"" | "-saved"}`
   | "log"
+  | "log-unrated"
   | `log-${Level}`
+  | `rate-${Level}`
   | "practice"
   | "practice-history"
   | "motion-coach"
+  | "exercise"
   | "community"
   | "profile";
 
 /** The capture that shows this state. */
-export function screenOf({ path, dose, draft, symptom, notice }: Demo): ScreenName {
+export function screenOf({
+  path,
+  dose,
+  draft,
+  isListOpen,
+  symptom,
+  notice,
+}: Demo): ScreenName {
   const page = path[path.length - 1];
   switch (page) {
     case "home":
@@ -189,7 +228,10 @@ export function screenOf({ path, dose, draft, symptom, notice }: Demo): ScreenNa
     case "symptoms":
       return `symptoms-${dose === "due" ? "due" : "done"}${symptom ? "-saved" : ""}`;
     case "log":
-      return draft ? `log-${draft}` : "log";
+      if (draft === null) return "log";
+      return isListOpen && draft !== "unrated"
+        ? `rate-${draft}`
+        : `log-${draft}`;
     case "history":
       return "practice-history";
     default:

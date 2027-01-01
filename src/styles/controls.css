@@ -82,8 +82,36 @@
     height: 1.375rem;
   }
 
-  /* A sentence that asks the visitor to try something. */
-  .invite {
+  /*
+   * A group of radio buttons. The input covers its label and is transparent, so
+   * the whole label can be pressed and the arrow keys move between the options.
+   */
+  .choice {
+    min-width: 0;
+
+    label {
+      position: relative;
+      cursor: pointer;
+    }
+
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    label:has(input:focus-visible) {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+  }
+
+  .choice__label {
+    margin-bottom: 0.625rem;
     font-weight: 600;
   }
 
@@ -102,7 +130,7 @@
     box-shadow: inset 0 0 0 1px var(--line);
   }
 
-  .segments button {
+  .segments label {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -119,11 +147,11 @@
       color 0.25s var(--glide);
   }
 
-  .segments button:hover {
+  .segments label:hover {
     color: var(--ink);
   }
 
-  .segments button[aria-pressed="true"] {
+  .segments label:has(:checked) {
     background: var(--pick);
     box-shadow: 0 1px 2px rgb(0 10 40 / 0.18), 0 6px 14px -8px rgb(0 10 40 / 0.4);
     color: var(--pick-ink);
@@ -136,7 +164,7 @@
     gap: 0.5rem;
   }
 
-  .rows button {
+  .rows label {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -152,7 +180,7 @@
     transition: background-color 0.25s var(--glide);
   }
 
-  .rows button:hover {
+  .rows label:hover {
     background: var(--drop);
     color: var(--drop-ink);
   }
@@ -164,7 +192,7 @@
     visibility: hidden;
   }
 
-  .rows button[aria-pressed="true"] {
+  .rows label:has(:checked) {
     background: var(--pick);
     box-shadow: none;
     color: var(--pick-ink);
@@ -445,8 +473,8 @@
       border: 2px solid ButtonText;
     }
 
-    .segments button[aria-pressed="true"],
-    .rows button[aria-pressed="true"] {
+    .segments label:has(:checked),
+    .rows label:has(:checked) {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
@@ -456,7 +484,7 @@
     .segments,
     .mode,
     .controls button,
-    .rows button,
+    .rows label,
     .switch i {
       border: 2px solid ButtonText;
     }
@@ -484,11 +512,9 @@
 /* These need a script, so they don't appear without one. */
 @media (scripting: none) {
   .demo__panel,
-  .segments,
-  .rows,
+  .choice,
   .switch,
   .try__controls,
-  .invite,
   .app-spots,
   .severity__spots {
     display: none;

@@ -28,38 +28,38 @@ const art = [
   { name: "mark", widths: [450, 900], quality: 60 },
 ];
 
-// Whole screens for the phones, as [name, capture].
+// Whole screens for the phones. Each has the name of its capture.
 const levels = [1, 2, 3, 4, 5];
 const screens = [
-  ["home", "home"],
-  ["home-saved", "home-saved"],
-  ["home-taken", "home-taken"],
-  ["home-taken-next", "home-next"],
-  ["home-taken-saved", "home-taken-saved"],
-  ["home-skipped", "home-skipped"],
-  ["home-skipped-next", "home-skipped-next"],
-  ["home-skipped-saved", "home-skipped-saved"],
-  ["dose-sheet", "dose-sheet"],
-  ["health-sheet", "health-sheet"],
-  ["health", "health"],
-  ["health-taken", "health-taken"],
-  ["health-skipped", "health-skipped"],
-  ["symptoms-due", "health-symptoms"],
-  ["symptoms-due-saved", "health-symptoms-saved"],
-  ["symptoms-done", "health-symptoms-dose"],
-  ["symptoms-done-saved", "health-symptoms-taken"],
-  ["log", "log-empty"],
-  ...levels.map((level) => [`log-${level}`, `log-${level}`]),
-  ["practice", "practice"],
-  ["practice-history", "practice-history"],
-  ["motion-coach", "motion-coach"],
-  ["community", "community"],
-  ["profile", "profile"],
-  ...[1, 2, 3, 4].map((step) => [`text-${step}`, `size-${step}`]),
-  ...[0, 1, 2, 3, 4].map((step) => [
-    `text-${step}-contrast`,
-    `size-${step}-contrast`,
-  ]),
+  "home",
+  "home-saved",
+  "home-taken",
+  "home-taken-next",
+  "home-taken-saved",
+  "home-skipped",
+  "home-skipped-next",
+  "home-skipped-saved",
+  "dose-sheet",
+  "health-sheet",
+  "health",
+  "health-taken",
+  "health-skipped",
+  "symptoms-due",
+  "symptoms-due-saved",
+  "symptoms-done",
+  "symptoms-done-saved",
+  "log",
+  "log-unrated",
+  ...levels.map((level) => `log-${level}`),
+  ...levels.map((level) => `rate-${level}`),
+  "practice",
+  "practice-history",
+  "motion-coach",
+  "exercise",
+  "community",
+  "profile",
+  ...[1, 2, 3, 4].map((step) => `text-${step}`),
+  ...[0, 1, 2, 3, 4].map((step) => `text-${step}-contrast`),
 ];
 
 // Parts of a screen, as [x, y, width, height] in capture pixels. The two
@@ -67,36 +67,85 @@ const screens = [
 // app, so that the site can cut the same shape. `isPage` marks a part of a page
 // that has no card around it.
 const details = {
-  today: { capture: "home-2", box: [12, 406, 1182, 1104], isPage: true },
-  week: { capture: "home-3", box: [12, 944, 1182, 1180], isPage: true },
-  "first-medications": { capture: "first-medications", box: [12, 396, 1182, 1158], isPage: true },
-  "first-symptoms": { capture: "first-symptoms", box: [12, 396, 1182, 1044], isPage: true },
-  "first-movement": { capture: "first-movement", box: [12, 396, 1182, 1004], isPage: true },
-  "first-speech": { capture: "first-speech", box: [12, 396, 1182, 1158], isPage: true },
+  today: { capture: "home-day", box: [12, 236, 1182, 1690], isPage: true },
+  "day-doses": {
+    capture: "health-list",
+    box: [12, 570, 1182, 1600],
+    isPage: true,
+  },
+  // The top of Home for each focus.
+  ...Object.fromEntries(
+    ["medications", "symptoms", "movement", "speech"].map((focus) => [
+      `focus-${focus}`,
+      {
+        capture: `focus-home-${focus}`,
+        box: [12, 340, 1182, 1500],
+        isPage: true,
+      },
+    ]),
+  ),
   // Medications: the form, the ways to record a dose, and what was recorded.
-  schedule: { capture: "medication-form", box: [12, 1052, 1182, 1258], isPage: true },
-  record: { capture: "health-sheet", box: [12, 1250, 1182, 1086], isPage: true },
-  statuses: { capture: "dose-history", box: [12, 1177, 1182, 788], isPage: true },
-  doses: { capture: "medication-week", box: [12, 1683, 1182, 810], isPage: true },
-  trend: { capture: "health-trends", box: [84, 1295, 1038, 1030] },
-  entries: { capture: "health-symptoms-dose", box: [12, 1266, 1182, 780], isPage: true },
-  calendar: { capture: "practice-history", box: [60, 716, 1086, 954], radius: 71 },
-  filters: { capture: "movement-videos", box: [12, 409, 1182, 874], isPage: true },
-  routines: { capture: "routines", box: [12, 1315, 1182, 972], isPage: true },
-  ways: { capture: "practice", box: [12, 1325, 1182, 965], isPage: true },
-  resources: { capture: "resources", box: [12, 376, 1182, 990], isPage: true },
-  account: { capture: "profile", box: [12, 920, 1182, 896], isPage: true },
-  include: { capture: "summary-1", box: [60, 1092, 1086, 1004], radius: 71 },
-  summary: { capture: "summary-2", box: [84, 674, 1038, 1258] },
-  records: { capture: "summary-2", box: [84, 1462, 1038, 790] },
+  schedule: {
+    capture: "medication-form",
+    box: [12, 460, 1182, 1600],
+    isPage: true,
+  },
+  record: {
+    capture: "health-sheet",
+    box: [12, 1290, 1182, 1200],
+    isPage: true,
+  },
+  statuses: {
+    capture: "dose-history",
+    box: [12, 1330, 1182, 755],
+    isPage: true,
+  },
+  doses: {
+    capture: "medication-week",
+    box: [12, 520, 1182, 760],
+    isPage: true,
+  },
+  several: { capture: "log-several", box: [12, 360, 1182, 1485], isPage: true },
+  trend: { capture: "trends", box: [84, 668, 1038, 1480] },
+  calendar: {
+    capture: "practice-history",
+    box: [60, 549, 1086, 1146],
+    radius: 71,
+  },
+  filters: {
+    capture: "video-filters",
+    box: [12, 680, 1182, 1420],
+    isPage: true,
+  },
+  routines: { capture: "routines", box: [60, 1067, 1086, 1020], radius: 71 },
+  ways: { capture: "practice-ways", box: [12, 1130, 1182, 1070], isPage: true },
+  resources: { capture: "resources", box: [12, 520, 1182, 1715], isPage: true },
+  settings: {
+    capture: "profile-settings",
+    box: [12, 205, 1182, 1545],
+    isPage: true,
+  },
+  include: {
+    capture: "summary-include",
+    box: [12, 905, 1182, 1110],
+    isPage: true,
+  },
+  summary: { capture: "summary", box: [84, 606, 1038, 1490] },
+  records: { capture: "summary-symptoms", box: [84, 625, 1038, 1165] },
   // One row of the symptom history, for a severity other than the one in the
   // whole screen. The tops are repeated in src/content/screens.ts.
   ...Object.fromEntries(
     levels
       .filter((level) => level !== 2)
       .flatMap((level) => [
-        [`entry-${level}-due`, { capture: `entry-${level}`, box: [0, 1716, 1206, 200] }],
-        [`entry-${level}-done`, { capture: `entry-${level}-dose`, box: [0, 1404, 1206, 200] }],
+        [
+          `entry-${level}-due`,
+          { capture: `entry-${level}-due`, box: [0, 1664, 1206, 165] },
+        ],
+        [
+          `entry-${level}-done`,
+          { capture: `entry-${level}-done`, box: [0, 1352, 1206, 165] },
+        ],
       ]),
   ),
 };
@@ -181,10 +230,10 @@ for (const { name, widths, quality } of art) {
 
 const capture = (name, theme) => path.join(SCREENS, `${name}-${theme}.webp`);
 
-for (const [name, source] of screens) {
+for (const name of screens) {
   manifest[`app-${name}`] = await themed(
     `app-${name}`,
-    (theme) => sharp(capture(source, theme)),
+    (theme) => sharp(capture(name, theme)),
     // The width of a phone on the page, at one, two, and three times.
     [390, 720, 1206],
     50,
@@ -235,10 +284,16 @@ for (const name of ["exercise", "comparison"]) {
 for (const name of ["exercise-poster", "exercise-peak"]) {
   const source = sharp(path.join(session, `${name}.png`));
   const { width, height } = await source.metadata();
+  const few = await source
+    .clone()
+    .resize({ width: 24 })
+    .webp({ quality: 50 })
+    .toBuffer();
   manifest[name] = {
     width,
     height,
     light: await encode(name, source, [390, 720, 1206], 50),
+    blur: `data:image/webp;base64,${few.toString("base64")}`,
   };
 }
 
@@ -262,6 +317,8 @@ export type Picture = {
   light: PictureFiles;
   /** Missing when the picture is the same in both themes. */
   dark?: PictureFiles;
+  /** A tiny version as a data address, to show while the picture loads. */
+  blur?: string;
 };
 
 export const pictures = ${JSON.stringify(manifest, null, 2)} satisfies Record<string, Picture>;

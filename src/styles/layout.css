@@ -203,4 +203,10 @@
     margin-top: 2.25rem;
     color: var(--muted);
   }
+
+  .aside__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+  }
 }

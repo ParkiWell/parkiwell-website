@@ -12,7 +12,7 @@ async function send(page: Page, address: string) {
   await page.waitForTimeout(600);
   await section(page).getByRole("textbox").fill(address);
   await section(page)
-    .getByRole("button", { name: "Notify me at launch" })
+    .getByRole("button", { name: "Get notified at launch" })
     .click();
 }
 
@@ -93,7 +93,7 @@ test.describe("the launch list", () => {
     await page.goto("/#get", { waitUntil: "networkidle" });
     await section(page).getByRole("textbox").fill("reader@example.com");
     const submit = section(page).getByRole("button", {
-      name: "Notify me at launch",
+      name: "Get notified at launch",
     });
     await submit.focus();
     await page.keyboard.press("Enter");

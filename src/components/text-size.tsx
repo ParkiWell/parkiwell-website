@@ -18,11 +18,11 @@ const sizes = [
 
 /** What fits on the screen at each size. */
 const visible = [
-  "A dose, Motion Coach, and three shortcuts fit on the screen.",
-  "A dose and Motion Coach fit on the screen, and the shortcuts are a list.",
-  "The dose and Motion Coach fill the screen.",
-  "The name of the medication and the Mark as taken button fill most of the screen.",
-  "The name of the medication and the Mark as taken button fill the screen.",
+  "The dose that is due, an exercise, three shortcuts, and the start of today’s list fit on the screen.",
+  "The dose that is due and an exercise fit on the screen, with their buttons below each other.",
+  "The dose that is due and an exercise fit on the screen in a simpler layout.",
+  "The dose that is due fills most of the screen, and the exercise follows below it.",
+  "The dose that is due fills most of the screen, and the exercise follows below it.",
 ] as const;
 
 const pictureOf = (size: number, contrast: boolean) =>
@@ -93,7 +93,10 @@ export function TextSize({ children }: { children: ReactNode }) {
           current={nameOf(size, contrast)}
           ahead={
             near
-              ? [...sizes.map((_, index) => nameOf(index, contrast)), nameOf(size, !contrast)]
+              ? [
+                  ...sizes.map((_, index) => nameOf(index, contrast)),
+                  nameOf(size, !contrast),
+                ]
               : undefined
           }
           picture={(name) => {
@@ -111,8 +114,8 @@ export function TextSize({ children }: { children: ReactNode }) {
         />
       </Phone>
       <p id="try-note" className="small try__note">
-        On iPhone, ParkiWell follows your Increase Contrast setting, making
-        outlines and surfaces easier to distinguish.
+        Increase Contrast is an iPhone setting. In ParkiWell, it makes outlines
+        and surfaces easier to tell apart.
       </p>
     </div>
   );

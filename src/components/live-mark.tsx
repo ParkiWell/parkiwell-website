@@ -121,8 +121,10 @@ function measure() {
   for (let index = 0; index < outside.length; index++) {
     // Partly covered pixels place the outline between pixel centers.
     const part = ink[index * 4 + 3] / 255;
-    outside[index] = part >= 1 ? 0 : part > 0 ? Math.max(0, 0.5 - part) ** 2 : far;
-    inside[index] = part <= 0 ? 0 : part < 1 ? Math.max(0, part - 0.5) ** 2 : far;
+    outside[index] =
+      part >= 1 ? 0 : part > 0 ? Math.max(0, 0.5 - part) ** 2 : far;
+    inside[index] =
+      part <= 0 ? 0 : part < 1 ? Math.max(0, part - 0.5) ** 2 : far;
   }
   spread(outside);
   spread(inside);

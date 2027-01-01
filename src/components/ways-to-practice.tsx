@@ -2,38 +2,46 @@ const ways = ["Guided videos", "Motion Coach exercise", "Motion Coach routine"];
 
 const summaries = [
   "Follow a movement or speech video.",
-  "Do one exercise with a guide on screen.",
-  "Do several exercises with rests, in about 3 to 5 minutes.",
+  "Do one exercise, with feedback if you use the camera.",
+  "Do several exercises with feedback and rests in between.",
 ];
 
 /** Short answers, so that three of them can be compared at a glance. */
 const comparison = [
   {
     question: "Camera",
-    answers: ["Not needed", "Optional", "Needed"],
+    answers: ["Not needed", "Optional", "Required"],
   },
   {
-    question: "Feedback",
+    question: "Internet connection",
+    answers: ["Required", "Not needed", "Not needed"],
+  },
+  {
+    question: "Real-time feedback",
+    answers: ["No", "Yes, with the camera", "Yes"],
+  },
+  {
+    question: "Results",
     answers: [
       "None",
-      "While you move, with the camera on",
-      "While you move",
+      "An exercise report, with the camera",
+      "Results for each exercise, without a video",
     ],
   },
   {
-    question: "Afterwards",
-    answers: ["Mark it as complete", "A full report, with the camera on", "Results for each exercise"],
-  },
-  {
-    question: "Internet",
-    answers: ["Needed", "Not needed", "Not needed"],
-  },
-  {
-    question: "Video of you",
+    question: "Recording of you",
     answers: [
-      "Only if you film yourself during a movement video. Deleted when you leave the page.",
-      "Recorded with the camera on. Deleted when you close the report.",
+      "Only if you record yourself during a movement video. It’s deleted when you leave the page.",
+      "Yes, with the camera. It’s deleted when you close the report, unless you save a copy.",
       "None",
+    ],
+  },
+  {
+    question: "Practice history",
+    answers: [
+      "Added when you mark the video as complete",
+      "Added automatically with the camera, or when you mark the exercise as complete",
+      "Added automatically",
     ],
   },
 ];

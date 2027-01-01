@@ -7,12 +7,15 @@ import {
 } from "react";
 import { mayMove, subscribeToMotion } from "@/lib/motion";
 
-export type ClipState = "waiting" | "playing" | "paused" | "ended";
+export type ClipState = "waiting" | "playing" | "paused" | "ended" | "failed";
+
+/** How long a start may take before the page says so, in milliseconds. */
+const PATIENCE = 1200;
 
 /** Whether the visitor asked the browser to use less data. */
 const savesData = () =>
-  (navigator as { connection?: { saveData?: boolean } }).connection?.saveData ===
-  true;
+  (navigator as { connection?: { saveData?: boolean } }).connection
+    ?.saveData === true;
 
 /**
  * Run a silent recording of the app.
@@ -42,6 +45,9 @@ export function useClip({
   onTime?: (seconds: number) => void;
 }) {
   const [state, setState] = useState<ClipState>("waiting");
+  /** Whether a start takes noticeably long. */
+  const [isSlow, setIsSlow] = useState(false);
+  const patience = useRef(0);
   /** Whether it should run whenever nothing stands in the way. */
   const wanted = useRef(false);
   /** Whether the visitor paused. */
@@ -76,9 +82,16 @@ export function useClip({
       return;
     }
     load(start);
+    if (element.paused || element.readyState < 3) {
+      window.clearTimeout(patience.current);
+      patience.current = window.setTimeout(() => setIsSlow(true), PATIENCE);
+    }
     // A browser can refuse to start a recording. The poster stays up then, and
     // the button still works.
-    element.play().catch(() => undefined);
+    element.play().catch(() => {
+      window.clearTimeout(patience.current);
+      setIsSlow(false);
+    });
   }, [videoRef, load, start]);
 
   useEffect(() => {
@@ -93,9 +106,29 @@ export function useClip({
       startsAlone && mayMove() && !held.current && !savesData();
     wanted.current = mayStart();
 
-    const onPlay = () => setState("playing");
-    const onPause = () =>
+    const settle = () => {
+      window.clearTimeout(patience.current);
+      setIsSlow(false);
+    };
+    const onPlay = () => {
+      settle();
+      setState("playing");
+    };
+    /** The poster or the last frame stays, and play tries the file again. */
+    const onError = () => {
+      settle();
+      wanted.current = false;
+      setState("failed");
+    };
+    /** The connection is too slow to go on. */
+    const onWait = () => {
+      window.clearTimeout(patience.current);
+      patience.current = window.setTimeout(() => setIsSlow(true), PATIENCE);
+    };
+    const onPause = () => {
+      settle();
       setState((before) => (before === "playing" ? "paused" : before));
+    };
     const onEnd = () => {
       wanted.current = false;
       setState("ended");
@@ -108,7 +141,8 @@ export function useClip({
     });
     element.addEventListener("playing", onPlay);
     element.addEventListener("pause", onPause);
-    element.addEventListener("error", onPause);
+    element.addEventListener("waiting", onWait);
+    element.addEventListener("error", onError);
     element.addEventListener("ended", onEnd);
     document.addEventListener("visibilitychange", sync);
     const observer = new IntersectionObserver(
@@ -119,7 +153,7 @@ export function useClip({
         );
         const part = entry.intersectionRect.height / whole;
         visible.current = part > 0.25;
-        reached.current ||= part > 0.8;
+        reached.current ||= part > 0.65;
         sync();
       },
       { threshold: Array.from({ length: 21 }, (_, step) => step / 20) },
@@ -130,16 +164,19 @@ export function useClip({
       motion();
       element.removeEventListener("playing", onPlay);
       element.removeEventListener("pause", onPause);
-      element.removeEventListener("error", onPause);
+      element.removeEventListener("waiting", onWait);
+      element.removeEventListener("error", onError);
       element.removeEventListener("ended", onEnd);
       document.removeEventListener("visibilitychange", sync);
+      window.clearTimeout(patience.current);
       element.pause();
     };
   }, [videoRef, startsAlone, sync]);
 
   useEffect(() => {
     const element = videoRef.current;
-    if (!element || !onTime || state === "waiting") return;
+    if (!element || !onTime || state === "waiting" || state === "failed")
+      return;
     let request = 0;
     const say = () => onTime(element.currentTime);
     const follow = () => {
@@ -172,5 +209,5 @@ export function useClip({
     sync();
   }, [sync]);
 
-  return { state, play, pause };
+  return { state, isSlow, play, pause };
 }

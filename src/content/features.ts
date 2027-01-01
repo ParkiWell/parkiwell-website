@@ -25,34 +25,34 @@ export const features = {
     link: "How Motion Coach works",
     title: "Motion Coach",
     description:
-      "Follow a guided exercise while your phone counts repetitions and gives live feedback. Video is processed on your device and never uploaded.",
+      "Motion Coach uses your phone's camera to count repetitions and give feedback on your movement during seated and standing exercises.",
     picture: pictures["exercise-peak"],
   },
   medications: {
     path: "/features/medication-reminders",
     label: "Medications",
-    link: "How medication reminders work",
-    title: "Medication Reminders",
+    link: "How medication tracking works",
+    title: "Medication Reminders and Dose History",
     description:
-      "Set reminders for Parkinson's medications, record each dose as taken or skipped, and look back at your dose history. No account needed.",
+      "Set up a medication schedule, get reminders at each scheduled time, and keep a history of the doses you record as taken or skipped.",
     picture: pictures.doses,
   },
   symptoms: {
     path: "/features/symptom-tracking",
     label: "Symptoms",
     link: "How symptom tracking works",
-    title: "Symptom Tracking",
+    title: "Symptom Tracking and Health Summaries",
     description:
-      "Log Parkinson's symptoms with their severity and notes, see how a symptom changes over time, and choose what to share with your care team.",
+      "Record Parkinson's symptoms with a severity rating and notes, review how they change over time, and prepare a summary for an appointment.",
     picture: pictures.trend,
   },
   practice: {
     path: "/features/speech-movement-practice",
     label: "Practice",
     link: "Compare ways to practice",
-    title: "Movement and Speech",
+    title: "Movement and Speech Practice",
     description:
-      "Compare guided videos, Motion Coach exercises, and routines, then look back at the sessions you complete. Weekly goals are optional.",
+      "Compare guided videos, Motion Coach exercises, and Motion Coach routines, and see how completed sessions count toward a weekly goal.",
     picture: pictures.calendar,
   },
 } as const satisfies Record<string, Feature>;

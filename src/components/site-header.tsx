@@ -69,9 +69,7 @@ export function SiteHeader() {
   useEffect(() => {
     if (!open) return;
     // Keep the keyboard and screen readers out of the page behind the menu.
-    const behind = document.querySelectorAll(
-      ".skip-link, main, footer",
-    );
+    const behind = document.querySelectorAll(".skip-link, main, footer");
     behind.forEach((element) => element.setAttribute("inert", ""));
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -140,11 +138,7 @@ export function SiteHeader() {
             </button>
           </div>
         </div>
-        <nav
-          id="site-menu"
-          aria-label="Menu"
-          className="site-menu"
-        >
+        <nav id="site-menu" aria-label="Menu" className="site-menu">
           <ul>
             {/* There is room here to list every feature under Features. */}
             {nav

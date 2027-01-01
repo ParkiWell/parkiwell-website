@@ -11,8 +11,7 @@ import type { CSSProperties, ReactNode, Ref } from "react";
  */
 
 /** The width of a phone, for the `sizes` attribute of its pictures. */
-export const phoneWidth =
-  "(min-width: 64rem) clamp(17rem, 34vh, 21rem), 17rem";
+export const phoneWidth = "(min-width: 64rem) clamp(17rem, 34vh, 21rem), 17rem";
 
 const HEIGHT = 2.086;
 const RADIUS = 0.1822;
@@ -98,19 +97,21 @@ export function Phone({
     <div ref={ref} className={`phone ${className}`}>
       <i className="phone__shadow" />
       <div className="phone__frame">
-        {(hasAllSides ? frame : sidesInView).map(({ facing, x, y, out, length }) => (
-          <i
-            key={facing}
-            className="phone__strip"
-            style={css({
-              "--facing": `${facing}deg`,
-              "--x": x.toFixed(4),
-              "--y": y.toFixed(4),
-              "--out": out.toFixed(4),
-              "--length": length.toFixed(4),
-            })}
-          />
-        ))}
+        {(hasAllSides ? frame : sidesInView).map(
+          ({ facing, x, y, out, length }) => (
+            <i
+              key={facing}
+              className="phone__strip"
+              style={css({
+                "--facing": `${facing}deg`,
+                "--x": x.toFixed(4),
+                "--y": y.toFixed(4),
+                "--out": out.toFixed(4),
+                "--length": length.toFixed(4),
+              })}
+            />
+          ),
+        )}
         {keys
           .filter(([side]) => hasAllSides || side > 0)
           .map(([side, y, length]) => (

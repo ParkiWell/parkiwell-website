@@ -119,6 +119,11 @@
     }
   }
 
+  /* A single item after the first one has the whole width. */
+  .item--lead + .item:last-child {
+    grid-column: 1 / -1;
+  }
+
   /* The most important part of a group has the whole width and larger text. */
   .item--lead {
     padding-top: 0;
@@ -302,6 +307,10 @@
       font-weight: 600;
     }
 
+    tbody th {
+      color: var(--ink);
+    }
+
     td {
       color: var(--muted);
     }
@@ -318,7 +327,7 @@
       }
 
       tbody th {
-        width: 34%;
+        width: 22%;
       }
     }
 
@@ -345,53 +354,33 @@
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 0 1rem;
         margin-top: 0.5rem;
+        color: var(--ink);
       }
 
       td::before {
         content: attr(data-label);
-        color: var(--ink);
+        color: var(--muted);
       }
     }
-  }
-
-  /* Where to go next */
-
-  .related {
-    padding-block: calc(var(--section) * 0.4);
-
-    .wrap::before {
-      content: "";
-      grid-column: 1 / -1;
-      margin-bottom: 0.5rem;
-      border-top: 1px solid var(--line);
-    }
-
-    ul {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1rem clamp(2rem, 4vw, 3.5rem);
-
-      @media (min-width: 48rem) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    /* One link can take two lines, and both start at the same height. */
-    .link {
-      align-items: start;
-      padding-top: 0.625rem;
-    }
-
-    p {
-      color: var(--muted);
-    }
-  }
-
-  .related + .signup {
-    padding-top: calc(var(--section) * 0.6);
   }
 
   /* Support */
+
+  /* The table needs the whole width, and the questions stay on the right. */
+  .removals {
+    margin-block: 0.5rem 1rem;
+    color: var(--muted);
+
+    @media (min-width: 64rem) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .topics__questions {
+    @media (min-width: 64rem) {
+      grid-column: 2;
+    }
+  }
 
   .contact {
     align-self: end;

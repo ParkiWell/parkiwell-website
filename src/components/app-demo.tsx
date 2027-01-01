@@ -56,7 +56,7 @@ function placeOf(spot: Spot, spots: readonly Spot[]) {
 const tasks = {
   dose: "Record a dose",
   symptom: "Log a symptom",
-  coach: "See Motion Coach",
+  coach: "Choose an exercise",
 } as const satisfies Record<Task, string>;
 
 const LEFT_OUT = "That part of the app isn’t included in this demo.";
@@ -78,7 +78,10 @@ type View = { demo: Demo; previous: ScreenName | null };
 function advance({ demo, previous }: View, act: Act): View {
   const next = step(demo, act);
   const before = screenOf(demo);
-  return { demo: next, previous: screenOf(next) === before ? previous : before };
+  return {
+    demo: next,
+    previous: screenOf(next) === before ? previous : before,
+  };
 }
 
 /**
@@ -99,7 +102,7 @@ export function AppDemo({
   start?: Demo["path"];
   /** The tasks to offer beside the phone. */
   offers?: readonly Task[];
-  /** Where “Start exercise” leads. */
+  /** Where “Start with the camera” leads. */
   coachHref: string;
   /** Whether the phone turns toward the pointer. Otherwise it stands still. */
   turns?: boolean;
@@ -130,7 +133,9 @@ export function AppDemo({
 
   /** A picture that failed counts as well, because its text is useful. */
   const arrive = (name: ScreenName) =>
-    setArrived((before) => (before.includes(name) ? before : [...before, name]));
+    setArrived((before) =>
+      before.includes(name) ? before : [...before, name],
+    );
 
   const send = (next: Act, { timeStamp }: { timeStamp: number }) => {
     if (next.type !== "outside") changedAt.current = timeStamp;
@@ -184,17 +189,12 @@ export function AppDemo({
     ...new Set(next.map((press) => screenOf(step(demo, press)))),
   ].slice(0, ahead);
   const kept = [
-    ...new Set([
-      ...reachable,
-      ...(previous ? [previous] : []),
-      shown,
-      current,
-    ]),
+    ...new Set([...reachable, ...(previous ? [previous] : []), shown, current]),
   ];
 
   // The capture of the symptom list says "Mild". A row for another severity
   // covers it, and loads while that severity is being chosen.
-  const level = demo.draft ?? demo.symptom;
+  const level = demo.draft === "unrated" ? null : (demo.draft ?? demo.symptom);
   const row = level && level !== 2 && entryRow(level, demo.dose === "due");
   const isRowShown =
     isReady &&
@@ -278,7 +278,6 @@ export function AppDemo({
                   type="button"
                   className="app-spot"
                   aria-label={spot.label}
-                  aria-pressed={spot.isPressed}
                   onClick={(event) => {
                     if (spot.act && !isTooSoon(event)) leave(spot.act, event);
                   }}
@@ -304,12 +303,16 @@ export function AppDemo({
         </div>
         <div className="demo__line">
           <p role="status">
-            {isReady
-              ? (demo.message ??
-                (touched && <span className="sr-only">{title}</span>))
-              : <span className="demo__wait">Loading the next screen…</span>}
+            {isReady ? (
+              (demo.message ??
+              (touched && <span className="sr-only">{title}</span>))
+            ) : (
+              <span className="demo__wait">Loading the next screen…</span>
+            )}
           </p>
-          {isReady && !demo.message && <p>This demo uses sample information. Nothing is saved.</p>}
+          {isReady && !demo.message && (
+            <p>This demo uses sample information and doesn’t save anything.</p>
+          )}
           {touched && (
             <button
               type="button"

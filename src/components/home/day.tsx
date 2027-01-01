@@ -2,46 +2,32 @@ import { Crop } from "@/components/crop";
 import { Priorities } from "@/components/priorities";
 import { pictures } from "@/lib/pictures";
 
-/** What each part of the timeline is, in the order of its rows. */
-const rows = [
-  { title: "What you’ve logged" },
-  { title: "A dose to record", text: "Mark it as taken or skipped." },
-  { title: "Upcoming doses" },
-];
-
-/** How ParkiWell fits into a day, and how Home adapts to a person. */
+/** How Home brings a day together, and how it adapts to a person. */
 export function Day() {
   return (
     <section id="day" className="day" aria-labelledby="day-title">
       <div className="wrap">
         <div className="day__grid">
-          <div className="day__intro">
+          <div>
             <h2 id="day-title" className="title">
-              Your day at a glance.
+              Today’s doses, symptoms, and practice
             </h2>
             <p className="lead">
-              The app’s Home screen lists today’s doses, symptoms, and practice
-              in order, so you can see what you’ve recorded and what comes next.
+              See your upcoming medication doses alongside the symptoms and
+              activities you’ve recorded today. You can mark a dose as taken
+              without leaving Home.
             </p>
           </div>
           <Crop
             picture={pictures.today}
-            alt="A day on Home. A mild tremor is logged at 9:19 AM, a dose is scheduled for 11:00 AM, and another one follows at 3:00 PM."
-            className="day__list"
+            alt="A day on Home. The morning’s doses, a speech video, and a mild tremor are recorded. The 9:30 AM dose is due, and the next one is scheduled for 1:00 PM."
           />
-          <ul className="day__notes">
-            {rows.map(({ title, text }) => (
-              <li key={title}>
-                <h3 className="heading">{title}</h3>
-                {text && <p>{text}</p>}
-              </li>
-            ))}
-          </ul>
         </div>
         <Priorities>
-          <h3 className="subtitle">Choose what appears first on Home.</h3>
+          <h3 className="subtitle">Home screen preferences</h3>
           <p className="lead">
-            Your next dose stays at the top, and the area you choose comes right after it. Everything else stays available further down.
+            Medications, symptoms, movement, or speech can appear near the top
+            of your Home screen. Your next medication dose always stays first.
           </p>
         </Priorities>
       </div>

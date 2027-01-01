@@ -220,6 +220,8 @@ export const DoseMark = ({
         <path d="M8.5 12h7" />
       </>
     )}
-    {status === "missing" && <circle cx="12" cy="12" r="10" strokeWidth={1.8} />}
+    {status === "missing" && (
+      <circle cx="12" cy="12" r="10" strokeWidth={1.8} />
+    )}
   </Base>
 );

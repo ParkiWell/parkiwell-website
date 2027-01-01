@@ -7,11 +7,11 @@ export function Signup() {
       <div className="wrap">
         <div>
           <h2 id="signup-title" className="title">
-            Get notified at launch.
+            Get an email when ParkiWell launches
           </h2>
           <p className="lead">
-            ParkiWell isn’t available yet. Leave your email and we’ll let you
-            know when you can download it for iPhone or Android.
+            ParkiWell isn’t available yet. It’s coming to iPhone and Android in
+            the United States.
           </p>
         </div>
         <LaunchList />

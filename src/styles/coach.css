@@ -89,11 +89,6 @@
     }
   }
 
-  .coach__name {
-    display: block;
-    color: var(--link);
-  }
-
   .coach__steps {
     @media (min-width: 52rem) {
       grid-area: steps;
@@ -143,19 +138,17 @@
     grid-template-columns: minmax(0, 1fr);
     width: 100%;
 
+    /* The old text is gone before the new one appears, so they never overlap. */
     > * {
       grid-area: 1 / 1;
       visibility: hidden;
       opacity: 0;
-      transition:
-        opacity 0.3s var(--glide),
-        visibility 0s 0.3s;
     }
 
     > [data-shown] {
       visibility: visible;
       opacity: 1;
-      transition: opacity 0.3s 0.1s var(--glide);
+      transition: opacity 0.3s 0.08s var(--glide);
     }
 
     /* Without a script nothing can switch, so both are there to read. */
@@ -253,26 +246,45 @@
 
   /* What the phone shows */
 
+  /*
+   * The report slides over the exercise, like a new page in the app. Neither is
+   * ever transparent, so the two are never mixed. The one that is not shown is
+   * hidden once the movement has ended, also from the keyboard.
+   */
   .stage {
     position: absolute;
     inset: 0;
     visibility: hidden;
-    opacity: 0;
     transition:
-      opacity 0.35s var(--glide),
-      visibility 0s 0.35s;
+      transform 0.45s var(--settle),
+      visibility 0s 0.45s;
 
     &[data-shown] {
-      z-index: 1;
       visibility: visible;
-      opacity: 1;
-      transition: opacity 0.35s var(--glide);
+      transition: transform 0.45s var(--settle);
     }
   }
 
+  .stage--report {
+    z-index: 1;
+
+    &:not([data-shown]) {
+      transform: translateX(100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage,
+    .stage[data-shown] {
+      transition: none;
+    }
+  }
+
+  /* A few pixels of the poster fill the screen until the picture arrives. */
   .stage__exercise {
     position: relative;
     height: 100%;
+    background-size: cover;
     cursor: pointer;
   }
 

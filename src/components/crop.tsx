@@ -25,7 +25,11 @@ export function Crop({
       className={`crop ${picture.isPage ? "crop--page" : ""} ${className}`}
       style={{ maxWidth: width, borderRadius: picture.radius }}
     >
-      <Art picture={picture} alt={alt} sizes={`(min-width: 28rem) ${width}px, 92vw`} />
+      <Art
+        picture={picture}
+        alt={alt}
+        sizes={`(min-width: 28rem) ${width}px, 92vw`}
+      />
     </div>
   );
 }

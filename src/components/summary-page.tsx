@@ -7,7 +7,7 @@ export function SummaryPage() {
     <div className="sheet">
       <Crop
         picture={pictures.summary}
-        alt="A health summary for October 5 to December 30, 2026. It says that it is not a clinical assessment, then lists 25 symptom entries by symptom and severity."
+        alt="The first page of a health summary. It says that it is not a clinical assessment, and lists the days with symptom entries, the practice sessions, and the recorded doses of the last 30 days."
       />
     </div>
   );

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Crop } from "@/components/crop";
-import { FeatureIntro, Related } from "@/components/feature-parts";
+import { FeatureIntro } from "@/components/feature-parts";
+import { SectionLink } from "@/components/section-link";
 import { Signup } from "@/components/signup";
 import { WaysToPractice } from "@/components/ways-to-practice";
 import { features } from "@/content/features";
@@ -16,15 +17,15 @@ export default function PracticePage() {
         <div className="wrap split split--picture split--turned">
           <FeatureIntro
             feature="practice"
-            heading="Choose how you’d like to practice."
+            heading="Ways to practice movement and speech"
           >
-            Follow a guided video, do one exercise with Motion Coach, or work
-            through a short routine. You can switch between them whenever you
-            like.
+            Some days a video may suit you better than exercising with the
+            camera. ParkiWell has guided videos, single exercises, and short
+            routines, and keeps a history of everything you complete.
           </FeatureIntro>
           <Crop
             picture={pictures.ways}
-            alt="Ways to practice in the app: Motion Coach exercises, Motion Coach routines, movement videos, and speech videos."
+            alt="Exercises and videos in the app: movement videos, Motion Coach exercises, Motion Coach routines, and speech videos."
           />
         </div>
       </header>
@@ -32,45 +33,52 @@ export default function PracticePage() {
       <section className="passage passage--first" aria-labelledby="ways-title">
         <div className="wrap">
           <h2 id="ways-title" className="sr-only">
-            Compare ways to practice
+            Comparison of videos, exercises, and routines
           </h2>
           <WaysToPractice />
-          <p className="aside">
-            Motion Coach has seated and standing exercises.{" "}
-            <Link
-              href={features.coach.path}
-              prefetch={false}
-              className="inline-link"
-            >
-              {features.coach.link}
-            </Link>
-          </p>
+          <div className="aside">
+            <div className="aside__links">
+              <Link
+                href={features.coach.path}
+                prefetch={false}
+                className="link"
+              >
+                <span>{features.coach.link}</span>
+              </Link>
+              <SectionLink href="/support#without-camera" className="link">
+                <span>How to exercise without the camera</span>
+              </SectionLink>
+            </div>
+          </div>
         </div>
       </section>
 
       <section className="passage">
         <div className="wrap split split--picture">
           <div className="prose">
-            <h2 className="title">Find a video that fits</h2>
+            <h2 className="title">Movement and speech videos</h2>
             <p>
-              Movement videos cover strength, balance, and mobility. Filter them
-              by length, or show only the ones you can do seated or with a
-              chair. Speech videos include guided voice practice, plus talks
-              that introduce a topic.
+              Movement videos are between 10 and 44 minutes long. You can filter
+              them by length and show only those you can do seated or with a
+              chair. Speech videos include guided voice practice as well as
+              educational videos about speech and Parkinson’s.
             </p>
-            <h3 className="heading">Where the videos come from</h3>
+            <h3 className="heading">Sources and privacy</h3>
             <p>
-              Each video names its source, such as the Parkinson’s Foundation.
-              The videos are general, so ask your care team which ones suit you.
+              The videos come from organizations such as the Parkinson’s
+              Foundation, LSVT Global, and Power for Parkinson’s, and each one
+              names its source. They’re general resources that weren’t selected
+              for your individual condition, so ask your care team which ones
+              are suitable.
             </p>
             <p>
               They play from YouTube, which may show ads. YouTube receives
-              technical information as soon as the preview pictures load.
+              technical information when a video or its preview picture loads.
             </p>
           </div>
           <Crop
             picture={pictures.filters}
-            alt="The search field for movement videos, with filters for under 15 minutes, 15 to 30 minutes, over 30 minutes, seated or chair, and Motion Coach available."
+            alt="Filters for movement videos, with three ranges of duration and a choice for videos that can be done seated or with a chair."
           />
         </div>
       </section>
@@ -78,38 +86,31 @@ export default function PracticePage() {
       <section className="passage">
         <div className="wrap split split--picture">
           <div className="prose">
-            <h2 className="title">Look back at your practice</h2>
+            <h2 className="title">Practice history and weekly goals</h2>
             <p>
-              A calendar shows the days you practiced, with a list of every
-              session below it. Motion Coach sessions link to their results. You
-              can also log a walk, a class, or another activity.
+              The calendar marks the days you practiced over the last four
+              weeks, with each session listed below it. You can also add walks,
+              classes, and other physical activity.
             </p>
-            <h3 className="heading">Weekly goals are optional</h3>
+            <h3 className="heading">Weekly goals</h3>
             <p>
-              Choose how many movement and speech sessions you’d like to
-              complete each week. You can change a goal or turn it off at any
-              time.
+              Weekly goals are optional. You can set one for movement and one
+              for speech, and change or remove them at any time.
             </p>
             <p>
-              Motion Coach exercises that you do on the same day count as one
-              movement session, and speech talks don’t count.
+              Each completed video, routine, or added activity counts as one
+              session. Single Motion Coach exercises are grouped by day, so
+              several on the same day count as one session. Educational videos
+              don’t count toward a goal.
             </p>
           </div>
           <Crop
             picture={pictures.calendar}
-            alt="A calendar of four weeks with seven practice days filled in."
+            alt="A calendar of the last four weeks with 12 practice days filled in."
           />
         </div>
       </section>
 
-      <Related
-        feature="coach"
-        reason="See the live feedback and the exercise report."
-        help={{
-          id: "without-camera",
-          question: "Exercise without the camera",
-        }}
-      />
       <Signup />
     </article>
   );

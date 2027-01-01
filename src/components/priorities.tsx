@@ -6,33 +6,33 @@ import { Crop } from "@/components/crop";
 import { Layers } from "@/components/layers";
 import { pictures } from "@/lib/pictures";
 
-/** The four areas in the app, and what Home shows below the next dose. */
+/** The four areas in the app, and what Home shows below the next dose for each. */
 const leads = [
   {
     name: "Medications",
-    picture: pictures["first-medications"],
-    alt: "Home with medications first. Below the next dose are the doses left today, the dose history, and medication reminders.",
+    picture: pictures["focus-medications"],
+    alt: "Home with medications near the top. Below the next dose are the doses scheduled for later today and links to the dose history and medication reminders.",
   },
   {
     name: "Symptoms",
-    picture: pictures["first-symptoms"],
-    alt: "Home with symptoms first. Below the next dose are six symptoms to log and a link to the symptom history.",
+    picture: pictures["focus-symptoms"],
+    alt: "Home with symptoms near the top. Below the next dose are buttons for logging common symptoms and a link to the symptom history.",
   },
   {
     name: "Movement",
-    picture: pictures["first-movement"],
-    alt: "Home with movement first. Below the next dose are a Motion Coach exercise and this week’s movement goal.",
+    picture: pictures["focus-movement"],
+    alt: "Home with movement near the top. Below the next dose are a suggested Motion Coach exercise and this week’s movement goal.",
   },
   {
     name: "Speech",
-    picture: pictures["first-speech"],
-    alt: "Home with speech first. Below the next dose are the next speech video and this week’s speech goal.",
+    picture: pictures["focus-speech"],
+    alt: "Home with speech near the top. Below the next dose are a suggested speech video and this week’s speech goal.",
   },
 ] as const;
 
 const all = leads.map((_, index) => String(index));
 
-/** The top of Home, in the order that the visitor chooses. */
+/** The top of Home for the area that the visitor chooses. */
 export function Priorities({ children }: { children: ReactNode }) {
   const [chosen, setChosen] = useState(0);
   /** Whether the visitor has come to the choices. */
@@ -45,11 +45,9 @@ export function Priorities({ children }: { children: ReactNode }) {
         onPointerEnter={() => setNear(true)}
         onFocus={() => setNear(true)}
       >
-        <p className="lead-with__label" aria-hidden="true">
-          What comes first
-        </p>
         <Choice
-          label="What appears first on Home"
+          label="What would you like to see first on Home?"
+          isLabelShown
           look="rows"
           options={leads}
           chosen={chosen}

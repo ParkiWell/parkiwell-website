@@ -17,7 +17,8 @@ export function OpenAnswer() {
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
           const { top } = target.getBoundingClientRect();
-          if (top < 0 || top > window.innerHeight * 0.8) target.scrollIntoView();
+          if (top < 0 || top > window.innerHeight * 0.8)
+            target.scrollIntoView();
         });
       });
     };

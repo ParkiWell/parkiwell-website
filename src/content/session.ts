@@ -3,8 +3,7 @@ import { clips, pictures } from "@/lib/pictures";
 /**
  * The recorded exercise of the Motion Coach demo. It is one session in the
  * app, with the report that the app made of it, so every result on the site
- * comes from the app. The app follows an instructor's video in place of a
- * camera.
+ * comes from the app. The app follows footage of a person in place of a camera.
  *
  * Times are in seconds of a clip. A box is the place of something on a page of
  * the app as [x, y, width, height] in capture pixels, like those in
@@ -16,32 +15,32 @@ export const session = {
     video: clips.exercise,
     poster: pictures["exercise-poster"],
     /** The second that the poster shows. */
-    start: 3.2,
-    alt: "Motion Coach during a seated arm raise. The arms are at shoulder height, the ring around the picture is full, and the check mark at its top is lit. Below are the words “Follow the guide”, a count of 0, and a figure that shows the movement.",
-    duration: 31.4,
+    start: 3.4,
+    alt: "Motion Coach during a seated arm raise. The person’s arms are at shoulder height, and the ring around the camera view is full. Below are the instruction “Lower your arms”, a count of 0 of 5 repetitions, and a figure that demonstrates the movement.",
+    duration: 33.7,
     /** When each step of the explanation begins. */
-    steps: [0, 5.5, 12.1, 18.4],
+    steps: [0, 6.7, 13.5, 26.8],
     /** The app's buttons. */
-    play: [102, 1175, 229, 229],
-    finish: [788, 1200, 315, 179],
+    play: [102, 1146, 228, 228],
+    finish: [788, 1170, 316, 180],
   },
   report: {
     page: pictures["exercise-report"],
-    alt: "Exercise report for arm raises: 5 repetitions in 34 seconds. The range of motion stayed consistent, and no adjustments are suggested. Below are a video comparison with the reference, a bar for each repetition, measurements, and a movement match score of 100 out of 100.",
+    alt: "Exercise report for arm raises: 5 repetitions in 35 seconds, with a range of motion of 88° compared with 89° in the demonstration. Below are the results for each arm and each repetition, a video comparison with the demonstration, earlier sessions, and a match score of 99 out of 100.",
     /** The video comparison in the report, while it plays. */
     video: clips.comparison,
     /** When each repetition starts in the comparison. */
-    starts: [0, 6.6, 12.9, 19.9, 26.05],
+    starts: [0, 5.9, 11.2, 16.1, 20.3],
     /** How far to scroll for each step of the explanation. */
-    steps: [0, 1165, 3440, 6991],
+    steps: [0, 1904, 3696, 8058],
     /** The video comparison, and the corners of its card. */
-    card: [60, 1671, 1086, 1686],
+    card: [60, 4210, 1086, 1734],
     cardRadius: 96,
     /** The app's buttons. */
-    previous: [272, 2804, 156, 156],
-    play: [499, 2779, 206, 206],
-    next: [776, 2804, 156, 156],
-    again: [60, 8637, 1086, 168],
+    previous: [243, 5373, 180, 180],
+    play: [495, 5355, 216, 216],
+    next: [783, 5373, 180, 180],
+    again: [60, 9766, 1086, 167],
   },
 } as const;
 

@@ -10,7 +10,7 @@ import { site } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "Support",
   description:
-    "Get help with ParkiWell, including medication reminders, backups, moving to a new phone, Motion Coach, and deleting your account or records.",
+    "Help with ParkiWell: medication reminders, Motion Coach, health summaries, moving records to a new phone, and deleting an account.",
   path: "/support",
 });
 
@@ -20,50 +20,98 @@ const email = (
   </a>
 );
 
-/** What each way of leaving removes. */
+/** What each way of leaving does, and to what. */
 const removals = [
-  ["Sign out", "Removed", "Kept", "Kept"],
-  ["Stop storing health data online", "Kept", "Deleted, with your account", "Deleted"],
-  ["Delete account", "Deleted", "Deleted", "Deleted"],
-  ["Erase all data, without an account", "Deleted", "Not affected", "Not affected"],
+  {
+    action: "Sign out",
+    results: ["Removed", "Lost", "Kept", "Kept", "Kept", "Stay signed in"],
+  },
+  {
+    action: "Delete account",
+    results: [
+      "Deleted",
+      "Deleted",
+      "Deleted",
+      "Deleted",
+      "Deleted",
+      "Keep the records stored on them",
+    ],
+  },
+  {
+    action: "Delete account and keep records",
+    results: [
+      "Kept",
+      "Kept",
+      "Deleted",
+      "Deleted",
+      "Deleted",
+      "Keep the records stored on them",
+    ],
+  },
+  {
+    action: "Erase all data (without an account)",
+    results: [
+      "Deleted",
+      "Deleted",
+      "None stored",
+      "None",
+      "None",
+      "Not affected",
+    ],
+  },
 ] as const;
 
-const places = ["On this device", "Online records", "Community posts"] as const;
+const places = [
+  "Records on this device",
+  "Changes not backed up",
+  "Online records",
+  "Account",
+  "Posts and comments",
+  "Other devices",
+] as const;
 
-/** The three ways to leave, next to each other, because they differ a lot. */
+/** The four choices next to each other, because they differ a lot. */
 const Removals = () => (
-  <table className="compare">
-    <caption className="sr-only">What each choice removes, and where</caption>
-    <thead>
-      <tr>
-        <td />
-        {places.map((place) => (
-          <th key={place} scope="col">
-            {place}
-          </th>
-        ))}
-      </tr>
-    </thead>
-    <tbody>
-      {removals.map(([action, ...results]) => (
-        <tr key={action}>
-          <th scope="row">{action}</th>
-          {results.map((result, index) => (
-            <td key={places[index]} data-label={places[index]}>
-              {result}
-            </td>
+  <div className="removals">
+    <table className="compare">
+      <caption className="sr-only">
+        What happens to your information with each choice
+      </caption>
+      <thead>
+        <tr>
+          <td />
+          {places.map((place) => (
+            <th key={place} scope="col">
+              {place}
+            </th>
           ))}
         </tr>
-      ))}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {removals.map(({ action, results }) => (
+          <tr key={action}>
+            <th scope="row">{action}</th>
+            {results.map((result, index) => (
+              <td key={places[index]} data-label={places[index]}>
+                {result}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p>
+      None of these choices affect files that you’ve exported, printed, or
+      shared.
+    </p>
+  </div>
 );
 
 const topics: {
   id: string;
   title: string;
   more?: { href: string; text: string };
-  /** What to show above the questions. */
+  /** What to show above the questions, across the whole page. */
   before?: ReactNode;
   items: readonly Question[];
 }[] = [
@@ -77,43 +125,49 @@ const topics: {
         question: "Why am I not receiving medication reminders?",
         answer: (
           <>
-            <p>
-              Reminders are off until you turn them on. Check these settings:
-            </p>
+            <p>Check these settings in order:</p>
             <ol>
               <li>
-                In ParkiWell, open Profile, then Medication reminders, and make
-                sure they’re on. The page shows your next reminder.
+                In ParkiWell, open Profile, then Medication reminders. Turn on
+                “Remind me about my medications” if it’s off. The page also
+                shows when your next reminder is due.
               </li>
               <li>
-                In your phone’s settings, allow notifications for ParkiWell.
+                In your phone’s settings, make sure that notifications are
+                allowed for ParkiWell.
               </li>
               <li>
-                On Android, allow exact alarms if ParkiWell says that reminders
-                may be late.
+                On Android, select “Allow exact alarms” if the page says that
+                reminders may be a few minutes late.
               </li>
               <li>
-                Check the days and times of the medication. A phone can hold up to
-                60 ParkiWell reminders, and the page lists any that couldn’t be
-                set.
+                Check the days and times of the medication. As-needed
+                medications don’t have reminders. A phone can hold up to 60
+                ParkiWell reminders, and the page lists any that didn’t fit.
               </li>
               <li>
                 On iPhone, close ParkiWell or lock the screen. Reminders don’t
-                appear while the app is open, because Home shows the dose.
+                appear while the app is open.
               </li>
             </ol>
             <p>
-              If they still don’t arrive, {email} with your phone model and its
-              system version.
+              If they still don’t arrive, {email} and include your phone model
+              and software version.
             </p>
           </>
         ),
       },
       {
-        id: "hide-names",
-        question: "Can I hide medication names on the lock screen?",
+        id: "already-recorded",
+        question: "Why was I reminded about a dose I had already recorded?",
         answer:
-          "Yes. Open Profile, then Medication reminders, and turn on “Hide medication names”. On iPhone, names are hidden unless you choose to show them.",
+          "Reminders are planned ahead of time on your phone. They arrive at each scheduled time, even if you recorded the dose earlier.",
+      },
+      {
+        id: "hide-names",
+        question: "How do I hide medication names on the lock screen?",
+        answer:
+          "Open Profile, then Medication reminders, and turn on “Hide medication names”. It’s already on when you first use ParkiWell on an iPhone, and off on Android.",
       },
     ],
   },
@@ -124,33 +178,39 @@ const topics: {
     items: [
       {
         id: "not-detected",
-        question: "What if Motion Coach can’t detect my movement?",
+        question: "What can I do if Motion Coach can’t detect my movement?",
         answer: (
           <>
-            <p>
-              Stand your phone upright on a stable surface in a well-lit room, and
-              stay in the middle of the view. If your body doesn’t fit the
-              outline, move the phone farther away. Don’t step backward to get
-              into view, because you could fall.
-            </p>
-            <p>
-              For standing and leg exercises, your feet need to be visible too. It
-              also helps if nobody else is in view.
-            </p>
+            <ol>
+              <li>
+                Stand your phone upright on a stable surface, about 8 feet (2.5
+                meters) away, in a well-lit room.
+              </li>
+              <li>
+                Make sure that you’re inside the outline on the screen. If your
+                body doesn’t fit, move the phone farther away. Don’t step
+                backward to get into view, because you could fall.
+              </li>
+              <li>
+                For leg and standing exercises, check that the camera can see
+                your feet.
+              </li>
+              <li>Make sure that nobody else is in view.</li>
+            </ol>
           </>
         ),
       },
       {
         id: "without-camera",
-        question: "Can I exercise without the camera?",
+        question: "How do I exercise without the camera?",
         answer:
-          "Yes. Open an exercise and choose “Do it without the camera”. You follow the demonstration at your own pace, and Motion Coach doesn’t count repetitions or compare your movement. Mark the exercise as complete to add it to your practice history.",
+          "Open an exercise and choose “Practice without the camera”. A demonstration and written instructions guide you through it, and you can have the instructions read aloud. Motion Coach doesn’t count repetitions or give feedback. When you’re done, select “Mark as complete” to add the exercise to your practice history.",
       },
       {
         id: "keep-recording",
-        question: "How do I keep the recording of an exercise?",
+        question: "How do I save the recording of an exercise?",
         answer:
-          "Select “Save or share video” in the exercise report before you close it. ParkiWell deletes the recording when the report closes. Routines aren’t recorded.",
+          "Select “Save or share video” in the exercise report before you close it. ParkiWell deletes the recording when the report closes, and it can’t be recovered. Routines aren’t recorded.",
       },
       {
         id: "ai-summaries",
@@ -158,20 +218,25 @@ const topics: {
         answer: (
           <>
             <p>
-              Open Profile, then Motion Coach, and use the setting “AI session
-              summaries”. It’s off by default. You need an account, and “Back up
-              Motion Coach results” has to be on. Summaries are available for
-              routines that have a match score.
+              Open Profile, then Motion Coach, and use the “AI session
+              summaries” setting. It’s off until you turn it on. AI summaries
+              need an account with “Back up Motion Coach results” turned on, and
+              they’re available for routines that have a match score.
             </p>
-            <p>ParkiWell then sends this to Anthropic, an AI company:</p>
+            <p>
+              When you finish one of those routines, ParkiWell sends the
+              following to Anthropic, the company that provides the AI:
+            </p>
             <ul>
               <li>Your scores, and your previous score for the same routine</li>
               <li>The number of exercises and repetitions</li>
-              <li>The fact that ParkiWell is an app for people with Parkinson’s</li>
+              <li>
+                The fact that ParkiWell is an app for people with Parkinson’s
+              </li>
             </ul>
             <p>
-              Your name, images, and video aren’t sent. AI can make mistakes, and
-              a summary isn’t medical advice.
+              Your name, images, and video aren’t sent. AI can make mistakes,
+              and a summary isn’t medical advice.
             </p>
           </>
         ),
@@ -181,24 +246,25 @@ const topics: {
   {
     id: "records",
     title: "Records and backup",
+    more: { href: features.symptoms.path, text: features.symptoms.link },
     items: [
       {
-        id: "recover",
-        question: "Can I recover my records after losing my phone?",
+        id: "health-summary",
+        question: "How do I create a health summary?",
         answer: (
           <>
+            <ol>
+              <li>Open Health or Profile, and select Health summary.</li>
+              <li>Choose a time period and the records to include.</li>
+              <li>Select “Preview summary” and check what it contains.</li>
+              <li>
+                Select “Save PDF” or “Share”. You can also print the summary, or
+                export the records for a spreadsheet as a CSV file.
+              </li>
+            </ol>
             <p>
-              If you have an account, sign in on your new phone. The records that
-              were backed up will return.
-            </p>
-            <p>
-              Without an account, you need a backup file that you exported before
-              you lost the phone. Open Profile, then Backup and data, and choose “Restore from a backup file”.
-            </p>
-            <p>
-              A backup of the whole phone doesn’t restore your records. On
-              iPhone, the key that unlocks them stays on the old phone. On
-              Android, ParkiWell’s files aren’t part of the backup.
+              The files aren’t encrypted, so share them only with people you
+              trust.
             </p>
           </>
         ),
@@ -209,17 +275,50 @@ const topics: {
         answer: (
           <>
             <p>
-              With an account, sign in on the new phone after your records are
-              backed up. Without one, open Profile, then Backup and data, and
-              choose “Export a backup file”. Then restore the file on the new phone.
+              If you have an account, sign in on the new phone after your
+              records have been backed up. Without an account, use a backup
+              file:
+            </p>
+            <ol>
+              <li>
+                On the old phone, open Profile, then Backup and data, and select
+                “Export a backup file”.
+              </li>
+              <li>
+                Send the file to the new phone. It isn’t encrypted, so keep it
+                somewhere safe.
+              </li>
+              <li>
+                On the new phone, open the same page and select “Restore from a
+                backup file”.
+              </li>
+            </ol>
+            <p>
+              Restoring adds missing records and doesn’t change the ones that
+              are already on the phone. Afterward, turn on medication reminders
+              again and choose your Home screen order and profile photo. A
+              backup file includes your weekly goals, but an account doesn’t, so
+              you may need to set those again as well.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: "recover",
+        question: "Can I recover my records after losing my phone?",
+        answer: (
+          <>
+            <p>
+              With an account, sign in on your new phone, and the records that
+              were backed up will return. Without one, you need a backup file
+              that you exported before losing the phone. Open Profile, then
+              Backup and data, and select “Restore from a backup file”.
             </p>
             <p>
-              Restoring adds the missing records and doesn’t change the ones
-              already on the phone. A backup file also brings your weekly goals, unless you’ve already set goals on the new phone. An account doesn’t store them. With either method, you’ll need to add your photo and choose the order of Home again.
-            </p>
-            <p>
-              A backup file isn’t encrypted, so keep it somewhere safe. Turn on
-              medication reminders again on the new phone.
+              An iCloud or Google backup of the whole phone doesn’t include
+              readable ParkiWell records. On iPhone, the key that decrypts them
+              stays on the old phone. On Android, ParkiWell’s files aren’t part
+              of the backup.
             </p>
           </>
         ),
@@ -230,14 +329,14 @@ const topics: {
         answer: (
           <>
             <p>
-              ParkiWell removes your records from the device. Records that were
-              backed up return when you sign in again, and changes that weren’t
-              backed up are lost.
+              ParkiWell removes your records from the device. The ones that were
+              backed up return when you sign in again, but changes that weren’t
+              backed up are lost. ParkiWell lists them before you confirm.
             </p>
             <p>
-              Your weekly goals, the order of Home, and your photo are stored only on the device, so you’ll need to set them up again. Medication
-              reminders turn off. ParkiWell lists what you would lose before you
-              confirm.
+              Medication reminders turn off. Your weekly goals, Home screen
+              order, and photo are only stored on the device, so you’ll need to
+              set them up again.
             </p>
           </>
         ),
@@ -256,42 +355,81 @@ const topics: {
         answer: (
           <>
             <p>
-              Open Profile, then Account, and choose “Delete account”. This
-              permanently deletes your account, your online records, and your
-              posts, and it erases the records on that device.
+              Deleting your account can’t be undone. It deletes your online
+              records, posts, and comments, and erases the records on the device
+              you’re using. If you’d like to keep a copy, export a backup file
+              first.
+            </p>
+            <ol>
+              <li>Open Profile, then Account.</li>
+              <li>Select “Delete account”.</li>
+              <li>Type DELETE to confirm.</li>
+            </ol>
+            <p>
+              You don’t need the app to delete your account. If you no longer
+              have it, {email} from the address that you signed in with, and
+              we’ll delete the account for you.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: "stop-storing",
+        question: "Can I delete my account and keep my records?",
+        answer: (
+          <>
+            <p>
+              Yes. This permanently deletes your account, online records, posts,
+              and comments, and you can keep using ParkiWell without an account.
             </p>
             <p>
-              Export a backup file first if you want to keep them. If you no
-              longer have the app, {email}.
+              ParkiWell first copies any records that are missing on your
+              device. If the copy fails, nothing is deleted. AI summaries aren’t
+              copied. Your device keeps your latest 1,000 Motion Coach results,
+              and ParkiWell asks you before it deletes older ones.
             </p>
+            <ol>
+              <li>Open Profile, then Backup and data.</li>
+              <li>Under Consent, select “Delete account and keep records”.</li>
+            </ol>
           </>
         ),
       },
       {
         id: "erase",
         question: "How do I delete my records if I don’t have an account?",
-        answer:
-          "Open Profile, then Account, and choose “Erase all data”. This permanently deletes the records on your device. Removing the app deletes them too, so export a backup file first if you want to keep them. If you used an account before, sign in and delete it to remove its records and posts.",
-      },
-      {
-        id: "stop-storing",
-        question:
-          "Can I stop storing records online and keep using ParkiWell?",
-        answer:
-          "Yes. Open Profile, then Backup and data, and choose “Stop storing health data online”. ParkiWell copies your records to your device, then deletes your account, its online records, and your posts. You can keep using the app without an account.",
+        answer: (
+          <>
+            <p>
+              Erasing your records can’t be undone, so export a backup file
+              first if you’d like to keep them.
+            </p>
+            <ol>
+              <li>Open Profile and scroll to the end of the page.</li>
+              <li>Select “Erase all data”.</li>
+              <li>Type DELETE to confirm.</li>
+            </ol>
+            <p>
+              Removing the app also deletes the records on your device. If you
+              had an account before, sign in and delete it to remove its online
+              records and posts.
+            </p>
+          </>
+        ),
       },
       {
         id: "request-data",
-        question: "How do I request a copy of my information?",
+        question: "How do I make a privacy request?",
         answer: (
           <p>
-            Your records can be exported in the app. For anything else, such as
-            a request to correct or delete information, {email}. You don’t need
-            an account to ask. The{" "}
+            You can export most of your records in the app. To ask for a copy of
+            other information, or to have something corrected or deleted,{" "}
+            {email} and say that it’s a privacy request. You don’t need an
+            account. The{" "}
             <Link href="/privacy" className="inline-link">
               Privacy Policy
             </Link>{" "}
-            explains your choices.
+            explains your rights and how we respond.
           </p>
         ),
       },
@@ -307,25 +445,21 @@ const topics: {
         answer: (
           <p>
             ParkiWell isn’t available yet. It’s coming to iPhone and Android in
-            the United States.{" "}
+            the United States. You can{" "}
             <SectionLink href="/#get" className="inline-link">
-              Get notified at launch
+              get notified at launch
             </SectionLink>
             .
           </p>
         ),
       },
       {
-        question: "How much does ParkiWell cost?",
-        answer:
-          "ParkiWell is free and has no ads of its own. Practice videos play from YouTube, which may show ads.",
-      },
-      {
         id: "leave-list",
         question: "How do I leave the launch list?",
         answer: (
           <p>
-            Please {email} from the address you signed up with, and we’ll remove it from the list.
+            To be removed from the list, {email} from the address that you
+            signed up with.
           </p>
         ),
       },
@@ -340,9 +474,10 @@ export default function SupportPage() {
       <header className="opening opening--words">
         <div className="wrap split">
           <div className="intro">
-            <h1 className="page-title">How can we help?</h1>
+            <h1 className="page-title">Help with ParkiWell</h1>
             <p className="lead">
-              Find an answer below, or email us with a question or feedback.
+              Find instructions and answers to common questions below, or write
+              to us.
             </p>
           </div>
           <div className="contact">
@@ -350,8 +485,10 @@ export default function SupportPage() {
               {site.email}
             </a>
             <p>
-              Tell us what you were trying to do. If something isn’t working,
-              include your phone model and its system version.
+              If something isn’t working, tell us what you were trying to do and
+              what happened. Your phone model and software version can help us
+              investigate. Leave out medical details and screenshots of your
+              records.
             </p>
           </div>
         </div>
@@ -374,8 +511,8 @@ export default function SupportPage() {
                 </Link>
               )}
             </div>
-            <div>
-              {before}
+            {before}
+            <div className="topics__questions">
               <Questions items={items} />
             </div>
           </section>

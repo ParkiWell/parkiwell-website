@@ -2,39 +2,56 @@ import Link from "next/link";
 import { LaunchList } from "@/components/launch-list";
 import { LiveCloth } from "@/components/live-cloth";
 import { LiveMark } from "@/components/live-mark";
-import { Questions } from "@/components/questions";
+import { Questions, type Question } from "@/components/questions";
+import { SectionLink } from "@/components/section-link";
+import { features } from "@/content/features";
 import { pictures } from "@/lib/pictures";
 
-const questions = [
+const questions: Question[] = [
   {
     question: "When can I download ParkiWell?",
     answer:
-      "ParkiWell isn’t available yet. Leave your email below, and we’ll let you know when you can download it. It’s coming to iPhone and Android in the United States.",
+      "ParkiWell isn’t available yet. It’s coming to iPhone and Android in the United States. If you leave your email address below, we’ll let you know when you can download it.",
   },
   {
     question: "How much does ParkiWell cost?",
     answer:
-      "ParkiWell is free and has no ads of its own. Practice videos play from YouTube, which may show ads.",
+      "ParkiWell is free to use and has no ads of its own. Practice videos play from YouTube, which may show ads.",
   },
   {
-    question: "Can I use ParkiWell for someone I care for?",
+    question: "Do I need an account?",
     answer:
-      "Yes, if you have their permission or the legal authority to keep records for them. ParkiWell is for adults aged 18 and older.",
+      "No. You can keep records, follow videos, and use Motion Coach without one. An account adds online backup, AI summaries, and the community. It also stores your health records online, so ParkiWell asks for your consent before you create one.",
   },
   {
     question: "Does ParkiWell work without an internet connection?",
     answer:
-      "Mostly, yes. You can record doses, log symptoms, look back at your history, and exercise with Motion Coach while you’re offline. Practice videos, online backup, AI summaries, and the community need a connection. If you have an account, your changes are backed up when you reconnect.",
+      "Most of it does. You can record doses, log symptoms, look through your history, and exercise with Motion Coach while you’re offline. Practice videos, online backup, AI summaries, and the community need a connection.",
+  },
+  {
+    question: "Can I use ParkiWell for someone I care for?",
+    answer:
+      "Yes, if you have their permission or the legal authority to manage their records. ParkiWell keeps records for one person, so it can’t combine theirs with your own. You must be 18 or older to use it.",
   },
   {
     question: "Does Motion Coach record me?",
-    answer:
-      "Yes, for a single exercise. Your phone records it so you can watch it with your report, and ParkiWell deletes the recording when you close the report. Save a copy first if you’d like to keep it. Routines aren’t recorded, and ParkiWell never uploads your video.",
+    answer: (
+      <>
+        <p>
+          A single exercise is recorded on your phone so that you can watch it
+          in your report. ParkiWell deletes the recording when you close the
+          report, unless you save a copy first. Routines aren’t recorded.
+        </p>
+        <SectionLink href={`${features.coach.path}#camera`} className="link">
+          <span>How Motion Coach handles your camera and results</span>
+        </SectionLink>
+      </>
+    ),
   },
   {
-    question: "Is ParkiWell a medical device?",
+    question: "Can ParkiWell replace medical care?",
     answer:
-      "No. ParkiWell helps you keep records and practice exercises. It doesn’t diagnose or treat any condition, and the movement match score isn’t a measure of your health. Talk with your care team about medical decisions.",
+      "No. ParkiWell helps you keep records and practice exercises. It doesn’t diagnose or treat any condition, and a Motion Coach match score isn’t a measure of your health. Talk with your care team about medical decisions.",
   },
 ];
 
@@ -47,7 +64,7 @@ export function Faq() {
             Frequently asked questions
           </h2>
           <Link href="/support" className="link">
-            <span>Contact support</span>
+            <span>Visit Support</span>
           </Link>
         </div>
         <Questions items={questions} />
@@ -65,11 +82,10 @@ export function Closing() {
       <div className="wrap closing__grid">
         <div id="get" className="closing__copy">
           <h2 id="closing-title" className="page-title">
-            Get notified at launch.
+            Get an email when ParkiWell launches
           </h2>
           <p className="lead">
-            Leave your email and we’ll let you know when ParkiWell is available
-            for iPhone and Android.
+            ParkiWell is coming to iPhone and Android in the United States.
           </p>
           <LaunchList />
         </div>

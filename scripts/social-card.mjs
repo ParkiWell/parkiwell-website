@@ -14,7 +14,7 @@ import sharp from "sharp";
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:3210";
 const BRAND = path.join(process.cwd(), "public", "brand");
-const alt = "ParkiWell. A calmer way to manage Parkinson's care.";
+const alt = "ParkiWell. Keep your Parkinson's care organized.";
 
 const mark = await readFile(path.join(BRAND, "mark.svg"), "utf8");
 const shape = mark.match(/<path[^>]*\sd="([^"]+)"/)[1];
@@ -48,7 +48,7 @@ await page.addStyleTag({
 });
 await page.evaluate(() => {
   document.querySelector(".hero .lead").textContent =
-    "Medication reminders, symptom tracking, and guided practice";
+    "Track medications and symptoms, and practice movement and speech";
 });
 await page.waitForTimeout(500);
 const card = await sharp(await page.screenshot())

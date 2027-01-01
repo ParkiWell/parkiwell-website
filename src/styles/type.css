@@ -72,6 +72,11 @@
     line-height: 1.5;
   }
 
+  /* A compound that must not break at its hyphen. */
+  .whole {
+    white-space: nowrap;
+  }
+
   /* The space between a heading and what follows it. */
   :is(.display, .page-title, .title, .subtitle) + .lead {
     margin-top: 1.25rem;
