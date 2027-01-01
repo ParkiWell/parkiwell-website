@@ -131,7 +131,7 @@ const details = {
     isPage: true,
   },
   summary: { capture: "summary", box: [84, 606, 1038, 1490] },
-  records: { capture: "summary-symptoms", box: [84, 625, 1038, 1165] },
+  records: { capture: "summary-symptoms", box: [84, 685, 1038, 1165] },
   // One row of the symptom history, for a severity other than the one in the
   // whole screen. The tops are repeated in src/content/screens.ts.
   ...Object.fromEntries(

@@ -273,84 +273,84 @@ export const pictures = {
     "width": 1206,
     "height": 2622,
     "light": {
-      "avif": "/art/app-log-light-390-31723c43.avif 390w, /art/app-log-light-720-0f103e51.avif 720w, /art/app-log-light-1206-03271795.avif 1206w",
-      "src": "/art/app-log-light-720-846ed81a.webp"
+      "avif": "/art/app-log-light-390-e6df194b.avif 390w, /art/app-log-light-720-81a075f2.avif 720w, /art/app-log-light-1206-60e787eb.avif 1206w",
+      "src": "/art/app-log-light-720-4675b8c6.webp"
     },
     "dark": {
-      "avif": "/art/app-log-dark-390-d8c3d1fe.avif 390w, /art/app-log-dark-720-a1f7d6b9.avif 720w, /art/app-log-dark-1206-89d26a0c.avif 1206w",
-      "src": "/art/app-log-dark-720-e8abe12b.webp"
+      "avif": "/art/app-log-dark-390-96a0d031.avif 390w, /art/app-log-dark-720-72062583.avif 720w, /art/app-log-dark-1206-10edfbdb.avif 1206w",
+      "src": "/art/app-log-dark-720-adfe8177.webp"
     }
   },
   "app-log-unrated": {
     "width": 1206,
     "height": 2622,
     "light": {
-      "avif": "/art/app-log-unrated-light-390-4c1cb5ed.avif 390w, /art/app-log-unrated-light-720-7013f2ef.avif 720w, /art/app-log-unrated-light-1206-b72aa016.avif 1206w",
-      "src": "/art/app-log-unrated-light-720-aba3de1f.webp"
+      "avif": "/art/app-log-unrated-light-390-a26f0f6b.avif 390w, /art/app-log-unrated-light-720-ff8c3f13.avif 720w, /art/app-log-unrated-light-1206-a94605dd.avif 1206w",
+      "src": "/art/app-log-unrated-light-720-5efbc5c2.webp"
     },
     "dark": {
-      "avif": "/art/app-log-unrated-dark-390-d4edefb0.avif 390w, /art/app-log-unrated-dark-720-a230c8d1.avif 720w, /art/app-log-unrated-dark-1206-4e11c806.avif 1206w",
-      "src": "/art/app-log-unrated-dark-720-5edb826b.webp"
+      "avif": "/art/app-log-unrated-dark-390-64b91cf8.avif 390w, /art/app-log-unrated-dark-720-52a0e036.avif 720w, /art/app-log-unrated-dark-1206-bf20525d.avif 1206w",
+      "src": "/art/app-log-unrated-dark-720-021f2de7.webp"
     }
   },
   "app-log-1": {
     "width": 1206,
     "height": 2622,
     "light": {
-      "avif": "/art/app-log-1-light-390-9485fabc.avif 390w, /art/app-log-1-light-720-024b5c9d.avif 720w, /art/app-log-1-light-1206-6049832c.avif 1206w",
-      "src": "/art/app-log-1-light-720-6c81a73c.webp"
+      "avif": "/art/app-log-1-light-390-e1b847d6.avif 390w, /art/app-log-1-light-720-5c8038fb.avif 720w, /art/app-log-1-light-1206-249d22a2.avif 1206w",
+      "src": "/art/app-log-1-light-720-fd5de488.webp"
     },
     "dark": {
-      "avif": "/art/app-log-1-dark-390-6b54d275.avif 390w, /art/app-log-1-dark-720-35e04817.avif 720w, /art/app-log-1-dark-1206-fa0557fa.avif 1206w",
-      "src": "/art/app-log-1-dark-720-6fff945a.webp"
+      "avif": "/art/app-log-1-dark-390-9bb13186.avif 390w, /art/app-log-1-dark-720-8b5902c4.avif 720w, /art/app-log-1-dark-1206-ebd778f2.avif 1206w",
+      "src": "/art/app-log-1-dark-720-5c04fca5.webp"
     }
   },
   "app-log-2": {
     "width": 1206,
     "height": 2622,
     "light": {
-      "avif": "/art/app-log-2-light-390-96354327.avif 390w, /art/app-log-2-light-720-170ab3fe.avif 720w, /art/app-log-2-light-1206-9c8445b9.avif 1206w",
-      "src": "/art/app-log-2-light-720-3d7c46b0.webp"
+      "avif": "/art/app-log-2-light-390-7043da7c.avif 390w, /art/app-log-2-light-720-0434c46e.avif 720w, /art/app-log-2-light-1206-f1105c04.avif 1206w",
+      "src": "/art/app-log-2-light-720-7d00899b.webp"
     },
     "dark": {
-      "avif": "/art/app-log-2-dark-390-9b66eebf.avif 390w, /art/app-log-2-dark-720-897a212f.avif 720w, /art/app-log-2-dark-1206-7ac7f773.avif 1206w",
-      "src": "/art/app-log-2-dark-720-d44dc183.webp"
+      "avif": "/art/app-log-2-dark-390-90408437.avif 390w, /art/app-log-2-dark-720-55bc06af.avif 720w, /art/app-log-2-dark-1206-8a410875.avif 1206w",
+      "src": "/art/app-log-2-dark-720-4ec6459d.webp"
     }
   },
   "app-log-3": {
     "width": 1206,
     "height": 2622,
     "light": {
-      "avif": "/art/app-log-3-light-390-ae2246bd.avif 390w, /art/app-log-3-light-720-af9ad57e.avif 720w, /art/app-log-3-light-1206-4b0956a4.avif 1206w",
-      "src": "/art/app-log-3-light-720-3b8edf76.webp"
+      "avif": "/art/app-log-3-light-390-5a169959.avif 390w, /art/app-log-3-light-720-f51d9156.avif 720w, /art/app-log-3-light-1206-8c8f891f.avif 1206w",
+      "src": "/art/app-log-3-light-720-9b71cb74.webp"
     },
     "dark": {
-      "avif": "/art/app-log-3-dark-390-a437a92a.avif 390w, /art/app-log-3-dark-720-5e184049.avif 720w, /art/app-log-3-dark-1206-9735652c.avif 1206w",
-      "src": "/art/app-log-3-dark-720-0dbe31ef.webp"
+      "avif": "/art/app-log-3-dark-390-78520d0b.avif 390w, /art/app-log-3-dark-720-87423f2d.avif 720w, /art/app-log-3-dark-1206-7c128d15.avif 1206w",
+      "src": "/art/app-log-3-dark-720-8a4a4a6e.webp"
     }
   },
   "app-log-4": {
     "width": 1206,
     "height": 2622,
     "light": {
-      "avif": "/art/app-log-4-light-390-2423eefa.avif 390w, /art/app-log-4-light-720-7b6ffc45.avif 720w, /art/app-log-4-light-1206-2ac53a8c.avif 1206w",
-      "src": "/art/app-log-4-light-720-06513bad.webp"
+      "avif": "/art/app-log-4-light-390-4c760a56.avif 390w, /art/app-log-4-light-720-e814f248.avif 720w, /art/app-log-4-light-1206-0bd2ee38.avif 1206w",
+      "src": "/art/app-log-4-light-720-76d06926.webp"
     },
     "dark": {
-      "avif": "/art/app-log-4-dark-390-af2b6eeb.avif 390w, /art/app-log-4-dark-720-a2adaab3.avif 720w, /art/app-log-4-dark-1206-1ddf972e.avif 1206w",
-      "src": "/art/app-log-4-dark-720-3d05fb88.webp"
+      "avif": "/art/app-log-4-dark-390-01ebbc9c.avif 390w, /art/app-log-4-dark-720-f7596d60.avif 720w, /art/app-log-4-dark-1206-a34eea8d.avif 1206w",
+      "src": "/art/app-log-4-dark-720-ad85a8d3.webp"
     }
   },
   "app-log-5": {
     "width": 1206,
     "height": 2622,
     "light": {
-      "avif": "/art/app-log-5-light-390-ea4da485.avif 390w, /art/app-log-5-light-720-e5523310.avif 720w, /art/app-log-5-light-1206-c9192abe.avif 1206w",
-      "src": "/art/app-log-5-light-720-d93ad980.webp"
+      "avif": "/art/app-log-5-light-390-c989982f.avif 390w, /art/app-log-5-light-720-ec938204.avif 720w, /art/app-log-5-light-1206-454408f8.avif 1206w",
+      "src": "/art/app-log-5-light-720-fc7b603f.webp"
     },
     "dark": {
-      "avif": "/art/app-log-5-dark-390-88f33c37.avif 390w, /art/app-log-5-dark-720-bc373b41.avif 720w, /art/app-log-5-dark-1206-b8f4fa9e.avif 1206w",
-      "src": "/art/app-log-5-dark-720-d5af2ea6.webp"
+      "avif": "/art/app-log-5-dark-390-885fc26b.avif 390w, /art/app-log-5-dark-720-e27bc841.avif 720w, /art/app-log-5-dark-1206-32707be5.avif 1206w",
+      "src": "/art/app-log-5-dark-720-2ae0ac8c.webp"
     }
   },
   "app-rate-1": {
@@ -477,12 +477,12 @@ export const pictures = {
     "width": 1206,
     "height": 2622,
     "light": {
-      "avif": "/art/app-profile-light-390-cae509e6.avif 390w, /art/app-profile-light-720-7d0d6453.avif 720w, /art/app-profile-light-1206-d7683b3a.avif 1206w",
-      "src": "/art/app-profile-light-720-7750e3cd.webp"
+      "avif": "/art/app-profile-light-390-f3256a66.avif 390w, /art/app-profile-light-720-6c5ea504.avif 720w, /art/app-profile-light-1206-1f79bd12.avif 1206w",
+      "src": "/art/app-profile-light-720-40273a17.webp"
     },
     "dark": {
-      "avif": "/art/app-profile-dark-390-f477e1e2.avif 390w, /art/app-profile-dark-720-5a5c590c.avif 720w, /art/app-profile-dark-1206-c1dd2d91.avif 1206w",
-      "src": "/art/app-profile-dark-720-b397db4a.webp"
+      "avif": "/art/app-profile-dark-390-2290fd51.avif 390w, /art/app-profile-dark-720-1fcc0362.avif 720w, /art/app-profile-dark-1206-d934de98.avif 1206w",
+      "src": "/art/app-profile-dark-720-b621a2a7.webp"
     }
   },
   "app-text-1": {
@@ -778,8 +778,8 @@ export const pictures = {
     "width": 1086,
     "height": 1020,
     "light": {
-      "avif": "/art/routines-light-362-14c8b13e.avif 362w, /art/routines-light-724-6a287d1d.avif 724w, /art/routines-light-1086-b6c35d84.avif 1086w",
-      "src": "/art/routines-light-724-e72ef752.webp"
+      "avif": "/art/routines-light-362-5a9f02f0.avif 362w, /art/routines-light-724-8ef1c60f.avif 724w, /art/routines-light-1086-3200e576.avif 1086w",
+      "src": "/art/routines-light-724-23fef120.webp"
     },
     "dark": {
       "avif": "/art/routines-dark-362-4b63bd3e.avif 362w, /art/routines-dark-724-39d6c21b.avif 724w, /art/routines-dark-1086-6e405331.avif 1086w",
@@ -843,24 +843,24 @@ export const pictures = {
     "width": 1038,
     "height": 1490,
     "light": {
-      "avif": "/art/summary-light-346-9ad5aa02.avif 346w, /art/summary-light-692-7fe50094.avif 692w, /art/summary-light-1038-8583f2d3.avif 1038w",
-      "src": "/art/summary-light-692-9d54a166.webp"
+      "avif": "/art/summary-light-346-fa8d0fd3.avif 346w, /art/summary-light-692-fefc27a8.avif 692w, /art/summary-light-1038-f5b3e2ab.avif 1038w",
+      "src": "/art/summary-light-692-43463237.webp"
     },
     "dark": {
-      "avif": "/art/summary-dark-346-4ebd4ccb.avif 346w, /art/summary-dark-692-4c69cf95.avif 692w, /art/summary-dark-1038-5e72a557.avif 1038w",
-      "src": "/art/summary-dark-692-c54456c6.webp"
+      "avif": "/art/summary-dark-346-84c3c181.avif 346w, /art/summary-dark-692-77b62bc8.avif 692w, /art/summary-dark-1038-b050e935.avif 1038w",
+      "src": "/art/summary-dark-692-9e859569.webp"
     }
   },
   "records": {
     "width": 1038,
     "height": 1165,
     "light": {
-      "avif": "/art/records-light-346-30125e40.avif 346w, /art/records-light-692-0d8822fe.avif 692w, /art/records-light-1038-93956247.avif 1038w",
-      "src": "/art/records-light-692-ead3f852.webp"
+      "avif": "/art/records-light-346-ae11ecf2.avif 346w, /art/records-light-692-34942e4c.avif 692w, /art/records-light-1038-52b2081f.avif 1038w",
+      "src": "/art/records-light-692-277dde0c.webp"
     },
     "dark": {
-      "avif": "/art/records-dark-346-2f627c60.avif 346w, /art/records-dark-692-d0f3f2df.avif 692w, /art/records-dark-1038-648a1c3d.avif 1038w",
-      "src": "/art/records-dark-692-7ed0517a.webp"
+      "avif": "/art/records-dark-346-4fcd85e0.avif 346w, /art/records-dark-692-749e35bf.avif 692w, /art/records-dark-1038-812d64eb.avif 1038w",
+      "src": "/art/records-dark-692-9fe6ab21.webp"
     }
   },
   "entry-1-due": {
@@ -963,12 +963,12 @@ export const pictures = {
     "width": 1206,
     "height": 10741,
     "light": {
-      "avif": "/art/exercise-report-light-390-4ec65e9b.avif 390w, /art/exercise-report-light-720-5c2d990d.avif 720w, /art/exercise-report-light-1080-84c216c5.avif 1080w",
-      "src": "/art/exercise-report-light-720-c7b8c956.webp"
+      "avif": "/art/exercise-report-light-390-9b2fb002.avif 390w, /art/exercise-report-light-720-4266cfc7.avif 720w, /art/exercise-report-light-1080-84dc7e46.avif 1080w",
+      "src": "/art/exercise-report-light-720-6810aa57.webp"
     },
     "dark": {
-      "avif": "/art/exercise-report-dark-390-8bb570e0.avif 390w, /art/exercise-report-dark-720-531a3305.avif 720w, /art/exercise-report-dark-1080-04e9b99b.avif 1080w",
-      "src": "/art/exercise-report-dark-720-85d912fd.webp"
+      "avif": "/art/exercise-report-dark-390-b3278e65.avif 390w, /art/exercise-report-dark-720-58117471.avif 720w, /art/exercise-report-dark-1080-82f6afa7.avif 1080w",
+      "src": "/art/exercise-report-dark-720-fe4aeeaf.webp"
     }
   },
   "exercise-poster": {
