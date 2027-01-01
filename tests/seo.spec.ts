@@ -1,40 +1,40 @@
 import { expect, test } from "@playwright/test";
+import { routes } from "./routes";
 
 const origin = "https://parkiwell.com";
-const routes = [
-  "/",
-  "/features",
-  "/features/symptom-tracking",
-  "/features/medication-reminders",
-  "/features/speech-movement-practice",
-  "/support",
-  "/privacy",
-  "/terms",
-];
 
-test("every indexable page ships unique, consistent metadata without JavaScript", async ({
-  browser,
-}) => {
+/** The name of every tab. The page comes first, except on the home page. */
+const titles: Record<(typeof routes)[number], string> = {
+  "/": "ParkiWell - Parkinson's Care App",
+  "/features": "Features - ParkiWell",
+  "/features/motion-coach": "Motion Coach - ParkiWell",
+  "/features/medication-reminders": "Medication Reminders and Dose History - ParkiWell",
+  "/features/symptom-tracking": "Symptom Tracking and Health Summaries - ParkiWell",
+  "/features/speech-movement-practice": "Movement and Speech Practice - ParkiWell",
+  "/support": "Support - ParkiWell",
+  "/privacy": "Privacy Policy - ParkiWell",
+  "/privacy/washington": "Washington Privacy Policy - ParkiWell",
+  "/privacy/nevada": "Nevada Privacy Policy - ParkiWell",
+  "/terms": "Terms of Service - ParkiWell",
+};
+
+test("every indexable page ships unique, consistent metadata without JavaScript", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  const titles = new Set<string>();
   const descriptions = new Set<string>();
 
   for (const route of routes) {
-    const response = await page.goto(`http://127.0.0.1:3210${route}`);
+    const response = await page.goto(`${baseURL}${route}`);
     expect(response?.status(), route).toBe(200);
     const title = await page.title();
     const description = await page
       .locator('head meta[name="description"]')
       .getAttribute("content");
-    expect(title, route).toMatch(/\| ParkiWell$/);
-    expect(title.match(/ParkiWell/g), route).toHaveLength(1);
+    expect(title, route).toBe(titles[route]);
     expect(description?.length, route).toBeGreaterThan(70);
-    expect(titles.has(title), `unique title: ${route}`).toBe(false);
     expect(descriptions.has(description!), `unique description: ${route}`).toBe(
       false,
     );
-    titles.add(title);
     descriptions.add(description!);
 
     await expect(page.locator('head link[rel="canonical"]')).toHaveCount(1);
@@ -71,7 +71,7 @@ test("every indexable page ships unique, consistent metadata without JavaScript"
       /^https:\/\/parkiwell\.com\/brand\/social-card-[a-f0-9]+\.png$/,
     );
     const imageResponse = await context.request.get(
-      `http://127.0.0.1:3210${new URL(image!).pathname}`,
+      `${baseURL}${new URL(image!).pathname}`,
     );
     expect(imageResponse.status()).toBe(200);
     expect(imageResponse.headers()["content-type"]).toContain("image/png");
@@ -89,46 +89,59 @@ test("every indexable page ships unique, consistent metadata without JavaScript"
   await context.close();
 });
 
-test("FAQ answers are in the HTML and usable without JavaScript", async ({
-  browser,
-}) => {
+test("titles follow the page during navigation", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const footer = page.locator("footer");
+  for (const [route, link] of [
+    ["/features", "Features"],
+    ["/features/motion-coach", "Motion Coach"],
+    ["/support", "Support"],
+    ["/privacy/nevada", /Nevada/],
+    ["/terms", "Terms of Service"],
+  ] as const) {
+    await footer.getByRole("link", { name: link }).click();
+    await expect(page).toHaveTitle(titles[route]);
+  }
+  await page.goBack();
+  await expect(page).toHaveTitle(titles["/privacy/nevada"]);
+  await page.goto("/does-not-exist");
+  await expect(page).toHaveTitle("Page Not Found - ParkiWell");
+});
+
+test("questions and answers are in the HTML and open without JavaScript", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto("http://127.0.0.1:3210/");
-  const answers = page.locator("#questions details p");
-  await expect(answers).toHaveCount(7);
-  expect(await answers.allTextContents()).toContain(
-    "ParkiWell is free to use, with no ads or data sales.",
+  await page.goto(`${baseURL}/`);
+  await expect(page.locator("#questions details")).toHaveCount(7);
+  await expect(page.locator("#questions details").nth(1)).toContainText(
+    "ParkiWell is free to use and has no ads of its own.",
   );
-  const firstQuestion = page.locator("#questions details").first();
-  await firstQuestion.locator("summary").click();
-  await expect(firstQuestion.locator("p")).toBeVisible();
-  await firstQuestion.locator("summary").click();
-  await expect(firstQuestion.locator("p")).not.toBeVisible();
-  await expect(page.locator(".journey-stacked")).toBeVisible();
-  await expect(page.locator("#future h2")).toBeVisible();
+  const first = page.locator("#questions details").first();
+  await expect(first.locator(".question__answer")).not.toBeVisible();
+  await first.locator("summary").click();
+  await expect(first.locator(".question__answer")).toBeVisible();
+  await first.locator("summary").click();
+  await expect(first.locator(".question__answer")).not.toBeVisible();
   await context.close();
 });
 
-test("only the hero screenshots are preloaded ahead of page content", async ({
-  page,
-}) => {
+// Each theme has its own preload with a media query, so a visit downloads one
+// of them.
+test("only the opening picture is preloaded", async ({ page }) => {
   await page.goto("/");
   const preloads = await page
-    .locator('head link[rel="preload"][as="image"]')
+    .locator('link[rel="preload"][as="image"]')
     .evaluateAll((links) =>
-      links.map(
-        (link) =>
-          link.getAttribute("imagesrcset") || link.getAttribute("href") || "",
-      ),
+      links.map((link) => ({
+        set: link.getAttribute("imagesrcset") ?? "",
+        media: link.getAttribute("media") ?? "",
+      })),
     );
   expect(preloads).toHaveLength(2);
-  for (const preload of preloads) expect(preload).toContain("welcome");
-  await expect(
-    page.locator(
-      '.story-device [data-phone-screen]:not([data-phone-screen="welcome"]) img[fetchpriority="low"]',
-    ),
-  ).toHaveCount(8);
+  for (const { set, media } of preloads) {
+    expect(set).toMatch(/app-home-(light|dark)/);
+    expect(media).toMatch(/prefers-color-scheme/);
+  }
 });
 
 test("feature pages have working crawlable links and matching breadcrumbs", async ({
@@ -142,7 +155,9 @@ test("feature pages have working crawlable links and matching breadcrumbs", asyn
     await expect(page.locator(`main a[href="${route}"]`).first()).toBeVisible();
   }
 
-  for (const route of routes.filter((route) => route.startsWith("/features"))) {
+  for (const route of routes.filter((route) =>
+    route.startsWith("/features/"),
+  )) {
     await page.goto(route);
     const data = JSON.parse(
       await page.locator('script[type="application/ld+json"]').innerText(),

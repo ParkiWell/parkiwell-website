@@ -1,0 +1,518 @@
+/*
+ * Motion Coach: a room in the blue of a clear sky, or in midnight blue, with
+ * one phone that shows an exercise and then its report.
+ */
+@layer components {
+  .coach {
+    /* How far the page takes to turn into the color of this room. */
+    --turn: 9rem;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: calc(var(--room) + 1rem) calc(var(--room) + 1rem);
+    background: linear-gradient(
+      in oklab,
+      var(--page),
+      var(--room-top) var(--turn),
+      var(--room-low) 50%,
+      var(--room-top) calc(100% - var(--turn)),
+      var(--page)
+    );
+    /* A link to the section skips the part that is still changing color. */
+    scroll-margin-top: calc(-1 * var(--room) + 1rem);
+
+    @media (min-width: 64rem) {
+      --turn: 14rem;
+    }
+  }
+
+  .coach--top {
+    padding-block: calc(var(--header) + 1.5rem) calc(var(--room) * 0.75);
+    background: linear-gradient(
+      in oklab,
+      var(--room-top),
+      var(--room-low) 50%,
+      var(--room-top) calc(100% - var(--turn)),
+      var(--page)
+    );
+  }
+
+  /* A few faint strands behind the phone, and none behind the text. */
+  .coach__cloth {
+    --strands-across: linear-gradient(#000, #000);
+    position: absolute;
+    /* On a small screen the phone comes after the text. */
+    inset: 24rem 0 auto;
+    z-index: -1;
+    height: min(64rem, 100%);
+    opacity: var(--strands);
+    -webkit-mask-image:
+      linear-gradient(transparent, #000 22%, #000 62%, transparent),
+      var(--strands-across);
+    mask-image:
+      linear-gradient(transparent, #000 22%, #000 62%, transparent),
+      var(--strands-across);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+
+    @media (min-width: 52rem) {
+      --strands-across: linear-gradient(90deg, transparent 46%, #000 66%);
+      inset: 4rem 0 auto;
+    }
+  }
+
+  /*
+   * The text is on the narrow side and the phone on the wide one. The control
+   * that changes the phone comes with the phone, also on a small screen.
+   */
+  .coach__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+
+    @media (min-width: 52rem) {
+      grid-template:
+        ". stage" 1fr
+        "copy stage" auto
+        "steps stage" auto
+        "foot stage" auto
+        ". stage" 1fr
+        / minmax(0, 1fr) minmax(0, 23rem);
+      gap: 0 2.5rem;
+    }
+
+    @media (min-width: 64rem) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--between);
+    }
+  }
+
+  .coach__copy {
+    @media (min-width: 52rem) {
+      grid-area: copy;
+    }
+  }
+
+  .coach__steps {
+    @media (min-width: 52rem) {
+      grid-area: steps;
+      margin-top: 1.75rem;
+    }
+  }
+
+  .coach__foot {
+    color: var(--muted);
+
+    @media (min-width: 52rem) {
+      grid-area: foot;
+      margin-top: 1.5rem;
+    }
+  }
+
+  /* The switch and the phone below it. */
+  .coach__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: 0.875rem;
+    min-width: 0;
+
+    @media (min-width: 52rem) {
+      grid-area: stage;
+    }
+  }
+
+  /* A pool of light behind the phone. */
+  .coach__phone::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -14% -62%;
+    background: radial-gradient(closest-side, var(--pool), transparent);
+    pointer-events: none;
+  }
+
+  /*
+   * Two versions of one thing in the same place. The box has the size of the
+   * larger one, so changing the stage never moves the page.
+   */
+  .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+
+    /* The old text is gone before the new one appears, so they never overlap. */
+    > * {
+      grid-area: 1 / 1;
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    > [data-shown] {
+      visibility: visible;
+      opacity: 1;
+      transition: opacity 0.3s 0.08s var(--glide);
+    }
+
+    /* Without a script nothing can switch, so both are there to read. */
+    @media (scripting: none) {
+      gap: 2rem;
+
+      > * {
+        grid-area: auto;
+        visibility: visible;
+        opacity: 1;
+      }
+    }
+  }
+
+  /* The switch between the exercise and its report */
+
+  .mode {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: 23rem;
+    padding: 0.3125rem;
+    border-radius: 99px;
+    background: var(--well);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      inset 0 1px 0 var(--sheen);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+
+    /* The surface below the chosen one slides from one side to the other. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0.3125rem auto 0.3125rem 0.3125rem;
+      width: calc(50% - 0.3125rem);
+      border-radius: 99px;
+      background: var(--pick);
+      box-shadow:
+        0 1px 2px rgb(0 10 40 / 0.2),
+        0 8px 18px -8px rgb(0 10 40 / 0.45);
+      transition: transform 0.4s var(--settle);
+    }
+
+    &:has(label:last-child input:checked)::before {
+      transform: translateX(100%);
+    }
+
+    label {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 3rem;
+      padding: 0.25rem min(0.75rem, 1.5vw);
+      border-radius: 99px;
+      color: var(--muted);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      line-height: 1.2;
+      text-align: center;
+      cursor: pointer;
+      transition: color 0.25s var(--glide);
+    }
+
+    label:hover {
+      color: var(--ink);
+    }
+
+    label:not(:has(input:checked)):active {
+      background: color-mix(in srgb, var(--ink) 8%, transparent);
+    }
+
+    label:has(input:checked) {
+      color: var(--pick-ink);
+    }
+
+    label:has(input:focus-visible) {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    @media (scripting: none) {
+      display: none;
+    }
+  }
+
+  /* What the phone shows */
+
+  /*
+   * The report slides over the exercise, like a new page in the app. Neither is
+   * ever transparent, so the two are never mixed. The one that is not shown is
+   * hidden once the movement has ended, also from the keyboard.
+   */
+  .stage {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    transition:
+      transform 0.45s var(--settle),
+      visibility 0s 0.45s;
+
+    &[data-shown] {
+      visibility: visible;
+      transition: transform 0.45s var(--settle);
+    }
+  }
+
+  .stage--report {
+    z-index: 1;
+
+    &:not([data-shown]) {
+      transform: translateX(100%);
+    }
+  }
+
+  /* A few pixels of the poster fill the screen until the picture arrives. */
+  .stage__exercise {
+    position: relative;
+    height: 100%;
+    background-size: cover;
+    cursor: pointer;
+  }
+
+  .phone__screen .stage__video {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+
+    &[data-started] {
+      opacity: 1;
+    }
+  }
+
+  /*
+   * The app's own buttons, over their picture. A small one grows to a size that
+   * is easy to press.
+   */
+  .app-button {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border-radius: 99px;
+    color: #fff;
+    translate: -50% -50%;
+
+    &[data-play] {
+      background: #2763e6;
+    }
+
+    &:focus-visible {
+      outline-color: #8db4ff;
+      outline-offset: 2px;
+    }
+
+    svg {
+      width: 44%;
+      height: 44%;
+    }
+
+    @media (scripting: none) {
+      display: none;
+    }
+  }
+
+  /*
+   * A finger scrolls the report like on a real phone, and there is room beside
+   * the phone to scroll the page. A wheel moves the page until the visitor has
+   * pressed the report or moved the focus there.
+   */
+  .report {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--app);
+    scrollbar-width: none;
+
+    &:focus,
+    &:focus-within {
+      overflow-y: auto;
+    }
+
+    @media (pointer: coarse) {
+      overflow-y: auto;
+    }
+
+    &:focus-visible {
+      outline-color: #5b8dff;
+      outline-offset: -4px;
+    }
+  }
+
+  .report__page {
+    position: relative;
+    width: 100%;
+  }
+
+  .report__card {
+    position: absolute;
+    overflow: hidden;
+    cursor: pointer;
+    translate: -50% -50%;
+  }
+
+  /*
+   * The app's title bar stays in place while the report moves below it. This is
+   * the top of the same picture.
+   */
+  .phone__screen .report__bar {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 13.16%;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 88%, transparent);
+    mask-image: linear-gradient(#000 88%, transparent);
+
+    :is(.art, picture, img) {
+      height: auto;
+    }
+  }
+
+  .coach__note {
+    max-width: 23rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /*
+   * The steps, joined by a line. The line beside the current step fills while
+   * its part of the recording plays.
+   */
+  .steps {
+    /* The icons line up with the text above. */
+    margin-inline: -0.5rem;
+  }
+
+  .steps li {
+    --icon: 2.75rem;
+    position: relative;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      top: calc(0.5rem + var(--icon));
+      bottom: -0.5rem;
+      left: calc(0.5rem + var(--icon) / 2 - 1px);
+      width: 2px;
+      background: var(--line);
+    }
+
+    &::after {
+      background: var(--link);
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+
+    &:has(~ [aria-current])::after {
+      transform: none;
+    }
+
+    &[aria-current]::after {
+      transform: scaleY(var(--done, 0));
+    }
+
+    &:last-child {
+      &::before,
+      &::after {
+        bottom: 0.5rem;
+      }
+    }
+  }
+
+  .steps li > * {
+    display: grid;
+    grid-template-columns: var(--icon) minmax(0, 1fr);
+    align-content: start;
+    gap: 0 1rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem 0.75rem 0.5rem;
+    border-radius: 1.25rem;
+    text-align: left;
+    transition: background-color 0.25s var(--glide);
+
+    &:is(button):hover {
+      background: color-mix(in srgb, var(--ink) 6%, transparent);
+    }
+
+    i {
+      z-index: 1;
+      grid-row: 1 / span 2;
+      display: grid;
+      place-items: center;
+      width: var(--icon);
+      height: var(--icon);
+      border-radius: 50%;
+      background: var(--well);
+      box-shadow: inset 0 0 0 1px var(--line);
+      color: var(--link);
+      transition:
+        background-color 0.3s var(--glide),
+        color 0.3s var(--glide);
+    }
+
+    svg {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+
+    strong {
+      padding-top: 0.125rem;
+      font-size: 1.1875rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    span {
+      grid-column: 2;
+      color: var(--muted);
+      line-height: 1.42;
+      text-wrap: pretty;
+    }
+  }
+
+  .steps li[aria-current] i {
+    background: var(--pick);
+    box-shadow: none;
+    color: var(--pick-ink);
+  }
+
+  /* Windows high contrast mode removes backgrounds, so draw the shapes. */
+  @media (forced-colors: active) {
+    .mode label:has(input:checked) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    .steps li[aria-current] i {
+      outline: 2px solid Highlight;
+    }
+
+    .steps li::after {
+      background: Highlight;
+    }
+
+    .app-button[data-play] {
+      forced-color-adjust: none;
+    }
+  }
+}

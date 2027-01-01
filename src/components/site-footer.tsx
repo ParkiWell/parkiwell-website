@@ -1,53 +1,50 @@
-import Link from "next/link";
-import { Container } from "@/components/ui/container";
-import { legalNotice, site } from "@/lib/site";
+import { Mark } from "@/components/mark";
+import { MotionButton } from "@/components/motion-button";
+import { PageLink } from "@/components/page-link";
+import { SectionLink } from "@/components/section-link";
+import { footerGroups, legalNotice, site } from "@/lib/site";
 
-const links = [
-  { href: "/features", label: "App features" },
-  { href: "/support", label: "Support" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
-  { href: `mailto:${site.email}`, label: "Contact" },
-];
+const hasFragment = (href: string): href is `${string}#${string}` =>
+  href.includes("#");
 
-/** Brand sign-off, navigation, and the site-wide legal notice. */
 export function SiteFooter() {
   return (
-    <footer
-      data-chapter="footer"
-      className="chapter border-t border-line text-ink"
-    >
-      <Container className="pb-9 pt-12 sm:pb-10 sm:pt-16">
-        <div className="footer-wordmark" aria-hidden="true">
-          ParkiWell
-          <span className="text-brand">.</span>
+    <footer className="site-footer">
+      <div className="wrap site-footer__grid">
+        <div className="site-footer__about">
+          <PageLink href="/" prefetch={false} className="brand">
+            <Mark />
+            {site.name}
+          </PageLink>
+          <p className="small">{legalNotice}</p>
+          <MotionButton />
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
-          <p className="label text-subtle">{site.tagline}</p>
-
-          <nav aria-label="Footer">
-            <ul className="flex flex-wrap items-center gap-x-7 gap-y-2 text-sm font-extrabold text-muted">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    className="inline-flex min-h-11 items-center transition-colors duration-200 hover:text-ink"
-                    href={link.href}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-
-        <p className="mt-7 border-t border-line pt-6 text-[0.8125rem] font-semibold leading-relaxed text-subtle">
-          {legalNotice}{" "}
-          <span className="whitespace-nowrap">
-            &copy; {new Date().getFullYear()} {site.name}.
-          </span>
-        </p>
-      </Container>
+        <nav aria-label="Footer" className="site-footer__groups">
+          {footerGroups.map(({ title, links }) => (
+            <div key={title}>
+              <h2>{title}</h2>
+              <ul>
+                {links.map(({ href, label }) => (
+                  <li key={href}>
+                    {hasFragment(href) ? (
+                      <SectionLink href={href}>{label}</SectionLink>
+                    ) : (
+                      <PageLink href={href} prefetch={false}>
+                        {label}
+                      </PageLink>
+                    )}
+                  </li>
+                ))}
+                {title === "Help" && (
+                  <li>
+                    <a href={`mailto:${site.email}`}>Email us</a>
+                  </li>
+                )}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
     </footer>
   );
 }

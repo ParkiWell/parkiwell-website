@@ -1,0 +1,184 @@
+/*
+ * Color, type, and timing. Components use these names and never a raw value.
+ *
+ * Every color changes with the theme. Three rooms have their own light: the
+ * opening, Motion Coach (`.sky`), and the closing (`.cobalt`). Everything
+ * between them is flat, on `--page` or on the slightly cooler `--mist`.
+ */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --page: #fafbfe;
+  --mist: #eef3fb;
+  --surface: #ffffff;
+  --ink: #0d1730;
+  --muted: #46546c;
+  --line: rgb(13 23 48 / 0.12);
+  --edge: #7486a3;
+  --link: #1d4dc4;
+  --action: #2356d8;
+  --action-hover: #1a44b3;
+  --on-action: #ffffff;
+  /* The current item of a menu or a choice. */
+  --drop: #dfeafe;
+  --drop-ink: #163f9f;
+  /* The chosen one of a few options, which has to stand out from the others. */
+  --pick: #2356d8;
+  --pick-ink: #ffffff;
+  --focus: #1940b8;
+  --error: #b3261e;
+  --select: #a9dcf6;
+  /* The app's color for a dose that was taken. */
+  --taken: #0f7a6c;
+  /* The background of a page in the app, behind a picture cut from it. */
+  --app: #f1f5ff;
+  /* The light in the opening. */
+  --light: #bdd5fc;
+  --light-far: #dfeafe;
+  /* The header, which looks the same over every section. */
+  --glass: rgb(255 255 255 / 0.88);
+  --glass-solid: #f6f9ff;
+  --glass-rim: rgb(255 255 255 / 0.95);
+  --glass-line: rgb(20 52 120 / 0.13);
+  --glass-shadow: 0 1px 1px rgb(16 40 100 / 0.05), 0 10px 28px -14px rgb(16 40 100 / 0.28);
+  --paper-shadow: 0 24px 50px -26px rgb(16 40 100 / 0.35);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0a1122;
+  --mist: #101a32;
+  --surface: #151f34;
+  --ink: #f1f5fd;
+  --muted: #b3c0d6;
+  --line: rgb(200 218 255 / 0.15);
+  --edge: #6f84a8;
+  --link: #9bbeff;
+  --action: #2f62e6;
+  --action-hover: #2453cc;
+  --on-action: #ffffff;
+  --drop: rgb(155 190 255 / 0.2);
+  --drop-ink: #dbe8ff;
+  --pick: #d6e4ff;
+  --pick-ink: #0b1a3d;
+  --focus: #a9e6f5;
+  --error: #ffb4ab;
+  --select: #2b5fae;
+  --taken: #1d9283;
+  --app: #111b31;
+  --light: #14357f;
+  --light-far: #0f2354;
+  --glass: rgb(20 32 60 / 0.84);
+  --glass-solid: #131e38;
+  --glass-rim: rgb(190 212 255 / 0.22);
+  --glass-line: rgb(190 212 255 / 0.14);
+  --glass-shadow: 0 12px 30px -14px rgb(0 0 0 / 0.7);
+  --paper-shadow: 0 24px 50px -26px rgb(0 0 0 / 0.7);
+}
+
+/* Motion Coach. The near-black screen of the app is the darkest thing in it. */
+.sky {
+  --room-top: #d3e4fd;
+  --room-core: #8db7f8;
+  --room-low: #b3d0fb;
+  --muted: #1f3052;
+  --link: #0f3290;
+  --line: rgb(13 40 110 / 0.24);
+  --edge: #3d5f9c;
+  --action: #1b45b4;
+  --action-hover: #14358f;
+  --drop: #ffffff;
+  --drop-ink: #0d1730;
+  --pick: #17409f;
+  --well: rgb(255 255 255 / 0.42);
+  --sheen: rgb(255 255 255 / 0.7);
+  /* The light behind the phone, and how much of the cloth shows. */
+  --pool: rgb(255 255 255 / 0.62);
+  --strands: 0.42;
+}
+
+[data-theme="dark"] .sky {
+  --room-top: #070d1d;
+  --room-core: #12388c;
+  --room-low: #0a1a42;
+  --muted: #c0cde4;
+  --link: #a9c8ff;
+  --line: rgb(200 218 255 / 0.2);
+  --edge: #7f97c2;
+  --action: #2f62e6;
+  --action-hover: #2453cc;
+  --drop: rgb(200 220 255 / 0.24);
+  --drop-ink: #f1f5fd;
+  --pick: #dce8ff;
+  --well: rgb(160 195 255 / 0.1);
+  --sheen: rgb(200 220 255 / 0.14);
+  --pool: rgb(74 132 255 / 0.4);
+  --strands: 0.3;
+}
+
+/* The closing, and the footer that continues it. */
+.cobalt,
+body:has(.closing) .site-footer {
+  color-scheme: dark;
+  --room-top: #c9dcfd;
+  --room-high: #6f9ff4;
+  --room-core: #2456d2;
+  --room-mid: #1b49bc;
+  --room-low: #122f7e;
+  --surface: rgb(255 255 255 / 0.14);
+  --ink: #ffffff;
+  --muted: #e2ebff;
+  --line: rgb(255 255 255 / 0.26);
+  --edge: rgb(255 255 255 / 0.72);
+  --link: #ffffff;
+  --action: #ffffff;
+  --action-hover: #e2ecff;
+  --on-action: #123084;
+  --focus: #ffffff;
+  --error: #ffffff;
+  --select: #0b2f8f;
+}
+
+[data-theme="dark"] .cobalt,
+[data-theme="dark"] body:has(.closing) .site-footer {
+  --room-top: #0b142a;
+  --room-high: #0d1c45;
+  --room-core: #123084;
+  --room-mid: #0e2361;
+  --room-low: #091533;
+  --surface: rgb(160 195 255 / 0.12);
+  --ink: #f1f5fd;
+  --muted: #c5d3ee;
+  --line: rgb(190 212 255 / 0.22);
+  --edge: rgb(190 212 255 / 0.62);
+  --link: #cfe0ff;
+  --action: #a9c8ff;
+  --action-hover: #c8dcff;
+  --on-action: #0a1a45;
+  --focus: #a9e6f5;
+  --error: #ffd0ca;
+}
+
+:root {
+  --gutter: clamp(1.25rem, 4.4vw, 4.5rem);
+  --width: 82rem;
+  /* The header and the space above it. */
+  --header: 4.5rem;
+  /* Space above and below a flat section, and a lit one. */
+  --section: clamp(4.5rem, 8vw, 8rem);
+  --room: clamp(6rem, 10vw, 9.5rem);
+  /* Space between the two sides of a section. */
+  --between: clamp(3rem, 6vw, 6rem);
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --glide: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (max-width: 63.99rem) {
+  :root {
+    --header: 4rem;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+}

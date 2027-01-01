@@ -1,0 +1,108 @@
+/* Accessibility and privacy on one surface, and the reason the app exists. */
+@layer components {
+  .trust {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--section);
+    padding-block: var(--section);
+  }
+
+  .trust__promise {
+    max-width: 32rem;
+    margin-top: 1rem;
+  }
+
+  /*
+   * The settings, and the phone that shows what they do.
+   *
+   * On a narrow screen the controls stay next to the top of the phone. From
+   * 48rem the phone is beside them, and both are on the screen together.
+   */
+  .try .segments {
+    --least: 2.5rem;
+  }
+
+  .try {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+
+    @media (min-width: 48rem) {
+      grid-template:
+        ". phone" 1fr
+        "copy phone" auto
+        "controls phone" auto
+        "note phone" auto
+        ". phone" 1fr
+        / minmax(0, 1fr) minmax(0, 18rem);
+      gap: 0 3rem;
+    }
+
+    @media (min-width: 64rem) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--between);
+    }
+  }
+
+  .try__copy {
+    @media (min-width: 48rem) {
+      grid-area: copy;
+    }
+  }
+
+  .try__controls {
+    @media (min-width: 48rem) {
+      grid-area: controls;
+      margin-top: 1.25rem;
+    }
+
+    .segments label {
+      min-height: 3.25rem;
+      padding-inline: 0;
+    }
+
+    .switch {
+      margin-top: 0.5rem;
+    }
+  }
+
+  .try__label {
+    margin-bottom: 0.5rem;
+    color: var(--muted);
+
+    span {
+      color: var(--ink);
+      font-weight: 600;
+    }
+  }
+
+  .try__phone {
+    justify-self: center;
+
+    @media (min-width: 48rem) {
+      grid-area: phone;
+    }
+  }
+
+  .try__note {
+    @media (min-width: 48rem) {
+      grid-area: note;
+      margin-top: 0.875rem;
+    }
+  }
+
+  /* Why it was made */
+
+  .origin {
+    padding-block: var(--section) calc(var(--section) * 0.75);
+
+    .story {
+      max-width: 38rem;
+    }
+  }
+
+  .origin__name {
+    margin-top: 1.25rem;
+    color: var(--muted);
+  }
+}

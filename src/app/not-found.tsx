@@ -1,37 +1,36 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "@/components/icons";
-import { Container } from "@/components/ui/container";
+import { Cloth } from "@/components/cloth";
+import { pictures } from "@/lib/pictures";
+
+export const metadata: Metadata = {
+  title: "Page Not Found",
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (
-    <section className="flex min-h-[100svh] items-center border-t border-line pb-20 pt-32">
-      <Container width="narrow">
-        <p className="mb-4 text-[0.8125rem] font-semibold uppercase tracking-[0.14em] text-brand-strong">
-          Page not found
+    <section className="missing">
+      <div className="missing__cloth" aria-hidden="true">
+        <Cloth picture={pictures["hero-cloth"]} align={[1, 0.5]} />
+      </div>
+      <div className="wrap">
+        <h1 className="page-title">We can’t find that page.</h1>
+        <p className="lead">
+          The link may be out of date, or the address may have a typo.
         </p>
-        <h1 className="text-[2.25rem] font-bold leading-tight sm:text-[2.75rem]">
-          That page is not here
-        </h1>
-        <p className="measure mt-5 text-[1.0625rem] text-muted">
-          The link may be old, or the address may have a typo in it. The main
-          pages are all one tap away.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link
-            href="/"
-            className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-brand px-5 font-semibold text-on-brand transition-colors duration-200 hover:bg-brand-strong"
-          >
-            Back to home
-            <ArrowRight className="h-4 w-4" />
+        <div className="missing__links">
+          <Link href="/" prefetch={false} className="button">
+            Go to the home page
           </Link>
-          <Link
-            href="/support"
-            className="inline-flex min-h-12 items-center rounded-lg border border-line-strong bg-surface px-5 font-semibold text-ink transition-colors duration-200 hover:border-brand hover:text-brand-strong"
-          >
-            Get support
+          <Link href="/features" className="link">
+            <span>See all features</span>
+          </Link>
+          <Link href="/support" className="link">
+            <span>Contact support</span>
           </Link>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

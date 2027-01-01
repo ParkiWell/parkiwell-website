@@ -1,0 +1,323 @@
+/*
+ * The phone. `--phone` is its width, and everything on it is a multiple of
+ * that. A page never changes the size, the drawing, the shadow, or the angle.
+ */
+@layer components {
+  .phone {
+    --phone: min(17rem, 85vw);
+    --round: 0.1822;
+    --depth: 0.118;
+    --bezel: 0.034;
+    --rim: 0.0135;
+    --metal-low: #7f8fb0;
+    --metal: #c6d1e5;
+    --metal-high: #ffffff;
+    --metal-deep: #55637f;
+    --shade: 22 44 104;
+    --shade-near: 0.2;
+    --shade-far: 0.3;
+    position: relative;
+    flex: none;
+    width: var(--phone);
+    aspect-ratio: 1 / 2.086;
+    border-radius: calc(var(--phone) * var(--round));
+    /* The viewpoint, to the right of the phone and five widths away. */
+    --view: translateX(calc(var(--phone) * 1.22)) perspective(calc(var(--phone) * 5)) translateX(calc(var(--phone) * -1.22));
+
+    @media (min-width: 64rem) {
+      --phone: clamp(17rem, 34svh, 21rem);
+    }
+  }
+
+  [data-theme="dark"] .phone {
+    --metal-low: #2b3957;
+    --metal: #5a6f98;
+    --metal-high: #d3e3ff;
+    --metal-deep: #141d33;
+    --shade: 0 0 0;
+    --shade-near: 0.5;
+    --shade-far: 0.62;
+  }
+
+  /* The shadow stays inside of what holds the phone. */
+  :has(> .phone) {
+    isolation: isolate;
+  }
+
+  /*
+   * The light comes from above and slightly from the left. A box shadow leaves
+   * the area of its own box empty, so the box is smaller than the phone and
+   * stays covered while the phone turns.
+   */
+  .phone__shadow {
+    --inside: calc(var(--phone) * 0.12);
+    position: absolute;
+    /* Below the controls that follow the phone, which it would darken. */
+    z-index: -1;
+    inset: var(--inside);
+    border-radius: calc(var(--phone) * (var(--round) - 0.12));
+    box-shadow:
+      0 calc(var(--phone) * 0.02) calc(var(--phone) * 0.05) var(--inside) rgb(var(--shade) / var(--shade-near)),
+      calc(var(--phone) * 0.04) calc(var(--phone) * 0.17) calc(var(--phone) * 0.28) calc(var(--phone) * 0.08) rgb(var(--shade) / var(--shade-far));
+    pointer-events: none;
+  }
+
+  /* The sides are behind the front, and the right one is in view. */
+  .phone__frame {
+    position: absolute;
+    inset: 0;
+    transform: var(--view) translateZ(calc(var(--phone) * var(--depth) / -2));
+    transform-style: preserve-3d;
+  }
+
+  .phone__frame > * {
+    position: absolute;
+    backface-visibility: hidden;
+  }
+
+  /*
+   * The front has no transform at rest, so its text is as sharp as the rest of
+   * the page. It gets one only while the phone turns.
+   */
+  .phone__face {
+    position: absolute;
+    inset: 0;
+    padding: calc(var(--phone) * var(--bezel));
+    border-radius: calc(var(--phone) * var(--round));
+    background: #04060c;
+  }
+
+  /*
+   * The metal edge curves away from the front, so it catches the light along
+   * the top and the left and is dark where it meets the glass.
+   */
+  .phone__edge {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .phone__edge::before,
+  .phone__edge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .phone__edge::before {
+    padding: calc(var(--phone) * var(--rim));
+    background:
+      linear-gradient(135deg, var(--metal-high), transparent 20%, transparent 72%, color-mix(in srgb, var(--metal-high) 45%, transparent)),
+      linear-gradient(var(--metal-high), var(--metal) 6%, var(--metal-low) 28%, var(--metal) 50%, var(--metal-low) 78%, var(--metal-deep) 98%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+
+  .phone__edge::after {
+    box-shadow:
+      inset 0 0 0 0.5px rgb(8 18 44 / 0.24),
+      inset 0 0 calc(var(--phone) * 0.007) rgb(8 18 44 / 0.38);
+  }
+
+  .phone__screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: calc(var(--phone) * (var(--round) - var(--bezel)));
+    /* Before its picture arrives, a screen looks like an app that is opening. */
+    background: var(--app);
+  }
+
+  .phone__screen .art,
+  .phone__screen picture,
+  .phone__screen img,
+  .phone__screen video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .phone__camera {
+    position: absolute;
+    top: calc(var(--phone) * 0.064);
+    left: calc(50% - var(--phone) * 0.1225);
+    width: calc(var(--phone) * 0.245);
+    height: calc(var(--phone) * 0.071);
+    z-index: 4;
+    border-radius: 99px;
+    background: #020308;
+    pointer-events: none;
+  }
+
+  /* A soft reflection at the top left, and the thin bright line of the glass. */
+  .phone__glass {
+    position: absolute;
+    inset: calc(var(--phone) * var(--bezel));
+    border-radius: calc(var(--phone) * (var(--round) - var(--bezel)));
+    background: linear-gradient(118deg, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.05) 15%, transparent 29%);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.16);
+    pointer-events: none;
+  }
+
+  /* The sides of the frame */
+
+  .phone__strip {
+    --lit: calc(56% + 30% * cos(var(--facing) * 2 + 24deg) - 18% * sin(var(--facing)));
+    top: calc(50% - var(--phone) * var(--length) / 2);
+    left: calc(50% - var(--phone) * var(--depth) / 2);
+    width: calc(var(--phone) * var(--depth));
+    height: calc(var(--phone) * var(--length));
+    background:
+      linear-gradient(
+        90deg,
+        rgb(0 8 32 / 0.3),
+        transparent 26%,
+        color-mix(in srgb, var(--metal-high) 45%, transparent) 48%,
+        transparent 72%,
+        rgb(0 8 32 / 0.26)
+      ),
+      color-mix(in oklab, var(--metal) var(--lit), var(--metal-low));
+    transform: translate3d(calc(var(--phone) * var(--x)), calc(var(--phone) * var(--y)), 0) rotateZ(var(--facing))
+      translateX(calc(var(--phone) * var(--out))) rotateY(90deg);
+  }
+
+  .phone__key {
+    top: calc(50% + var(--phone) * var(--y));
+    left: calc(50% - var(--phone) * 0.018);
+    width: calc(var(--phone) * 0.036);
+    height: calc(var(--phone) * var(--length));
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--metal-deep), var(--metal) 40%, var(--metal-low));
+    transform: translateX(calc(var(--phone) * 0.507 * var(--side))) rotateY(calc(90deg * var(--side)));
+  }
+
+  .phone--turning {
+    cursor: grab;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .phone--turning[data-held] {
+    cursor: grabbing;
+  }
+
+  /* The app on the screen */
+
+  .app {
+    position: absolute;
+    inset: 0;
+    -webkit-user-drag: none;
+  }
+
+  /* Screens that are loaded and not shown stay behind the current one. */
+  .app-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    visibility: hidden;
+  }
+
+  .app-screen[data-below] {
+    z-index: 1;
+    visibility: visible;
+  }
+
+  .app-screen[data-current] {
+    z-index: 2;
+    visibility: visible;
+  }
+
+  .app-screen[data-enter="fade"] {
+    animation: app-fade 0.34s var(--glide) both;
+  }
+
+  .app-screen[data-enter="push"] {
+    animation: app-push 0.55s var(--settle) both;
+  }
+
+  .app-screen img {
+    pointer-events: none;
+  }
+
+  /* One row of a screen that differs from the capture, painted over it. */
+  .app-row {
+    position: absolute;
+    left: 0;
+    z-index: 3;
+    width: 100%;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .app-row[data-shown] {
+    visibility: visible;
+    animation: app-fade 0.34s var(--glide) both;
+  }
+
+  .phone__screen .app-row :is(.art, picture, img) {
+    height: auto;
+  }
+
+  .app-spots {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+
+  @keyframes app-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes app-push {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  /*
+   * A button in the picture of the app. The picture already draws it, so it
+   * stays invisible. Only the keyboard shows an outline.
+   */
+  .app-spot {
+    position: absolute;
+    border-radius: 0.875rem;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /*
+   * One that is small in the picture is made larger. If its neighbor is close
+   * on one side, it grows toward the other side.
+   */
+  .app-spots .app-spot {
+    --size: max(var(--drawn-tall), 2.75rem);
+    --from: max(var(--middle) - var(--size) / 2, var(--highest));
+    --to: min(var(--from) + var(--size), var(--lowest));
+    --start: max(var(--to) - var(--size), var(--highest));
+    top: var(--start);
+    width: max(var(--drawn-wide), 2.75rem);
+    height: calc(var(--to) - var(--start));
+    transform: translateX(-50%);
+  }
+
+  .app-spot:focus-visible {
+    outline-color: #5b8dff;
+    outline-offset: -2px;
+    border-radius: 0.875rem;
+  }
+
+  .app:focus-visible {
+    outline-color: #5b8dff;
+    outline-offset: -4px;
+    border-radius: inherit;
+  }
+}

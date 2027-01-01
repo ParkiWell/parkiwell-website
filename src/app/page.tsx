@@ -1,13 +1,20 @@
+import { Closing, Faq } from "@/components/home/closing";
+import { Coach } from "@/components/home/coach";
+import { Day } from "@/components/home/day";
+import { Hero } from "@/components/home/hero";
+import { Records } from "@/components/home/records";
+import { Origin, Trust } from "@/components/home/trust";
 import { StructuredData } from "@/components/structured-data";
-import { Assurance } from "@/components/sections/assurance";
-import { Closing } from "@/components/sections/closing";
-import { FutureMovementCoach } from "@/components/sections/coach";
-import { Faq } from "@/components/sections/faq";
-import { Story } from "@/components/sections/story";
-import { site } from "@/lib/site";
+import { icons } from "@/lib/brand";
 import { pageMetadata } from "@/lib/metadata";
+import { site } from "@/lib/site";
 
-export const metadata = pageMetadata(site.title, site.description, "/");
+export const metadata = pageMetadata({
+  description: site.description,
+  path: "/",
+});
+
+const organization = `${site.url}/#organization`;
 
 export default function HomePage() {
   return (
@@ -18,10 +25,10 @@ export default function HomePage() {
           "@graph": [
             {
               "@type": "Organization",
-              "@id": `${site.url}/#organization`,
+              "@id": organization,
               name: site.name,
               url: `${site.url}/`,
-              logo: `${site.url}/brand/icon-512.png`,
+              logo: `${site.url}${icons.large}`,
               email: site.email,
               contactPoint: {
                 "@type": "ContactPoint",
@@ -37,14 +44,17 @@ export default function HomePage() {
               url: `${site.url}/`,
               description: site.description,
               inLanguage: "en",
-              publisher: { "@id": `${site.url}/#organization` },
+              publisher: { "@id": organization },
             },
           ],
         }}
       />
-      <Story />
-      <Assurance />
-      <FutureMovementCoach />
+      <Hero />
+      <Day />
+      <Coach />
+      <Records />
+      <Trust />
+      <Origin />
       <Faq />
       <Closing />
     </>

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=20"
+    "node": ">=20.9"
   },
   "scripts": {
     "dev": "next dev",
@@ -12,16 +12,14 @@
     "lint": "eslint",
     "test": "playwright test"
   },
-  "//overrides": "sharp carries the libvips fixes for CVE-2026-33327 and friends; postcss carries the sourceMappingURL path traversal fix. Next pulls older copies of both transitively. The remaining audit findings are all brace-expansion under eslint, which cannot be overridden without breaking minimatch v3 and needs an eslint 10 upgrade instead.",
+  "//overrides": "sharp carries the libvips fixes for CVE-2026-33327 and friends; postcss carries the sourceMappingURL path traversal fix. Next pulls older copies of both transitively.",
   "overrides": {
     "postcss": "^8.5.24",
     "sharp": "^0.35.3"
   },
   "dependencies": {
-    "@vercel/analytics": "^1.4.1",
     "marked": "^18.0.7",
-    "motion": "^12.42.2",
-    "next": "16.2.12",
+    "next": "16.5.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "server-only": "^0.0.1"
@@ -33,7 +31,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.12",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

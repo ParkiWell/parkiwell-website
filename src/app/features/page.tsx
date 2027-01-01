@@ -1,111 +1,311 @@
 import Link from "next/link";
-import { ArrowRight } from "@/components/icons";
-import { Breadcrumbs } from "@/components/breadcrumbs";
-import { Container } from "@/components/ui/container";
-import { features } from "@/content/features";
+import type { ReactNode } from "react";
+import { Art } from "@/components/art";
+import { Crop } from "@/components/crop";
+import { Facts } from "@/components/facts";
+import { Account, Camera, Signal } from "@/components/icons";
+import { Phone, phoneWidth } from "@/components/phone";
+import { SectionLink } from "@/components/section-link";
+import { Signup } from "@/components/signup";
+import { features, type FeatureName } from "@/content/features";
 import { pageMetadata } from "@/lib/metadata";
+import { pictures } from "@/lib/pictures";
 
-export const metadata = pageMetadata(
-  "Parkinson's Care App Features",
-  "Explore ParkiWell's symptom tracking, medication reminders, guided speech and movement practice, and offline records. Coming to iPhone and Android.",
-  "/features",
+export const metadata = pageMetadata({
+  title: "Features",
+  description:
+    "An overview of ParkiWell: medication reminders, symptom tracking, health summaries, Motion Coach, guided videos, resources, and backup.",
+  path: "/features",
+});
+
+/** The four parts of the app, in the order on the page. */
+const groups = [
+  {
+    id: "daily",
+    title: "Medications, symptoms, and health summaries",
+    text: "Reminders, dose history, symptom trends, and reports",
+  },
+  {
+    id: "practice",
+    title: "Movement and speech practice",
+    text: "Motion Coach, guided videos, and weekly goals",
+  },
+  {
+    id: "community",
+    title: "Resources and community",
+    text: "Helplines, guides, and posts from other members",
+  },
+  {
+    id: "settings",
+    title: "Personalization and data",
+    text: "Home screen, appearance, backup, and privacy",
+  },
+] as const;
+
+/** What still works when something is missing or turned off. */
+const needs = [
+  {
+    icon: Account,
+    name: "Without an account",
+    text: "Everything works except online backup, AI summaries, and the community.",
+  },
+  {
+    icon: Signal,
+    name: "Without an internet connection",
+    text: "You can keep records and exercise with Motion Coach. Videos, online backup, AI summaries, and the community need a connection.",
+  },
+  {
+    icon: Camera,
+    name: "Without the camera",
+    text: "You can follow videos and do any single exercise from its instructions. Motion Coach can’t count repetitions or give feedback.",
+  },
+] as const;
+
+/** One of the four parts of the app, with its name on the left. */
+function Group({
+  id,
+  picture,
+  children,
+}: {
+  id: (typeof groups)[number]["id"];
+  picture: ReactNode;
+  children: ReactNode;
+}) {
+  const title = groups.find((group) => group.id === id)?.title;
+  return (
+    <section id={id} className="group wrap" aria-labelledby={`${id}-title`}>
+      <div className="split">
+        <div>
+          <h2 id={`${id}-title`} className="title">
+            {title}
+          </h2>
+          {picture}
+        </div>
+        <ul className="group__items">{children}</ul>
+      </div>
+    </section>
+  );
+}
+
+/** One thing that the app does. The first of a group stands out. */
+function Item({
+  title,
+  isLead = false,
+  children,
+}: {
+  title: string;
+  isLead?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <li className={isLead ? "item item--lead" : "item"}>
+      <h3 className={isLead ? "subtitle" : "heading"}>{title}</h3>
+      <div>{children}</div>
+    </li>
+  );
+}
+
+const FeatureLink = ({ feature }: { feature: FeatureName }) => (
+  <Link href={features[feature].path} prefetch={false} className="link">
+    <span>{features[feature].link}</span>
+  </Link>
 );
 
 export default function FeaturesPage() {
   return (
-    <article className="pb-24 pt-32 sm:pt-36">
-      <Container width="narrow">
-        <Breadcrumbs
-          items={[
-            { name: "Home", path: "/" },
-            { name: "App features", path: "/features" },
-          ]}
-        />
-        <p className="label text-brand-strong">The ParkiWell feature guide</p>
-        <h1 className="mt-5 text-[clamp(2.5rem,5vw,4rem)] font-bold leading-tight">
-          A Parkinson&rsquo;s care app for your daily routine.
-        </h1>
-        <p className="mt-6 text-lg leading-relaxed text-muted">
-          ParkiWell brings symptom records, medication schedules, and guided
-          speech and movement practice into one place. This guide explains how
-          those tools work, what stays on your device, and which features are
-          still in development.
-        </p>
-        <p className="mt-4 text-base text-muted">
-          Coming to iPhone and Android. ParkiWell is free to use, with no ads or
-          data sales.
-        </p>
-        <div className="mt-12 divide-y divide-line border-y border-line">
-          {features.map((feature) => (
-            <section key={feature.slug} className="py-8">
-              <h2 className="text-2xl font-bold">
-                <Link href={`/features/${feature.slug}`} className="text-link">
-                  {feature.label}
-                </Link>
-              </h2>
-              <p className="mt-4 leading-relaxed text-muted">{feature.intro}</p>
-              <Link
-                href={`/features/${feature.slug}`}
-                className="text-link mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold"
-              >
-                Explore {feature.label.toLowerCase()}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </section>
-          ))}
+    <>
+      <header className="opening">
+        <div className="wrap split">
+          <div className="intro">
+            <h1 className="page-title">Explore ParkiWell</h1>
+            <p className="lead">
+              See what each part of the app does, and which features need an
+              account, a camera, or an internet connection.
+            </p>
+          </div>
+          <nav aria-label="Parts of the app">
+            <ul className="index">
+              {groups.map(({ id, title, text }) => (
+                <li key={id}>
+                  <SectionLink href={`#${id}`}>
+                    <strong>{title}</strong>
+                    <span>{text}</span>
+                  </SectionLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
-        <div className="prose-legal mt-10">
-          <h2 id="support-resources">
-            Parkinson&rsquo;s education and support resources
+      </header>
+
+      <Group
+        id="daily"
+        picture={
+          <Crop
+            picture={pictures["day-doses"]}
+            alt="Today’s medications in the Health tab. One dose is skipped, one is not recorded yet, and the next two are scheduled for later."
+          />
+        }
+      >
+        <Item title="Medications and reminders" isLead>
+          <p>
+            Set up a schedule for each medication, and turn on reminders if
+            you’d like a notification at every scheduled time. Your dose history
+            shows what you recorded as taken or skipped, and which doses have no
+            entry.
+          </p>
+          <FeatureLink feature="medications" />
+        </Item>
+        <Item title="Symptom tracking">
+          <p>
+            Record one or more symptoms at a time, with a severity rating and
+            notes for each entry. A chart shows how each symptom has changed
+            over periods from 14 days to a year.
+          </p>
+          <FeatureLink feature="symptoms" />
+        </Item>
+        <Item title="Health summaries">
+          <p>
+            Create a PDF of your records for an appointment. You choose what
+            goes into it and can read it before you share it.
+          </p>
+          <SectionLink
+            href={`${features.symptoms.path}#summary`}
+            className="link"
+          >
+            <span>How health summaries work</span>
+          </SectionLink>
+        </Item>
+      </Group>
+
+      <Group
+        id="practice"
+        picture={
+          <Phone>
+            <Art
+              picture={pictures["exercise-peak"]}
+              alt="Motion Coach during an arm raise, with the ring around the camera view full."
+              sizes={phoneWidth}
+            />
+          </Phone>
+        }
+      >
+        <Item title="Motion Coach" isLead>
+          <p>
+            Motion Coach counts your repetitions through your phone’s camera and
+            gives you feedback as you move. A single exercise ends with a
+            detailed report. Routines combine several exercises, with a rest
+            between them.
+          </p>
+          <FeatureLink feature="coach" />
+        </Item>
+        <Item title="Movement and speech videos">
+          <p>
+            Follow videos from the Parkinson’s Foundation, LSVT Global, and
+            other organizations. Movement videos can be filtered by length or by
+            whether you can do them seated.
+          </p>
+          <FeatureLink feature="practice" />
+        </Item>
+        <Item title="Practice history and goals">
+          <p>
+            Completed sessions appear on a calendar, together with walks,
+            classes, and other activities you add yourself. You can also set
+            weekly goals for movement and speech.
+          </p>
+        </Item>
+      </Group>
+
+      <Group
+        id="community"
+        picture={
+          <Crop
+            picture={pictures.resources}
+            alt="Resources in the app. The Parkinson’s Foundation Helpline and the 988 crisis line are listed under phone support, followed by a link to find a specialist."
+          />
+        }
+      >
+        <Item title="Helplines and guides" isLead>
+          <p>
+            Find the 988 crisis line, the Parkinson’s Foundation Helpline, a
+            directory of specialists, daily living guides, and an events
+            calendar. You don’t need an account. Links open each organization’s
+            own website, and the phone numbers are for the United States.
+          </p>
+        </Item>
+        <Item title="Community">
+          <p>
+            Members share questions and experiences about exercise, speech
+            therapy, and daily life. Reading and posting need an account, which
+            also stores your health records online. Other members can see your
+            posts and comments but not your health records.
+          </p>
+          <p>
+            Posts appear under an alias unless you choose to show your name, and
+            you can report a post or block a member. Posts are written by
+            members and aren’t medical advice.
+          </p>
+        </Item>
+      </Group>
+
+      <Group
+        id="settings"
+        picture={
+          <Crop
+            picture={pictures.settings}
+            alt="Settings in Profile. Medication reminders, appearance, and Motion Coach are under preferences, and backup and the health summary are under data and privacy."
+          />
+        }
+      >
+        <Item title="Home screen preferences" isLead>
+          <p>
+            Choose what appears near the top of your Home screen: medications,
+            symptoms, movement, or speech.
+          </p>
+          <SectionLink href="/#home-order" className="link">
+            <span>Try the Home screen options</span>
+          </SectionLink>
+        </Item>
+        <Item title="Appearance and text size">
+          <p>
+            Use the light or dark appearance, or let the app match your phone.
+            Text follows the size you’ve set on your phone.
+          </p>
+          <SectionLink href="/#accessibility" className="link">
+            <span>Try the text sizes</span>
+          </SectionLink>
+        </Item>
+        <Item title="Backup and export">
+          <p>
+            An account backs up your records online. Without one, you can export
+            a backup file and restore it on another phone.
+          </p>
+          <SectionLink href="/support#move" className="link">
+            <span>Move your records to another phone</span>
+          </SectionLink>
+        </Item>
+        <Item title="Privacy and deletion">
+          <p>
+            You can export or delete your records, and withdraw your consent for
+            Motion Coach or AI summaries. If you no longer want your records
+            online, you can delete your account and keep them on your device.
+          </p>
+          <SectionLink href="/support#account" className="link">
+            <span>Compare ways to delete your information</span>
+          </SectionLink>
+        </Item>
+      </Group>
+
+      <section className="group wrap" aria-labelledby="needs-title">
+        <div className="split">
+          <h2 id="needs-title" className="title">
+            Using ParkiWell offline and without an account
           </h2>
-          <p>
-            The Community area collects research, educational videos, specialist
-            directories, events, helplines, and daily living guides. It gives
-            you a place to find resources alongside the tools you use to
-            organize your day. Online resources and linked videos need an
-            internet connection.
-          </p>
-          <h2>Offline records, optional synchronization</h2>
-          <p>
-            Your records are saved on your device and stay available offline.
-            You can use ParkiWell without creating an account. If you choose an
-            account, offline changes wait to sync until a connection returns.
-            Charts and pattern summaries are computed on your device.
-          </p>
-          <p>
-            Without an account, records cannot be recovered if you lose the
-            device. An account lets you restore previously synced records by
-            signing in on a new phone. Read the{" "}
-            <Link href="/privacy">privacy policy</Link> for storage and deletion
-            details.
-          </p>
-          <h2>Designed for everyday use</h2>
-          <p>
-            ParkiWell includes large touch targets, screen reader labels,
-            reduced motion support, and light and dark themes. The app has no
-            advertising or third party trackers, and health records are never
-            sold to data brokers.
-          </p>
-          <h2>What is still in development?</h2>
-          <p>
-            The camera-based movement coach is planned for a future release. It
-            is separate from guided video practice and is not part of the
-            current experience. Its intended feedback consists of observations
-            about a practice session, never a diagnosis or a measure of your
-            condition.
-          </p>
-          <p>
-            For help with notifications, account deletion, or app questions,
-            visit <Link href="/support">ParkiWell support</Link>.
-          </p>
+          <Facts items={needs} />
         </div>
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages
-            -- native navigation preserves the cross-page launch-list fragment */}
-        <a href="/#get" className="premium-button mt-8">
-          Get notified when ParkiWell launches{" "}
-          <ArrowRight className="h-4 w-4" />
-        </a>
-      </Container>
-    </article>
+      </section>
+
+      <Signup />
+    </>
   );
 }

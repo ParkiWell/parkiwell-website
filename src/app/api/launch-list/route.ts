@@ -22,18 +22,25 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Below this, nothing looked at the page.
+ * A page that was open for less than this was not read by a person.
  *
- * Kept short on purpose. The trap field is the real defence here; this only
- * catches a script that drives the form without pausing. A generous window
- * would start turning away real people, because a browser filling a saved
- * address in and a visitor pressing enter can be through a one field form in
- * well under a second, and being turned away here is silent by design. When
- * the two defences disagree, the one that cannot drop a real signup wins.
+ * The limit is short because a submission that fails it looks like a success.
+ * A browser that fills in a saved address can finish this form in well under a
+ * second, and that visitor must not be dropped. The hidden field is the main
+ * defense against scripts.
  */
 const TOO_FAST_MS = 400;
 
-type Submission = { email: string; trap: string; startedAt: number };
+type Submission = {
+  email: string;
+  trap: string;
+  /**
+   * How long the page had been open, in milliseconds. The page measures it,
+   * because the clock of a visitor can differ from the one here. A form sent
+   * without JavaScript doesn't have it.
+   */
+  openFor: number | null;
+};
 
 async function read(request: NextRequest): Promise<Submission | null> {
   const type = request.headers.get("content-type") ?? "";
@@ -44,7 +51,7 @@ async function read(request: NextRequest): Promise<Submission | null> {
     return {
       email: body.email,
       trap: typeof body.company === "string" ? body.company : "",
-      startedAt: Number(body.startedAt) || 0,
+      openFor: typeof body.openFor === "number" ? body.openFor : null,
     };
   }
 
@@ -57,7 +64,7 @@ async function read(request: NextRequest): Promise<Submission | null> {
     return {
       email: String(form.get("email") ?? ""),
       trap: String(form.get("company") ?? ""),
-      startedAt: Number(form.get("startedAt")) || 0,
+      openFor: null,
     };
   }
 
@@ -71,8 +78,8 @@ function answer(request: NextRequest, status: number, state: string) {
   if (wantsJson) {
     return NextResponse.json({ state }, { status });
   }
-  // A form post with no JavaScript: come back to the launch list with the
-  // outcome in the URL, so the page can say what happened.
+  // A form post with no JavaScript: come back to the launch list. The page has
+  // a message for each outcome and shows the one that the fragment names.
   //
   // The location is relative on purpose. Rebuilding an absolute URL from the
   // request means trusting a host header behind a proxy, and it sent visitors
@@ -80,7 +87,7 @@ function answer(request: NextRequest, status: number, state: string) {
   // one they typed. A relative location is always the host they came from.
   return new NextResponse(null, {
     status: 303,
-    headers: { location: `/?launch=${encodeURIComponent(state)}#get` },
+    headers: { location: `/#launch-${encodeURIComponent(state)}` },
   });
 }
 
@@ -88,16 +95,12 @@ export async function POST(request: NextRequest) {
   const submission = await read(request);
   if (!submission) return answer(request, 400, "invalid");
 
-  // A field no person can see, and a clock. Between them they turn away the
-  // scripted submissions without asking a human to prove anything, which is
-  // what a third party captcha would cost us.
-  if (submission.trap.trim() !== "") return answer(request, 200, "ok");
-  if (
-    submission.startedAt > 0 &&
-    Date.now() - submission.startedAt < TOO_FAST_MS
-  ) {
+  // Turn away scripts with a field that no person can see and with the time
+  // that the page was open. A captcha would ask every visitor for proof.
+  const { trap, openFor } = submission;
+  if (trap.trim() !== "") return answer(request, 200, "ok");
+  if (openFor !== null && openFor < TOO_FAST_MS)
     return answer(request, 200, "ok");
-  }
 
   const email = normalise(submission.email);
   if (!looksLikeAnAddress(email)) return answer(request, 400, "invalid");

@@ -1,8 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3210;
+// Set TEST_PORT to run two suites at the same time.
+const PORT = Number(process.env.TEST_PORT ?? 3210);
 
 export default defineConfig({
+  // CI draws pages without a graphics processor, which takes longer.
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   testDir: "./tests",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
@@ -24,8 +27,11 @@ export default defineConfig({
     // that are already in the environment alone, so these win over .env.local
     // on a machine that has one. Anything that needs the configured path
     // belongs in a check against a throwaway project, not here.
+    //
+    // The suite never uses a server that is already running, because that one
+    // may have the real credentials.
     env: { SUPABASE_URL: "", SUPABASE_ANON_KEY: "" },
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });

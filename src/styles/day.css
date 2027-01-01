@@ -1,0 +1,93 @@
+/*
+ * A day on Home, and the focus that a visitor chooses for it. The text has the
+ * narrow side of the page's two columns, and the picture the middle of the
+ * wide one.
+ */
+@layer components {
+  .day {
+    padding-block: var(--section) calc(var(--section) * 0.75);
+  }
+
+  .day__grid,
+  .lead-with {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+
+    @media (min-width: 48rem) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 24.625rem);
+      column-gap: 3rem;
+      align-items: center;
+    }
+
+    @media (min-width: 64rem) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--between);
+    }
+
+    :is(.crop, .lead-with__window) {
+      @media (min-width: 64rem) {
+        justify-self: center;
+      }
+    }
+  }
+
+  .day__grid > .crop {
+    width: 100%;
+  }
+
+  .lead-with {
+    margin-top: calc(var(--section) * 0.9);
+
+    /* The copy and the choice are centered together beside the picture. */
+    @media (min-width: 48rem) {
+      grid-template-areas:
+        ". window"
+        "copy window"
+        "choice window"
+        ". window";
+      grid-template-rows: 1fr auto auto 1fr;
+      row-gap: 0;
+    }
+  }
+
+  .lead-with__copy {
+    @media (min-width: 48rem) {
+      grid-area: copy;
+    }
+  }
+
+  .lead-with__choice {
+    @media (min-width: 48rem) {
+      grid-area: choice;
+      max-width: 24rem;
+      margin-top: 1.75rem;
+    }
+  }
+
+  /* The four pictures have one size, so nothing moves when they change. */
+  .lead-with__window {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 24.625rem;
+    aspect-ratio: 1182 / 1500;
+    border-radius: 1.5rem;
+    background: var(--app);
+    box-shadow: inset 0 0 0 1px var(--line);
+
+    @media (min-width: 48rem) {
+      grid-area: window;
+    }
+
+    .crop {
+      border-radius: 0;
+      -webkit-mask-image: linear-gradient(#000 calc(100% - 1.5rem), transparent);
+      mask-image: linear-gradient(#000 calc(100% - 1.5rem), transparent);
+    }
+
+    .crop::after {
+      display: none;
+    }
+  }
+}
