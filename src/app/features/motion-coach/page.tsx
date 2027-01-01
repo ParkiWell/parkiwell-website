@@ -125,9 +125,9 @@ export default function MotionCoachPage() {
               </>
             }
           >
-            Motion Coach tracks your movement through your phone’s camera, so it
-            can count repetitions and suggest adjustments while you exercise.
-            Afterward, you can review your range of motion and pace.
+            Motion Coach uses your phone’s camera to track your movements, count
+            repetitions, and suggest adjustments while you exercise. Afterward,
+            you can review your range of motion and pace.
           </FeatureIntro>
         </CoachDemo>
       </CoachRoom>
@@ -169,11 +169,12 @@ export default function MotionCoachPage() {
             <h2 className="title">Single exercises and routines</h2>
             <h3 className="heading">Single exercises</h3>
             <p>
-              Your phone records a single exercise, and the report plays it next
-              to the demonstration. You can also practice without the camera by
-              following the demonstration and written instructions, but Motion
-              Coach won’t count or compare your repetitions. Marching, side leg
-              raises, and standing heel raises are only available this way.
+              After a camera-guided exercise, you can review your recording
+              alongside the demonstration. You can also practice without the
+              camera by following the demonstration and written instructions,
+              but Motion Coach won’t count or compare your repetitions.
+              Marching, side leg raises, and standing heel raises are only
+              available this way.
             </p>
             <h3 className="heading">Routines</h3>
             <p>

@@ -6,9 +6,9 @@
 
 **Keep your Parkinson's care organized.**
 
-This is the repository for [parkiwell.com](https://parkiwell.com), the public website of the
-ParkiWell app. ParkiWell offers medication and symptom tracking, real-time exercise
-feedback, and guided speech practice for people living with Parkinson's.
+This repository contains the source code for [parkiwell.com](https://parkiwell.com), the
+official ParkiWell website. The ParkiWell app offers medication and symptom tracking,
+real-time exercise feedback, and guided speech practice for people living with Parkinson's.
 
 [**parkiwell.com**](https://parkiwell.com) ·
 [Features](https://parkiwell.com/features) ·
@@ -70,7 +70,8 @@ Coming to iPhone and Android in the United States. Free to use.
 </table>
 
 ParkiWell also includes a community and a list of resources, such as helplines and a
-directory of specialists. Only the community requires an account.
+directory of specialists. Community participation requires an account, while the resources
+are accessible without one.
 
 ## From daily records to your next appointment
 
@@ -86,7 +87,7 @@ The summary lists what you recorded. It isn't a clinical assessment.
 
 ## Exercise with Motion Coach
 
-Motion Coach tracks your movement through your phone's camera. Most of its exercises can
+Motion Coach uses your phone's camera to track your movements. Most of its exercises can
 be done in a chair, and you can also practice without the camera.
 
 <picture>
@@ -152,11 +153,12 @@ stored and when it is shared with third-party services.
 </picture>
 
 - **Selling and ads:** ParkiWell doesn't sell your personal information and shows no ads of
-  its own. YouTube may show ads with its videos.
+  its own. Practice videos are hosted on YouTube and may contain ads.
 - **Recordings:** the video of a single exercise stays on your phone and is deleted when you
   close the report. You can save a copy first.
-- **AI summaries:** they're off until you turn them on. Anthropic also learns that ParkiWell
-  is an app for people with Parkinson's.
+- **AI summaries:** they're off until you turn them on. Anthropic then receives your scores
+  and repetition counts, along with the fact that ParkiWell is an app for people with
+  Parkinson's. It doesn't receive your name or video.
 - **Deletion:** you can delete your records and your account in the app.
 
 The [Privacy Policy](https://parkiwell.com/privacy) has the complete list and explains how

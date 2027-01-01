@@ -72,8 +72,8 @@ export default function PracticePage() {
               are suitable.
             </p>
             <p>
-              They play from YouTube, which may show ads. YouTube receives
-              technical information when a video or its preview picture loads.
+              Videos are hosted on YouTube and may contain ads. YouTube receives
+              technical information when a video or its thumbnail loads.
             </p>
           </div>
           <Crop
